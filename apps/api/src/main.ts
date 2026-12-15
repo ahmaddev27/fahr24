@@ -1,2 +1,11 @@
-// Placeholder entrypoint. NestJS skeleton lands in F24-003.
-export const API_APP = '@fahr24/api';
+import "reflect-metadata";
+import { createApp } from "./app.factory";
+import { validateEnv } from "./config/env";
+
+async function bootstrap(): Promise<void> {
+  const { PORT } = validateEnv(process.env);
+  const app = await createApp(process.env);
+  await app.listen(PORT);
+}
+
+void bootstrap();
