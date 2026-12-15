@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Fahr24",
+    "slug": "fahr24",
+    "scheme": "fahr24",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": { "supportsTablet": false, "bundleIdentifier": "de.fahr24.app" },
+    "android": { "package": "de.fahr24.app" },
+    "plugins": ["expo-router"]
+  }
+}

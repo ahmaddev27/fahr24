@@ -20,7 +20,7 @@ These rules are binding (see [ADR-0007](docs/adr/0007-documented-integrations-on
 | Path                         | Content                                                                                    |
 | ---------------------------- | ------------------------------------------------------------------------------------------ |
 | `apps/api`                   | NestJS API: `GET /health`, a global error-envelope filter, Zod env validation at boot      |
-| `apps/mobile`                | Expo + React Native app, TypeScript (currently a placeholder package; skeleton is F24-008) |
+| `apps/mobile`                | Expo + React Native app, TypeScript (Expo Router, i18n-js de/en; see "Mobile" below) |
 | `packages/contracts`         | Zod schemas and inferred types: the single source of API shapes for both sides             |
 | `packages/provider-sdk`      | `QuoteProvider` interface, capabilities and provider registry                              |
 | `packages/comparison-engine` | Pure sorting of quotes by price or pickup ETA (missing values sort last, never fabricated) |
@@ -65,3 +65,12 @@ Remaining in M0: compare endpoint, mobile screens (Expo skeleton), API tests, en
 ## Contributing
 
 One issue, one branch, one PR. Conventional Commits. Run lint, typecheck and tests before opening a PR. Phases, milestones and working agreements: [docs/planning/ROADMAP.md](docs/planning/ROADMAP.md). The task sheet is [docs/planning/tasks.csv](docs/planning/tasks.csv).
+
+## Mobile
+
+```bash
+cp apps/mobile/.env.example apps/mobile/.env   # optional; default API is http://localhost:3000
+pnpm --filter @fahr24/mobile start             # Expo dev server (press i / a for simulator / emulator)
+```
+
+`EXPO_PUBLIC_API_URL` sets the API base URL (Android emulator: `http://10.0.2.2:3000`). It is public by design; never put secrets or Google Maps keys in the app.
