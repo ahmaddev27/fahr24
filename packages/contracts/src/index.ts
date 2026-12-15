@@ -56,6 +56,7 @@ export const Quote = z.object({
   expiresAt: isoDateTime.nullable(),
   disclaimer: z.string().nullable(),
   bookingUrl: urlString.nullable(),
+  appStoreUrls: z.object({ ios: urlString, android: urlString }).optional(),
   tariff: TariffReference.optional(),
 });
 export type Quote = z.infer<typeof Quote>;
@@ -86,3 +87,4 @@ export const ErrorEnvelope = z.object({
 export type ErrorEnvelope = z.infer<typeof ErrorEnvelope>;
 
 export * from "./routes";
+export * from "./places";

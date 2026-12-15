@@ -51,10 +51,10 @@ describe("POST /v1/quotes/compare", () => {
     const parsed = CompareResponse.parse(res.body);
     expect(parsed.options.length).toBeGreaterThan(0);
     for (const q of parsed.options) {
-      expect(q.source).toBe("DEMO");
+      expect(["DEMO", "APP_LAUNCH"]).toContain(q.source);
       expect(q.retrievedAt).toBeTruthy();
     }
-    const etas = parsed.options.map((q) => q.pickupEtaMinutes);
+    const etas = parsed.options.filter((q) => q.source === "DEMO").map((q) => q.pickupEtaMinutes);
     expect(etas).toEqual([4, 7, null]);
   });
 
@@ -62,7 +62,7 @@ describe("POST /v1/quotes/compare", () => {
     const http = await boot(devEnv);
     const res = await http.post("/v1/quotes/compare").send(body).expect(200);
     const ids = CompareResponse.parse(res.body).options.map((q) => q.productId);
-    expect(ids).toEqual(["demo-standard", "demo-comfort", "demo-unknown"]);
+    expect(ids.filter((id) => id.startsWith("demo-"))).toEqual(["demo-standard", "demo-comfort", "demo-unknown"]);
   });
 
   it("rejects invalid bodies with the error envelope", async () => {
@@ -73,18 +73,22 @@ describe("POST /v1/quotes/compare", () => {
     await http.post("/v1/quotes/compare").expect(400);
   });
 
-  it("returns a valid empty result when no providers are enabled", async () => {
+  it("returns only no-price app-launch options when the demo provider is off", async () => {
     const http = await boot({ NODE_ENV: "development" });
     const res = await http.post("/v1/quotes/compare").send(body).expect(200);
     const parsed = CompareResponse.parse(res.body);
-    expect(parsed.options).toEqual([]);
+    expect(parsed.options.map((q) => q.providerId).sort()).toEqual(["bolt", "freenow"]);
+    for (const q of parsed.options) {
+      expect(q).toMatchObject({ source: "APP_LAUNCH", availability: "UNKNOWN", fare: null });
+    }
     expect(parsed.warnings).toEqual([]);
   });
 
-  it("has no providers in production", async () => {
+  it("has no demo provider in production", async () => {
     const http = await boot({ NODE_ENV: "production" });
     const res = await http.post("/v1/quotes/compare").send(body).expect(200);
-    expect(CompareResponse.parse(res.body).options).toEqual([]);
+    const sources = CompareResponse.parse(res.body).options.map((q) => q.source);
+    expect(sources).not.toContain("DEMO");
   });
 
   it("tolerates a throwing provider and reports a warning without detail", async () => {
