@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AddressAutocompleteField } from '../src/places/AddressAutocompleteField';
+import type { SelectedPlace } from '../src/places/autocompleteController';
 import { useLocale } from '../src/i18n/LocaleProvider';
 import {
   validateSearch,
@@ -41,8 +43,17 @@ export default function SearchScreen() {
   const [input, setInput] = useState<SearchInput>(EMPTY);
   const [invalid, setInvalid] = useState<SearchField[]>([]);
 
-  const set = (field: SearchField) => (text: string) => setInput({ ...input, [field]: text });
-  const setSort = (sortBy: SortBy) => setInput({ ...input, sortBy });
+  const set = (field: SearchField) => (text: string) =>
+    setInput((prev) => ({ ...prev, [field]: text }));
+  const setSort = (sortBy: SortBy) => setInput((prev) => ({ ...prev, sortBy }));
+  const setPlace = (latField: SearchField, lngField: SearchField) => (place: SelectedPlace) =>
+    setInput((prev) => ({
+      ...prev,
+      [latField]: String(place.location.lat),
+      [lngField]: String(place.location.lng),
+    }));
+  const clearPlace = (latField: SearchField, lngField: SearchField) => () =>
+    setInput((prev) => ({ ...prev, [latField]: '', [lngField]: '' }));
 
   const submit = () => {
     const result = validateSearch(input);
@@ -74,9 +85,19 @@ export default function SearchScreen() {
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.hint}>{t('search.hint')}</Text>
       <Text style={styles.section}>{t('search.pickup')}</Text>
+      <AddressAutocompleteField
+        label={t('search.address.label')}
+        onSelect={setPlace('pickupLat', 'pickupLng')}
+        onClear={clearPlace('pickupLat', 'pickupLng')}
+      />
       {field('pickupLat', t('search.lat'))}
       {field('pickupLng', t('search.lng'))}
       <Text style={styles.section}>{t('search.destination')}</Text>
+      <AddressAutocompleteField
+        label={t('search.address.label')}
+        onSelect={setPlace('destLat', 'destLng')}
+        onClear={clearPlace('destLat', 'destLng')}
+      />
       {field('destLat', t('search.lat'))}
       {field('destLng', t('search.lng'))}
       <Text style={styles.label}>{t('search.sortBy')}</Text>

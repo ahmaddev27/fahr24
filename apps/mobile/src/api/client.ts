@@ -27,13 +27,13 @@ export interface ApiClient {
   compare(request: CompareRequest): Promise<CompareResult>;
 }
 
-class TimeoutSignal extends Error {}
+export class TimeoutSignal extends Error {}
 
 function failure(kind: ApiErrorKind): CompareResult {
   return { status: 'error', kind };
 }
 
-async function readJson(response: Response): Promise<unknown> {
+export async function readJson(response: Response): Promise<unknown> {
   try {
     return await response.json();
   } catch {
@@ -54,7 +54,7 @@ async function interpret(response: Response): Promise<CompareResult> {
 }
 
 /** Rejects with TimeoutSignal and aborts the request, even if fetch ignores the abort signal. */
-async function withTimeout<T>(
+export async function withTimeout<T>(
   timeoutMs: number,
   run: (signal: AbortSignal) => Promise<T>,
 ): Promise<T> {
