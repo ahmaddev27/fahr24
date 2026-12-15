@@ -10,6 +10,9 @@ export default function HomeScreen() {
       <Text style={styles.title}>{t('home.title')}</Text>
       <Text style={styles.body}>{t('app.tagline')}</Text>
       <Text style={styles.body}>{t('home.intro')}</Text>
+      <Link href="/search" style={styles.link}>
+        {t('home.openSearch')}
+      </Link>
       <Link href="/settings" style={styles.link}>
         {t('home.openSettings')}
       </Link>
