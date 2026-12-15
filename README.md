@@ -40,3 +40,25 @@ One issue, one branch, one PR. CI must be green. A founder reviews every PR. See
 - Never collect ride-platform passwords, OTPs, cookies, session tokens or payment identifiers.
 - Demo data never reaches production (ADR-0005).
 - No secrets in the repository. Google Maps keys live server-side only.
+
+## Quickstart (development)
+
+Prerequisites: Node 24 and pnpm 9 (via Corepack).
+
+```bash
+corepack enable
+pnpm install            # install all workspace dependencies
+pnpm -r lint            # ESLint across every package
+pnpm -r typecheck       # tsc --noEmit across every package
+pnpm -r test            # Vitest across every package
+```
+
+Workspace layout (see the MVP design spec, section 4):
+
+```text
+apps/mobile                  Expo + React Native + TypeScript   (skeleton: F24-008)
+apps/api                     NestJS + TypeScript                (skeleton: F24-003)
+packages/contracts           Zod schemas + inferred types        (F24-002)
+packages/comparison-engine   Pure comparison and sorting rules   (F24-007)
+packages/provider-sdk        QuoteProvider interface + registry  (F24-004)
+```
