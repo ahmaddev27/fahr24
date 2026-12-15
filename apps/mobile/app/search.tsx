@@ -1,0 +1,140 @@
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useLocale } from '../src/i18n/LocaleProvider';
+import {
+  validateSearch,
+  type SearchField,
+  type SearchInput,
+  type SortBy,
+} from '../src/search/validation';
+import { colors, radius, spacing, typography } from '../src/theme/tokens';
+
+const EMPTY: SearchInput = { pickupLat: '', pickupLng: '', destLat: '', destLng: '' };
+
+interface CoordinateFieldProps {
+  label: string;
+  value: string;
+  invalid: boolean;
+  onChangeText: (text: string) => void;
+}
+
+function CoordinateField({ label, value, invalid, onChangeText }: CoordinateFieldProps) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        keyboardType="numbers-and-punctuation"
+        value={value}
+        onChangeText={onChangeText}
+        autoCorrect={false}
+        style={[styles.input, invalid && styles.inputInvalid]}
+      />
+    </View>
+  );
+}
+
+export default function SearchScreen() {
+  const { t } = useLocale();
+  const router = useRouter();
+  const [input, setInput] = useState<SearchInput>(EMPTY);
+  const [invalid, setInvalid] = useState<SearchField[]>([]);
+
+  const set = (field: SearchField) => (text: string) => setInput({ ...input, [field]: text });
+  const setSort = (sortBy: SortBy) => setInput({ ...input, sortBy });
+
+  const submit = () => {
+    const result = validateSearch(input);
+    setInvalid(result.ok ? [] : result.invalid);
+    if (!result.ok) return;
+    const { pickup, destination, sortBy } = result.request;
+    router.push({
+      pathname: '/results',
+      params: {
+        pickupLat: String(pickup.lat),
+        pickupLng: String(pickup.lng),
+        destLat: String(destination.lat),
+        destLng: String(destination.lng),
+        ...(sortBy ? { sortBy } : {}),
+      },
+    });
+  };
+
+  const field = (name: SearchField, label: string) => (
+    <CoordinateField
+      label={label}
+      value={input[name]}
+      invalid={invalid.includes(name)}
+      onChangeText={set(name)}
+    />
+  );
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.hint}>{t('search.hint')}</Text>
+      <Text style={styles.section}>{t('search.pickup')}</Text>
+      {field('pickupLat', t('search.lat'))}
+      {field('pickupLng', t('search.lng'))}
+      <Text style={styles.section}>{t('search.destination')}</Text>
+      {field('destLat', t('search.lat'))}
+      {field('destLng', t('search.lng'))}
+      <Text style={styles.label}>{t('search.sortBy')}</Text>
+      <View style={styles.row}>
+        {(['price', 'pickupEta'] as const).map((value) => (
+          <Pressable
+            key={value}
+            accessibilityRole="button"
+            accessibilityState={{ selected: input.sortBy === value }}
+            onPress={() => setSort(value)}
+            style={[styles.option, input.sortBy === value && styles.optionActive]}
+          >
+            <Text style={styles.optionText}>
+              {t(value === 'price' ? 'search.sortPrice' : 'search.sortEta')}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      {invalid.length > 0 && <Text style={styles.error}>{t('search.invalid')}</Text>}
+      <Pressable accessibilityRole="button" onPress={submit} style={styles.submit}>
+        <Text style={styles.submitText}>{t('search.submit')}</Text>
+      </Pressable>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { padding: spacing.lg, gap: spacing.md },
+  hint: { fontSize: typography.caption, color: colors.textMuted },
+  section: { fontSize: typography.body, fontWeight: '700', color: colors.text },
+  field: { gap: spacing.xs },
+  label: { fontSize: typography.caption, color: colors.textMuted },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    padding: spacing.sm,
+    fontSize: typography.body,
+    color: colors.text,
+  },
+  inputInvalid: { borderColor: colors.error },
+  row: { flexDirection: 'row', gap: spacing.sm },
+  option: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  optionActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  optionText: { fontSize: typography.body, color: colors.text },
+  error: { fontSize: typography.caption, color: colors.error },
+  submit: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    alignItems: 'center',
+  },
+  submitText: { fontSize: typography.body, fontWeight: '700', color: colors.onPrimary },
+});

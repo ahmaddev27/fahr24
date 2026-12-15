@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import type { I18n } from 'i18n-js';
 import { createI18n } from './i18n';
 import { DEFAULT_LOCALE, type Locale } from './messages';
 
@@ -6,6 +7,7 @@ interface LocaleContextValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
   t: (key: string) => string;
+  i18n: I18n;
 }
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
@@ -14,7 +16,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
   const value = useMemo<LocaleContextValue>(() => {
     const i18n = createI18n(locale);
-    return { locale, setLocale, t: (key) => i18n.t(key) };
+    return { locale, setLocale, t: (key) => i18n.t(key), i18n };
   }, [locale]);
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }

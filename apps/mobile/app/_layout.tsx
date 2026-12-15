@@ -15,6 +15,8 @@ function Screens() {
     >
       <Stack.Screen name="index" options={{ title: t('app.name') }} />
       <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
+      <Stack.Screen name="search" options={{ title: t('search.title') }} />
+      <Stack.Screen name="results" options={{ title: t('results.title') }} />
     </Stack>
   );
 }
