@@ -1,0 +1,110 @@
+import "reflect-metadata";
+import { Test } from "@nestjs/testing";
+import type { INestApplication } from "@nestjs/common";
+import { CompareResponse, ErrorEnvelope, type Quote } from "@fahr24/contracts";
+import { createProviderRegistry, type QuoteProvider } from "@fahr24/provider-sdk";
+import request from "supertest";
+import { afterEach, describe, expect, it } from "vitest";
+import { configureApp } from "../src/app.factory";
+import { AppModule } from "../src/app.module";
+import { PROVIDER_REGISTRY, PROVIDER_TIMEOUT_MS } from "../src/quotes/quotes.tokens";
+
+const body = { pickup: { lat: 52.52, lng: 13.405 }, destination: { lat: 52.5, lng: 13.3 } };
+const devEnv = { NODE_ENV: "development", FAHR24_ENABLE_DEMO_PROVIDER: "true" };
+
+function fakeQuote(productId: string, cents: number, eta: number): Quote {
+  return {
+    quoteId: "fake:" + productId, providerId: "taxi", productId, productName: productId,
+    availability: "AVAILABLE",
+    fare: { currency: "EUR", kind: "FIXED", minAmountCents: cents, maxAmountCents: cents },
+    pickupEtaMinutes: eta, tripDurationSeconds: 600, source: "TAXI_TARIFF",
+    retrievedAt: new Date().toISOString(), expiresAt: null, disclaimer: null, bookingUrl: null,
+  };
+}
+
+const fakeProvider = (impl: QuoteProvider["quote"], id: QuoteProvider["id"] = "taxi"): QuoteProvider => ({
+  id,
+  capabilities: () => ({ liveQuotes: false, pickupEta: true, fareEstimate: true, deepLink: false }),
+  quote: impl,
+});
+
+describe("POST /v1/quotes/compare", () => {
+  let app: INestApplication;
+
+  async function boot(env: Record<string, string>, providers?: QuoteProvider[], timeoutMs?: number) {
+    let builder = Test.createTestingModule({ imports: [AppModule.register(env)] });
+    if (providers) {
+      const registry = createProviderRegistry(providers, providers.map((p) => p.id));
+      builder = builder.overrideProvider(PROVIDER_REGISTRY).useValue(registry);
+    }
+    if (timeoutMs) builder = builder.overrideProvider(PROVIDER_TIMEOUT_MS).useValue(timeoutMs);
+    app = configureApp((await builder.compile()).createNestApplication());
+    await app.init();
+    return request(app.getHttpServer());
+  }
+
+  afterEach(() => app.close());
+
+  it("returns sorted demo quotes that keep source and retrievedAt", async () => {
+    const http = await boot(devEnv);
+    const res = await http.post("/v1/quotes/compare").send({ ...body, sortBy: "pickupEta" }).expect(200);
+    const parsed = CompareResponse.parse(res.body);
+    expect(parsed.options.length).toBeGreaterThan(0);
+    for (const q of parsed.options) {
+      expect(q.source).toBe("DEMO");
+      expect(q.retrievedAt).toBeTruthy();
+    }
+    const etas = parsed.options.map((q) => q.pickupEtaMinutes);
+    expect(etas).toEqual([4, 7, null]);
+  });
+
+  it("defaults to price sorting", async () => {
+    const http = await boot(devEnv);
+    const res = await http.post("/v1/quotes/compare").send(body).expect(200);
+    const ids = CompareResponse.parse(res.body).options.map((q) => q.productId);
+    expect(ids).toEqual(["demo-standard", "demo-comfort", "demo-unknown"]);
+  });
+
+  it("rejects invalid bodies with the error envelope", async () => {
+    const http = await boot(devEnv);
+    const res = await http.post("/v1/quotes/compare").send({ pickup: { lat: 999, lng: 0 } }).expect(400);
+    const parsed = ErrorEnvelope.parse(res.body);
+    expect(parsed.error.code).toBe("VALIDATION_FAILED");
+    await http.post("/v1/quotes/compare").expect(400);
+  });
+
+  it("returns a valid empty result when no providers are enabled", async () => {
+    const http = await boot({ NODE_ENV: "development" });
+    const res = await http.post("/v1/quotes/compare").send(body).expect(200);
+    const parsed = CompareResponse.parse(res.body);
+    expect(parsed.options).toEqual([]);
+    expect(parsed.warnings).toEqual([]);
+  });
+
+  it("has no providers in production", async () => {
+    const http = await boot({ NODE_ENV: "production" });
+    const res = await http.post("/v1/quotes/compare").send(body).expect(200);
+    expect(CompareResponse.parse(res.body).options).toEqual([]);
+  });
+
+  it("tolerates a throwing provider and reports a warning without detail", async () => {
+    const good = fakeProvider(async () => [fakeQuote("a", 900, 3)], "taxi");
+    const bad = fakeProvider(async () => { throw new Error("secret 52.52,13.405"); }, "bolt");
+    const http = await boot({ NODE_ENV: "test" }, [good, bad]);
+    const res = await http.post("/v1/quotes/compare").send(body).expect(200);
+    const parsed = CompareResponse.parse(res.body);
+    expect(parsed.options.map((q) => q.productId)).toEqual(["a"]);
+    expect(parsed.warnings).toEqual(["Provider bolt unavailable"]);
+    expect(JSON.stringify(res.body)).not.toContain("secret");
+  });
+
+  it("tolerates a slow provider via timeout", async () => {
+    const good = fakeProvider(async () => [fakeQuote("a", 900, 3)], "taxi");
+    const slow = fakeProvider(() => new Promise<Quote[]>(() => undefined), "uber");
+    const http = await boot({ NODE_ENV: "test" }, [good, slow], 50);
+    const res = await http.post("/v1/quotes/compare").send(body).expect(200);
+    const parsed = CompareResponse.parse(res.body);
+    expect(parsed.options).toHaveLength(1);
+    expect(parsed.warnings).toEqual(["Provider uber timed out"]);
+  });
+});

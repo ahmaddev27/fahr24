@@ -11,7 +11,9 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@fahr24/comparison-engine": "workspace:*",
     "@fahr24/contracts": "workspace:*",
+    "@fahr24/provider-sdk": "workspace:*",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
