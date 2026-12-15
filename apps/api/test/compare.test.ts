@@ -107,4 +107,58 @@ describe("POST /v1/quotes/compare", () => {
     expect(parsed.options).toHaveLength(1);
     expect(parsed.warnings).toEqual(["Provider uber timed out"]);
   });
+
+  describe("sorting across providers", () => {
+    const taxi = fakeProvider(async () => [fakeQuote("taxi-a", 1500, 9), fakeQuote("taxi-b", 700, 2)], "taxi");
+    const bolt = fakeProvider(async () => [fakeQuote("bolt-a", 1000, 4), fakeQuote("bolt-b", 2000, 1)], "bolt");
+    const noFare = { ...fakeQuote("no-fare", 0, 0), fare: null, availability: "UNKNOWN" as const, pickupEtaMinutes: null };
+    const unknown = fakeProvider(async () => [noFare], "uber");
+
+    it("interleaves quotes from several providers by price", async () => {
+      const http = await boot({ NODE_ENV: "test" }, [taxi, bolt, unknown]);
+      const res = await http.post("/v1/quotes/compare").send({ ...body, sortBy: "price" }).expect(200);
+      const ids = CompareResponse.parse(res.body).options.map((q) => q.productId);
+      expect(ids).toEqual(["taxi-b", "bolt-a", "taxi-a", "bolt-b", "no-fare"]);
+    });
+
+    it("interleaves quotes from several providers by pickup ETA", async () => {
+      const http = await boot({ NODE_ENV: "test" }, [taxi, bolt, unknown]);
+      const res = await http.post("/v1/quotes/compare").send({ ...body, sortBy: "pickupEta" }).expect(200);
+      const ids = CompareResponse.parse(res.body).options.map((q) => q.productId);
+      expect(ids).toEqual(["bolt-b", "taxi-b", "bolt-a", "taxi-a", "no-fare"]);
+    });
+
+    it("keeps UNKNOWN availability with null fare and ETA, never inventing values", async () => {
+      const http = await boot({ NODE_ENV: "test" }, [unknown]);
+      const res = await http.post("/v1/quotes/compare").send(body).expect(200);
+      const [only] = CompareResponse.parse(res.body).options;
+      expect(only?.availability).toBe("UNKNOWN");
+      expect(only?.fare).toBeNull();
+      expect(only?.pickupEtaMinutes).toBeNull();
+    });
+  });
+
+  describe("error envelope", () => {
+    it("carries requestId matching the x-request-id header on a compare validation error", async () => {
+      const http = await boot(devEnv);
+      const res = await http.post("/v1/quotes/compare").send({ ...body, sortBy: "cheapest" }).expect(400);
+      const parsed = ErrorEnvelope.parse(res.body);
+      expect(parsed.error.code).toBe("VALIDATION_FAILED");
+      expect(parsed.requestId).toMatch(/^[0-9a-f-]{36}$/);
+      expect(res.headers["x-request-id"]).toBe(parsed.requestId);
+    });
+
+    it("does not echo submitted coordinates in a validation error", async () => {
+      const http = await boot(devEnv);
+      const bad = { pickup: { lat: 91.234567, lng: 0 }, destination: body.destination };
+      const res = await http.post("/v1/quotes/compare").send(bad).expect(400);
+      expect(JSON.stringify(res.body)).not.toContain("91.234567");
+    });
+
+    it("returns the NOT_FOUND envelope for an unknown route under /v1", async () => {
+      const http = await boot(devEnv);
+      const res = await http.get("/v1/quotes/unknown").expect(404);
+      expect(ErrorEnvelope.parse(res.body).error.code).toBe("NOT_FOUND");
+    });
+  });
 });
