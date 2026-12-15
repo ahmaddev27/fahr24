@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { createDemoProviderIfEnabled, createProviderRegistry, type QuoteProvider } from "@fahr24/provider-sdk";
+import { createAppLaunchProviders, createDemoProviderIfEnabled, createProviderRegistry, type QuoteProvider } from "@fahr24/provider-sdk";
 import { APP_CONFIG } from "../config/config.module";
 import type { Env } from "../config/env";
 import { CompareService } from "./compare.service";
@@ -11,6 +11,7 @@ export function buildRegistry(env: Env) {
   const providers: QuoteProvider[] = [];
   const demo = createDemoProviderIfEnabled(env);
   if (demo) providers.push(demo);
+  providers.push(...createAppLaunchProviders());
   return createProviderRegistry(providers, providers.map((p) => p.id));
 }
 

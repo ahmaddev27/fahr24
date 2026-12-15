@@ -1,12 +1,16 @@
 import { Module, type DynamicModule } from "@nestjs/common";
 import { ConfigModule } from "./config/config.module";
 import { HealthModule } from "./health/health.module";
+import { MapsModule } from "./maps/maps.module";
 import { MetricsModule } from "./metrics/metrics.module";
 import { QuotesModule } from "./quotes/quotes.module";
 
 @Module({})
 export class AppModule {
   static register(env: Record<string, string | undefined> = process.env): DynamicModule {
-    return { module: AppModule, imports: [ConfigModule.forRoot(env), HealthModule, MetricsModule, QuotesModule] };
+    return {
+      module: AppModule,
+      imports: [ConfigModule.forRoot(env), HealthModule, MapsModule, MetricsModule, QuotesModule],
+    };
   }
 }
