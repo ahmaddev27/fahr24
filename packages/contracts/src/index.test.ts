@@ -86,6 +86,12 @@ describe("Quote", () => {
     expect(Quote.safeParse({ ...quote, pickupEtaMinutes: -1 }).success).toBe(false);
     expect(Quote.safeParse({ ...quote, source: undefined }).success).toBe(false);
   });
+  it("accepts optional appStoreUrls and rejects bad ones", () => {
+    const urls = { ios: "https://apps.apple.com/de/app/id1", android: "https://play.google.com/store/apps/details?id=a" };
+    expect(Quote.safeParse({ ...quote, appStoreUrls: urls }).success).toBe(true);
+    expect(Quote.safeParse(quote).success).toBe(true);
+    expect(Quote.safeParse({ ...quote, appStoreUrls: { ...urls, ios: "nope" } }).success).toBe(false);
+  });
   it("rejects invalid tariff dates and url", () => {
     const tariff = { versionId: "v", sourceUrl: "https://e.org", validFrom: "2025-01-01", validTo: null };
     expect(Quote.safeParse({ ...quote, tariff: { ...tariff, validFrom: "01/01/2025" } }).success).toBe(false);
