@@ -1,22 +1,18 @@
-import type { CompareResponse } from '@fahr24/contracts';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { getApiClient, type CompareState } from '../src/api/client';
 import { useLocale } from '../src/i18n/LocaleProvider';
-import { fetchCompare } from '../src/search/compareApi';
 import { describeQuote, hasDemoData, type QuoteView } from '../src/search/presentation';
 import { validateSearch } from '../src/search/validation';
 import { colors, radius, spacing, typography } from '../src/theme/tokens';
-
-type State =
-  { status: 'loading' } | { status: 'error' } | { status: 'done'; response: CompareResponse };
 
 function param(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? '';
 }
 
-function useCompare(params: Record<string, string | string[] | undefined>): State {
-  const [state, setState] = useState<State>({ status: 'loading' });
+function useCompare(params: Record<string, string | string[] | undefined>): CompareState {
+  const [state, setState] = useState<CompareState>({ status: 'loading' });
   const sortBy = param(params.sortBy);
   const key = ['pickupLat', 'pickupLng', 'destLat', 'destLng']
     .map((k) => param(params[k]))
@@ -32,14 +28,14 @@ function useCompare(params: Record<string, string | string[] | undefined>): Stat
       ...(sortBy === 'price' || sortBy === 'pickupEta' ? { sortBy } : {}),
     });
     if (!validated.ok) {
-      setState({ status: 'error' });
+      setState({ status: 'error', kind: 'validation' });
       return;
     }
     let cancelled = false;
     setState({ status: 'loading' });
-    fetchCompare(validated.request)
-      .then((response) => !cancelled && setState({ status: 'done', response }))
-      .catch(() => !cancelled && setState({ status: 'error' }));
+    void getApiClient()
+      .compare(validated.request)
+      .then((result) => !cancelled && setState(result));
     return () => {
       cancelled = true;
     };
@@ -79,7 +75,14 @@ export default function ResultsScreen() {
   if (state.status === 'loading') {
     return <ActivityIndicator style={styles.center} accessibilityLabel={t('results.loading')} />;
   }
-  if (state.status === 'error') return <Text style={styles.message}>{t('results.error')}</Text>;
+  if (state.status === 'error') {
+    return (
+      <Text accessibilityRole="alert" style={styles.message}>
+        {t(`results.errors.${state.kind}`)}
+      </Text>
+    );
+  }
+  if (state.status === 'empty') return <Text style={styles.message}>{t('results.empty')}</Text>;
 
   const { options } = state.response;
   return (
@@ -92,7 +95,6 @@ export default function ResultsScreen() {
       <FlatList
         data={options}
         keyExtractor={(quote) => quote.quoteId}
-        ListEmptyComponent={<Text style={styles.message}>{t('results.empty')}</Text>}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => <QuoteCard view={describeQuote(item, locale, i18n)} />}
       />
