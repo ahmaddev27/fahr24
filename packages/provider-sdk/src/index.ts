@@ -7,3 +7,5 @@ export {
   createDemoProviderIfEnabled,
 } from "./demo-provider";
 export type { DemoEnv } from "./demo-provider";
+export { AppLaunchProvider, createAppLaunchProviders } from "./app-launch-provider";
+export { APP_LAUNCH_LINKS } from "./app-launch-links";

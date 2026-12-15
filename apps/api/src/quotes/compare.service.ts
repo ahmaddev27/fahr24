@@ -3,6 +3,7 @@ import { Inject, Injectable, Logger } from "@nestjs/common";
 import { sortQuotes } from "@fahr24/comparison-engine";
 import type { CompareRequest, CompareResponse, Quote } from "@fahr24/contracts";
 import type { ProviderRegistry, QuoteInput, QuoteProvider } from "@fahr24/provider-sdk";
+import { Metrics } from "../metrics/metrics.service";
 import { PROVIDER_REGISTRY, PROVIDER_TIMEOUT_MS } from "./quotes.tokens";
 
 interface ProviderOutcome {
@@ -19,12 +20,16 @@ export class CompareService {
   constructor(
     @Inject(PROVIDER_REGISTRY) private readonly registry: ProviderRegistry,
     @Inject(PROVIDER_TIMEOUT_MS) private readonly timeoutMs: number,
+    private readonly metrics: Metrics,
   ) {}
 
   async compare(request: CompareRequest): Promise<CompareResponse> {
+    const startedAt = Date.now();
+    this.metrics.increment("compare_requests_total");
     const input: QuoteInput = { pickup: request.pickup, destination: request.destination };
     const outcomes = await Promise.all(this.registry.list().map((p) => this.collect(p, input)));
     const quotes = outcomes.flatMap((o) => o.quotes);
+    this.metrics.observeLatency("compare_latency_ms", Date.now() - startedAt);
     return {
       requestId: randomUUID(),
       retrievedAt: new Date().toISOString(),
@@ -39,6 +44,7 @@ export class CompareService {
       return { quotes: await this.withTimeout(provider.quote(input)) };
     } catch (err) {
       const reason = err instanceof TimeoutError ? "timed out" : "unavailable";
+      this.metrics.increment("provider_unavailable_total", { provider: provider.id, outcome: reason === "timed out" ? "timeout" : "error" });
       this.logger.warn("provider=" + provider.id + " " + reason + " type=" + (err as Error)?.name);
       return { quotes: [], warning: "Provider " + provider.id + " " + reason };
     }
