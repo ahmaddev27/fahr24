@@ -48,19 +48,48 @@ pnpm -r test        # Vitest in every package
 
 Environment: copy the variables from [`.env.example`](.env.example). The API validates them at boot and refuses to start if they are invalid (`NODE_ENV` is required; `PORT` defaults to 3000).
 
-## MVP status: M0 Foundation
+## Project status & progress
 
-Merged today:
+_Last updated: 2026-12-15. Progress tracks completed **F24 planning tasks** (GitHub issues `F24-###`) against the 63-task MVP plan in [docs/planning/tasks.csv](docs/planning/tasks.csv). Every merge is gated by CI (lint, typecheck, test) on `main`._
 
-- Monorepo scaffold (pnpm workspaces, shared TypeScript and ESLint config)
-- `packages/contracts`: Zod schemas and inferred types
-- `apps/api` skeleton: health endpoint, global error envelope, env validation
-- `packages/provider-sdk`: `QuoteProvider` interface and registry
-- `packages/comparison-engine`: price and pickup-ETA sorting
-- CI workflow (`.github/workflows/ci.yml`: lint, typecheck, test)
-- DemoProvider: gated synthetic quotes for dev and test only, never in production
+**Overall MVP: 13 / 63 tasks complete (~21%).** The foundation milestone (M0) is nearly done; feature milestones M1-M4 have not started yet.
 
-Remaining in M0: compare endpoint, mobile screens (Expo skeleton), API tests, end-to-end vertical slice.
+| Milestone | Done | Total | Progress |
+| --- | ---: | ---: | --- |
+| M0 Foundation | 13 | 14 | 🟢 ~93% |
+| M1 Route & Deep Links | 0 | 14 | ⚪ 0% |
+| M2 Taxi Fare Engine | 0 | 10 | ⚪ 0% |
+| M3 Accounts & Favorites | 0 | 9 | ⚪ 0% |
+| M4 QA & Beta | 0 | 7 | ⚪ 0% |
+| Gate: Live Providers | 0 | 3 | ⚪ 0% |
+| Business Track | 0 | 6 | ⚪ 0% |
+| **Total** | **13** | **63** | **~21%** |
+
+### M0 Foundation detail
+
+Done (merged to `main`):
+
+- [x] F24-001 - Monorepo scaffold (pnpm workspaces, TypeScript strict, ESLint, Prettier)
+- [x] F24-002 - `packages/contracts`: Zod schemas and inferred types
+- [x] F24-003 - `apps/api` NestJS skeleton: env validation, health endpoint, error envelope
+- [x] F24-004 - `packages/provider-sdk`: `QuoteProvider` interface and config-gated registry
+- [x] F24-005 - DemoProvider: dev/test-only synthetic quotes, hard production guard
+- [x] F24-006 - `POST /v1/quotes/compare`: validate, fan out to providers, merge, sort
+- [x] F24-007 - `packages/comparison-engine`: price and pickup-ETA selection and sorting
+- [x] F24-008 - `apps/mobile` Expo skeleton: navigation, theme, i18n (de/en), env config
+- [x] F24-009 - Mobile search form and results screen with provenance and DEMO banner
+- [x] F24-010 - Mobile typed API client with loading, empty, timeout and error states
+- [x] F24-011 - API tests: happy path, invalid input, provider unavailable, sorting
+- [x] F24-012 - GitHub Actions CI: pnpm cache, lint, typecheck, test
+- [x] F24-013 - Docs: README quickstart, `.env.example`, CONTRIBUTING, ADR index
+
+Remaining:
+
+- [ ] F24-014 - End-to-end vertical slice. API-side demo-quote proof is scriptable headlessly; the iOS and Android **simulator boot + screenshots** sign-off is a founder check.
+
+### Verification
+
+All packages green on `main`: **90 tests** (mobile 35, api 17, contracts 15, provider-sdk 14, comparison-engine 9). `expo export` bundles the mobile app. No secrets, no Google Maps keys and no ride-platform credentials are stored anywhere in the repo.
 
 ## Contributing
 
