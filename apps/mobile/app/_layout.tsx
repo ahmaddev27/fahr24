@@ -1,0 +1,29 @@
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { LocaleProvider, useLocale } from '../src/i18n/LocaleProvider';
+import { colors } from '../src/theme/tokens';
+
+function Screens() {
+  const { t } = useLocale();
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.primary },
+        headerTintColor: colors.onPrimary,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Stack.Screen name="index" options={{ title: t('app.name') }} />
+      <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <LocaleProvider>
+      <StatusBar style="dark" />
+      <Screens />
+    </LocaleProvider>
+  );
+}

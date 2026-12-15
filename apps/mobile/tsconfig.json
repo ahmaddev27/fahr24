@@ -1,8 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "dist"
+    "jsx": "react-native",
+    "types": ["react-native"]
   },
-  "include": ["src"]
+  "include": ["src", "app", "env.d.ts"]
 }
