@@ -1,64 +1,67 @@
 # Fahr24
 
-Germany-focused mobile app (iOS and Android) that lets a rider enter a trip once and then: open it in Uber with pickup and destination pre-filled, open Bolt or FREENOW with the addresses ready, see an official municipal taxi fare estimate, and see route distance and duration.
+Fahr24 is a Germany-focused ride-option comparison MVP (iOS and Android). A rider enters a trip once, and Fahr24 helps compare the options without re-typing it: quotes from providers with documented integrations are sorted by price or pickup ETA, trips can be opened in Uber, Bolt or FREENOW with the addresses ready, and an official municipal taxi fare estimate plus route distance and duration are shown. Fahr24 does not book rides and does not take payment. Per [ADR-0001](docs/adr/0001-mvp-value-proposition.md), live ride-hailing prices stay out of scope until a provider's terms explicitly allow them, so the MVP does not market itself as a price comparison of Uber, Bolt or FREENOW.
 
-Fahr24 does not book, does not take payment, and does not show live prices from ride-hailing providers until a provider's terms explicitly allow it. Every number shown carries its source and retrieval time.
+## Ethical and legal stance
 
-**Status:** planning complete, Sprint 0 (foundation) starts 2026-12-16. No application code yet.
+These rules are binding (see [ADR-0007](docs/adr/0007-documented-integrations-only.md), [ADR-0005](docs/adr/0005-demo-provider-dev-only.md) and [CLAUDE.md](CLAUDE.md)):
 
-## Repository map
+- Documented integrations only. No scraping, and no reverse-engineered or undocumented endpoints.
+- Never collect, store, log or request ride-platform passwords, OTPs, cookies, session tokens or payment identifiers.
+- Every quote carries `source` and `retrievedAt`. ETAs and fares are never invented.
+- `UNKNOWN` availability never becomes `AVAILABLE`.
+- `DemoProvider` is flag-gated (`FAHR24_ENABLE_DEMO_PROVIDER=true`) and runs only when `NODE_ENV !== "production"`.
+- Google Maps keys are server-side only: never in the mobile app, never in logs.
+- Logs and error reports never contain coordinates, addresses or emails.
+- No secrets in the repository. Every env var is documented in `.env.example`.
 
-| Path | Content |
-|---|---|
-| `docs/prp/` | Original product requirements (PRP v1, Arabic) |
-| `docs/superpowers/specs/` | Approved MVP design spec (supersedes PRP scope where they conflict) |
-| `docs/adr/` | Architecture decision records |
-| `docs/planning/ROADMAP.md` | Phases, milestones, ownership, working agreements |
-| `docs/planning/tasks.csv` | Task sheet: 63 tasks with owner, size, dependencies, acceptance criteria |
-| `docs/research/` | Dated research notes with sources and confidence levels |
-| `apps/api` | NestJS API (created in F24-001) |
-| `apps/mobile` | Expo React Native app (created in F24-001) |
-| `packages/contracts` | Zod schemas and types shared by API and app |
-| `packages/comparison-engine` | Pure sorting and comparison rules |
-| `packages/provider-sdk` | Provider interface, capabilities, registry |
+## Monorepo layout
+
+| Path                         | Content                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| `apps/api`                   | NestJS API: `GET /health`, a global error-envelope filter, Zod env validation at boot      |
+| `apps/mobile`                | Expo + React Native app, TypeScript (currently a placeholder package; skeleton is F24-008) |
+| `packages/contracts`         | Zod schemas and inferred types: the single source of API shapes for both sides             |
+| `packages/provider-sdk`      | `QuoteProvider` interface, capabilities and provider registry                              |
+| `packages/comparison-engine` | Pure sorting of quotes by price or pickup ETA (missing values sort last, never fabricated) |
+| `docs/`                      | PRP, MVP design spec, ADRs, roadmap, task sheet, research notes                            |
 
 ## Stack
 
-Expo + React Native + TypeScript · NestJS + TypeScript · Prisma + PostgreSQL (from Phase 2) · Zod contracts · pnpm workspaces · Vitest · GitHub Actions. See ADR-0002 to ADR-0004 for why.
+- pnpm 9.15.9 workspaces, Node 24, TypeScript strict everywhere.
+- API: NestJS 11 with Zod validation. Prisma and PostgreSQL are the chosen persistence layer ([ADR-0002](docs/adr/0002-backend-nestjs-prisma-postgres.md)) but are not wired in yet.
+- Mobile: Expo + React Native.
+- Tests: Vitest. Lint: ESLint + Prettier.
+- Money is integer cents in EUR. Dates are ISO strings.
+- Tooling is intentionally minimal in Sprint 0 ([ADR-0004](docs/adr/0004-minimal-sprint0-tooling.md)).
 
-## Getting started
+## Quickstart
 
-Sprint 0 task F24-013 adds the quickstart (install, run API, run mobile, run tests). Until then there is nothing to run.
+Prerequisites: Node 24 and pnpm 9 (`corepack enable`).
+
+```bash
+pnpm install
+pnpm -r lint        # ESLint in every package
+pnpm -r typecheck   # tsc --noEmit in every package
+pnpm -r test        # Vitest in every package
+```
+
+Environment: copy the variables from [`.env.example`](.env.example). The API validates them at boot and refuses to start if they are invalid (`NODE_ENV` is required; `PORT` defaults to 3000).
+
+## MVP status: M0 Foundation
+
+Merged today:
+
+- Monorepo scaffold (pnpm workspaces, shared TypeScript and ESLint config)
+- `packages/contracts`: Zod schemas and inferred types
+- `apps/api` skeleton: health endpoint, global error envelope, env validation
+- `packages/provider-sdk`: `QuoteProvider` interface and registry
+- `packages/comparison-engine`: price and pickup-ETA sorting
+- CI workflow (`.github/workflows/ci.yml`: lint, typecheck, test)
+- DemoProvider: gated synthetic quotes for dev and test only, never in production
+
+Remaining in M0: compare endpoint, mobile screens (Expo skeleton), API tests, end-to-end vertical slice.
 
 ## Contributing
 
-One issue, one branch, one PR. CI must be green. A founder reviews every PR. See `docs/planning/ROADMAP.md` section 3.
-
-## Hard constraints
-
-- Only officially documented provider integrations (ADR-0007). No reverse-engineered endpoints, no scraping.
-- Never collect ride-platform passwords, OTPs, cookies, session tokens or payment identifiers.
-- Demo data never reaches production (ADR-0005).
-- No secrets in the repository. Google Maps keys live server-side only.
-
-## Quickstart (development)
-
-Prerequisites: Node 24 and pnpm 9 (via Corepack).
-
-```bash
-corepack enable
-pnpm install            # install all workspace dependencies
-pnpm -r lint            # ESLint across every package
-pnpm -r typecheck       # tsc --noEmit across every package
-pnpm -r test            # Vitest across every package
-```
-
-Workspace layout (see the MVP design spec, section 4):
-
-```text
-apps/mobile                  Expo + React Native + TypeScript   (skeleton: F24-008)
-apps/api                     NestJS + TypeScript                (skeleton: F24-003)
-packages/contracts           Zod schemas + inferred types        (F24-002)
-packages/comparison-engine   Pure comparison and sorting rules   (F24-007)
-packages/provider-sdk        QuoteProvider interface + registry  (F24-004)
-```
+One issue, one branch, one PR. Conventional Commits. Run lint, typecheck and tests before opening a PR. Phases, milestones and working agreements: [docs/planning/ROADMAP.md](docs/planning/ROADMAP.md). The task sheet is [docs/planning/tasks.csv](docs/planning/tasks.csv).
