@@ -58,8 +58,9 @@ Merged today:
 - `packages/provider-sdk`: `QuoteProvider` interface and registry
 - `packages/comparison-engine`: price and pickup-ETA sorting
 - CI workflow (`.github/workflows/ci.yml`: lint, typecheck, test)
+- DemoProvider: gated synthetic quotes for dev and test only, never in production
 
-Remaining in M0: `DemoProvider` (dev-only), compare endpoint, mobile screens (Expo skeleton), API tests, end-to-end vertical slice.
+Remaining in M0: compare endpoint, mobile screens (Expo skeleton), API tests, end-to-end vertical slice.
 
 ## Contributing
 
