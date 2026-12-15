@@ -34,7 +34,11 @@ importers:
 
   apps/mobile: {}
 
-  packages/comparison-engine: {}
+  packages/comparison-engine:
+    dependencies:
+      '@fahr24/contracts':
+        specifier: workspace:*
+        version: link:../contracts
 
   packages/contracts:
     dependencies:
