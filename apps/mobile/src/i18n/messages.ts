@@ -19,7 +19,13 @@ export const messages = {
     languages: { de: 'Deutsch', en: 'English' },
     search: {
       title: 'Suche',
-      hint: 'Koordinaten manuell eingeben (Karte und Adresssuche folgen später).',
+      hint: 'Adresse suchen und auswählen, oder Koordinaten manuell eingeben.',
+      address: {
+        label: 'Adresse',
+        placeholder: 'Adresse eingeben',
+        empty: 'Keine Adressen gefunden.',
+        selected: 'Adresse übernommen. Koordinaten unten ausgefüllt.',
+      },
       pickup: 'Abholort',
       destination: 'Ziel',
       lat: 'Breitengrad',
@@ -82,7 +88,13 @@ export const messages = {
     languages: { de: 'Deutsch', en: 'English' },
     search: {
       title: 'Search',
-      hint: 'Enter coordinates manually (map and address search come later).',
+      hint: 'Search and pick an address, or enter coordinates manually.',
+      address: {
+        label: 'Address',
+        placeholder: 'Enter an address',
+        empty: 'No addresses found.',
+        selected: 'Address selected. Coordinates filled in below.',
+      },
       pickup: 'Pickup',
       destination: 'Destination',
       lat: 'Latitude',

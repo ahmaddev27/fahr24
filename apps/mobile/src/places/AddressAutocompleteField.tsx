@@ -1,0 +1,89 @@
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { getPlacesClient, type PlacesClient } from '../api/places';
+import { useLocale } from '../i18n/LocaleProvider';
+import { colors, radius, spacing, typography } from '../theme/tokens';
+import { AutocompleteController, type SelectedPlace } from './autocompleteController';
+
+export interface AddressAutocompleteFieldProps {
+  label: string;
+  onSelect: (place: SelectedPlace) => void;
+  onClear?: () => void;
+  client?: PlacesClient;
+}
+
+export function AddressAutocompleteField({
+  label,
+  onSelect,
+  onClear,
+  client,
+}: AddressAutocompleteFieldProps) {
+  const { t } = useLocale();
+  const callbacks = useRef({ onSelect, onClear });
+  callbacks.current = { onSelect, onClear };
+  const controller = useMemo(
+    () =>
+      new AutocompleteController({
+        client: client ?? getPlacesClient(),
+        onSelect: (place) => callbacks.current.onSelect(place),
+        onClear: () => callbacks.current.onClear?.(),
+      }),
+    [client],
+  );
+  useEffect(() => () => controller.dispose(), [controller]);
+  const state = useSyncExternalStore(controller.subscribe, controller.getState);
+
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        placeholder={t('search.address.placeholder')}
+        value={state.query}
+        onChangeText={(text) => controller.setQuery(text)}
+        autoCorrect={false}
+        style={[styles.input, state.status === 'error' && styles.inputInvalid]}
+      />
+      {(state.status === 'loading' || state.resolving) && <ActivityIndicator />}
+      {state.status === 'empty' && <Text style={styles.muted}>{t('search.address.empty')}</Text>}
+      {state.status === 'error' && (
+        <Text style={styles.error}>{t(`results.errors.${state.errorKind ?? 'server'}`)}</Text>
+      )}
+      {state.selected && <Text style={styles.muted}>{t('search.address.selected')}</Text>}
+      {state.predictions.map((prediction) => (
+        <Pressable
+          key={prediction.placeId}
+          accessibilityRole="button"
+          onPress={() => void controller.select(prediction)}
+          style={styles.prediction}
+        >
+          <Text style={styles.predictionText}>{prediction.description}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  field: { gap: spacing.xs },
+  label: { fontSize: typography.caption, color: colors.textMuted },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    padding: spacing.sm,
+    fontSize: typography.body,
+    color: colors.text,
+  },
+  inputInvalid: { borderColor: colors.error },
+  muted: { fontSize: typography.caption, color: colors.textMuted },
+  error: { fontSize: typography.caption, color: colors.error },
+  prediction: {
+    padding: spacing.sm,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  predictionText: { fontSize: typography.body, color: colors.text },
+});
