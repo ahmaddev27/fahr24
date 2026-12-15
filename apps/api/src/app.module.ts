@@ -5,13 +5,22 @@ import { MapsModule } from "./maps/maps.module";
 import { MetricsModule } from "./metrics/metrics.module";
 import { PlacesModule } from "./places/places.module";
 import { QuotesModule } from "./quotes/quotes.module";
+import { RoutesModule } from "./routes/routes.module";
 
 @Module({})
 export class AppModule {
   static register(env: Record<string, string | undefined> = process.env): DynamicModule {
     return {
       module: AppModule,
-      imports: [ConfigModule.forRoot(env), HealthModule, MapsModule, MetricsModule, QuotesModule, PlacesModule],
+      imports: [
+        ConfigModule.forRoot(env),
+        HealthModule,
+        MapsModule,
+        MetricsModule,
+        QuotesModule,
+        PlacesModule,
+        RoutesModule,
+      ],
     };
   }
 }

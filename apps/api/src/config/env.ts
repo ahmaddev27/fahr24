@@ -5,6 +5,7 @@ export const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   FAHR24_ENABLE_DEMO_PROVIDER: z.string().optional(),
   GOOGLE_MAPS_API_KEY: z.string().optional(),
+  ROUTE_ESTIMATE_CACHE_TTL_SECONDS: z.coerce.number().int().min(0).max(3600).optional(),
   PLACES_RATE_LIMIT_MAX: z.coerce.number().int().min(1).optional(),
   PLACES_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).optional(),
 });

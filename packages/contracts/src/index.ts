@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { Coordinates } from "./coordinates";
+
+export { Coordinates };
 
 // Data-quality rule "UNKNOWN availability never becomes AVAILABLE" is enforced
 // in runtime logic (providers, comparison engine), not by these schemas.
@@ -8,11 +11,6 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected ISO date YYYY-
 const urlString = z.string().url();
 const nonNegativeInt = z.number().int().nonnegative();
 
-export const Coordinates = z.object({
-  lat: z.number().min(-90).max(90),
-  lng: z.number().min(-180).max(180),
-});
-export type Coordinates = z.infer<typeof Coordinates>;
 
 export const Availability = z.enum(["AVAILABLE", "UNAVAILABLE", "UNKNOWN"]);
 export type Availability = z.infer<typeof Availability>;
@@ -88,4 +86,5 @@ export const ErrorEnvelope = z.object({
 });
 export type ErrorEnvelope = z.infer<typeof ErrorEnvelope>;
 
+export * from "./routes";
 export * from "./places";
