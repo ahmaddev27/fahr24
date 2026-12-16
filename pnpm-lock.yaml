@@ -164,6 +164,12 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/fare-calculator:
+    dependencies:
+      '@fahr24/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+
   packages/provider-sdk:
     dependencies:
       '@fahr24/contracts':
