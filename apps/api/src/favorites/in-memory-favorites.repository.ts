@@ -42,6 +42,11 @@ export class InMemoryFavoritesRepository implements FavoritesRepository {
     return this.rows.get(id)?.userId === userId && this.rows.delete(id);
   }
 
+  /** Mirrors the ON DELETE CASCADE from User. */
+  purgeOwner(userId: string): void {
+    for (const [id, row] of this.rows) if (row.userId === userId) this.rows.delete(id);
+  }
+
   private assertLabelFree(userId: string, label: string, exceptId?: string): void {
     if (!UNIQUE_LABELS.has(label)) return;
     const taken = [...this.rows.values()].some((r) => r.userId === userId && r.label === label && r.id !== exceptId);

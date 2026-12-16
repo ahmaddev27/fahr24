@@ -81,7 +81,9 @@ model User {
   email           String?
   createdAt       DateTime     @default(now())
 
-  favorites Favorite[]
+  favorites     Favorite[]
+  consentEvents ConsentEvent[]
+  auditEvents   AuditEvent[]
 
   @@unique([authProvider, providerSubject])
 }
@@ -105,6 +107,47 @@ model Favorite {
   updatedAt   DateTime      @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// What a user can consent to (GDPR). TERMS and PRIVACY_POLICY are acceptances; ANALYTICS and MARKETING are optional.
+enum ConsentType {
+  TERMS
+  PRIVACY_POLICY
+  ANALYTICS
+  MARKETING
+}
+
+/// Append-only history: each grant or withdrawal is a new row, never an update.
+model ConsentEvent {
+  id          String      @id @default(uuid())
+  userId      String
+  consentType ConsentType
+  granted     Boolean
+  createdAt   DateTime    @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum AuditAction {
+  CONSENT_GRANTED
+  CONSENT_WITHDRAWN
+  EXPORT_REQUESTED
+  ACCOUNT_DELETED
+}
+
+/// Minimal record of GDPR-relevant actions. No metadata column: never coordinates, addresses, emails or tokens.
+/// Rows of a deleted user cascade away; the single ACCOUNT_DELETED proof is stored with userId NULL (anonymous).
+model AuditEvent {
+  id        String      @id @default(uuid())
+  userId    String?
+  action    AuditAction
+  createdAt DateTime    @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }

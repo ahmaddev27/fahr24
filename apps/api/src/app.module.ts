@@ -2,6 +2,7 @@ import { Module, type DynamicModule } from "@nestjs/common";
 import { AuthModule } from "./auth/auth.module";
 import { ConfigModule } from "./config/config.module";
 import { FavoritesModule } from "./favorites/favorites.module";
+import { GdprModule } from "./gdpr/gdpr.module";
 import { HealthModule } from "./health/health.module";
 import { MapsModule } from "./maps/maps.module";
 import { MetricsModule } from "./metrics/metrics.module";
@@ -18,6 +19,7 @@ export class AppModule {
         ConfigModule.forRoot(env),
         AuthModule,
         FavoritesModule,
+        GdprModule,
         HealthModule,
         MapsModule,
         MetricsModule,
