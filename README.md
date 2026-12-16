@@ -1,5 +1,23 @@
 # Fahr24
 
+[![CI](https://github.com/ahmaddev27/fahr24/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahmaddev27/fahr24/actions/workflows/ci.yml)
+![MVP progress](https://img.shields.io/badge/MVP%20progress-60%25-brightgreen)
+![Milestones](https://img.shields.io/badge/milestones-M3%20complete-success)
+![Status](https://img.shields.io/badge/status-in%20development-blue)
+![Market](https://img.shields.io/badge/market-Germany-informational)
+![Privacy](https://img.shields.io/badge/privacy-GDPR%20by%20design-6f42c1)
+
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Node](https://img.shields.io/badge/Node-24-339933?logo=node.js&logoColor=white)
+![pnpm](https://img.shields.io/badge/pnpm-9.15-F69220?logo=pnpm&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-7.10-2D3748?logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
+![React Native](https://img.shields.io/badge/React%20Native-61DAFB?logo=react&logoColor=white)
+![Zod](https://img.shields.io/badge/contracts-Zod-3E67B1?logo=zod&logoColor=white)
+![Vitest](https://img.shields.io/badge/tested%20with-Vitest-6E9F18?logo=vitest&logoColor=white)
+
 Fahr24 is a Germany-focused ride-option comparison MVP (iOS and Android). A rider enters a trip once, and Fahr24 helps compare the options without re-typing it: quotes from providers with documented integrations are sorted by price or pickup ETA, trips can be opened in Uber, Bolt or FREENOW with the addresses ready, and an official municipal taxi fare estimate plus route distance and duration are shown. Fahr24 does not book rides and does not take payment. Per [ADR-0001](docs/adr/0001-mvp-value-proposition.md), live ride-hailing prices stay out of scope until a provider's terms explicitly allow them, so the MVP does not market itself as a price comparison of Uber, Bolt or FREENOW.
 
 ## Ethical and legal stance
@@ -19,11 +37,12 @@ These rules are binding (see [ADR-0007](docs/adr/0007-documented-integrations-on
 
 | Path                         | Content                                                                                    |
 | ---------------------------- | ------------------------------------------------------------------------------------------ |
-| `apps/api`                   | NestJS API: `GET /health`, a global error-envelope filter, Zod env validation at boot      |
+| `apps/api`                   | NestJS API: compare, Maps proxy, taxi fares, accounts/auth, favorites, GDPR, connections; Zod env validation, global error envelope |
 | `apps/mobile`                | Expo + React Native app, TypeScript (Expo Router, i18n-js de/en; see "Mobile" below) |
 | `packages/contracts`         | Zod schemas and inferred types: the single source of API shapes for both sides             |
 | `packages/provider-sdk`      | `QuoteProvider` interface, capabilities and provider registry                              |
 | `packages/comparison-engine` | Pure sorting of quotes by price or pickup ETA (missing values sort last, never fabricated) |
+| `packages/fare-calculator`   | Pure taxi fare calculator (min–max range) with golden tests, and Berlin/München city resolution |
 | `docs/`                      | PRP, MVP design spec, ADRs, roadmap, task sheet, research notes                            |
 
 ## Stack
@@ -31,6 +50,7 @@ These rules are binding (see [ADR-0007](docs/adr/0007-documented-integrations-on
 - pnpm 9.15.9 workspaces, Node 24, TypeScript strict everywhere.
 - API: NestJS 11 with Zod validation. Prisma and PostgreSQL are the chosen persistence layer ([ADR-0002](docs/adr/0002-backend-nestjs-prisma-postgres.md)) and are wired in (see Database below).
 - Mobile: Expo + React Native.
+- Accounts: own JWT authentication behind an `AuthGateway` (Apple and Google via JWKS), GDPR consent/export/delete, and an OAuth2 + PKCE connection-manager skeleton ([ADR-0009](docs/adr/0009-auth-provider-supabase-vs-auth0.md)). No auth vendor.
 - Tests: Vitest. Lint: ESLint + Prettier.
 - Money is integer cents in EUR. Dates are ISO strings.
 - Tooling is intentionally minimal in Sprint 0 ([ADR-0004](docs/adr/0004-minimal-sprint0-tooling.md)).
@@ -50,46 +70,43 @@ Environment: copy the variables from [`.env.example`](.env.example). The API val
 
 ## Project status & progress
 
-_Last updated: 2026-12-15. Progress tracks completed **F24 planning tasks** (GitHub issues `F24-###`) against the 63-task MVP plan in [docs/planning/tasks.csv](docs/planning/tasks.csv). Every merge is gated by CI (lint, typecheck, test) on `main`._
+_Last updated: 2026-12-16. Progress tracks completed **F24 planning tasks** (GitHub issues `F24-###`) against the 63-task MVP plan in [docs/planning/tasks.csv](docs/planning/tasks.csv). This section is the live progress surface; every merge is gated by CI (lint, typecheck, test against PostgreSQL) on `main`._
 
-**Overall MVP: 13 / 63 tasks complete (~21%).** The foundation milestone (M0) is nearly done; feature milestones M1-M4 have not started yet.
+**Overall MVP: 38 / 63 tasks complete (~60%).** The foundation (M0) and the full Accounts & Favorites milestone (M3) are done. M1 and M2 are well advanced but partly held on founder/business decisions (the Uber developer app and the official taxi tariff numbers). M4 (QA & beta) and the business track have not started.
 
-| Milestone | Done | Total | Progress |
-| --- | ---: | ---: | --- |
-| M0 Foundation | 13 | 14 | 🟢 ~93% |
-| M1 Route & Deep Links | 0 | 14 | ⚪ 0% |
-| M2 Taxi Fare Engine | 0 | 10 | ⚪ 0% |
-| M3 Accounts & Favorites | 0 | 9 | ⚪ 0% |
-| M4 QA & Beta | 0 | 7 | ⚪ 0% |
-| Gate: Live Providers | 0 | 3 | ⚪ 0% |
-| Business Track | 0 | 6 | ⚪ 0% |
-| **Total** | **13** | **63** | **~21%** |
+| Milestone | Done | Total | Progress | Gated on |
+| --- | ---: | ---: | --- | --- |
+| M0 Foundation | 13 | 14 | 🟢 ~93% | simulator sign-off (F24-014) |
+| M1 Route & Deep Links | 8 | 14 | 🟡 ~57% | Uber developer app (founder) |
+| M2 Taxi Fare Engine | 7 | 10 | 🟡 70% | Berlin/München tariffs (founders) |
+| M3 Accounts & Favorites | 9 | 9 | 🟢 100% | — |
+| M4 QA & Beta | 0 | 7 | ⚪ 0% | store accounts, devices |
+| Gate: Live Providers | 1 | 3 | 🟠 ~33% | partnership outreach |
+| Business Track | 0 | 6 | ⚪ 0% | founder/legal |
+| **Total** | **38** | **63** | **~60%** | |
 
-### M0 Foundation detail
+### What works today
 
-Done (merged to `main`):
+- **Comparison core** — `POST /v1/quotes/compare` fans out to providers, merges and sorts by price or pickup ETA; every quote carries `source` and `retrievedAt`; missing values sort last and are never fabricated.
+- **Maps (server-side)** — a Google Maps gateway: Places autocomplete/details proxy with rate limiting and session tokens, and Routes distance/duration with a TTL cache. Keys never leave the server.
+- **Taxi fare engine** — versioned, immutable tariffs in PostgreSQL, a pure fare calculator returning a min–max range, and Berlin/München city resolution from coarse boundaries. Real tariff numbers are a founder decision (held).
+- **App-launch providers** — Uber, Bolt and FREENOW open in their own app with the trip pre-filled; no live price (no partnership yet).
+- **Accounts (own auth)** — Apple and Google sign-in verified via JWKS, a self-issued Fahr24 JWT, and an `AuthGuard` that rejects guests and revoked (deleted) accounts. No auth vendor; no passwords stored.
+- **Favorites** — Home / Work / Saved, owned per user (IDOR-safe) with quick-fill into search.
+- **GDPR** — consent and audit logging, data export, and account deletion with cascading erasure.
+- **Connection manager** — a compliant OAuth2 + PKCE + CSRF skeleton; a mock provider completes the flow while Uber/Bolt/FREENOW stay disabled with an explanation. No ride-platform credentials are ever collected.
+- **Mobile** — search with address autocomplete and current location, results and offer detail, sign-in / account / delete-account, favorites, and a connected-accounts screen. de/en throughout.
 
-- [x] F24-001 - Monorepo scaffold (pnpm workspaces, TypeScript strict, ESLint, Prettier)
-- [x] F24-002 - `packages/contracts`: Zod schemas and inferred types
-- [x] F24-003 - `apps/api` NestJS skeleton: env validation, health endpoint, error envelope
-- [x] F24-004 - `packages/provider-sdk`: `QuoteProvider` interface and config-gated registry
-- [x] F24-005 - DemoProvider: dev/test-only synthetic quotes, hard production guard
-- [x] F24-006 - `POST /v1/quotes/compare`: validate, fan out to providers, merge, sort
-- [x] F24-007 - `packages/comparison-engine`: price and pickup-ETA selection and sorting
-- [x] F24-008 - `apps/mobile` Expo skeleton: navigation, theme, i18n (de/en), env config
-- [x] F24-009 - Mobile search form and results screen with provenance and DEMO banner
-- [x] F24-010 - Mobile typed API client with loading, empty, timeout and error states
-- [x] F24-011 - API tests: happy path, invalid input, provider unavailable, sorting
-- [x] F24-012 - GitHub Actions CI: pnpm cache, lint, typecheck, test
-- [x] F24-013 - Docs: README quickstart, `.env.example`, CONTRIBUTING, ADR index
+### Held for founder / business decisions
 
-Remaining:
-
-- [ ] F24-014 - End-to-end vertical slice. API-side demo-quote proof is scriptable headlessly; the iOS and Android **simulator boot + screenshots** sign-off is a founder check.
+- **Uber developer app** (F24-104) → unblocks the M1 route card and deep-link flow (F24-105/109–112).
+- **Official Berlin & München taxi tariffs** (F24-203/204 — official source URLs + both founders) → activates real taxi estimates (F24-210).
+- **Business track** — domain, DPMA trademark, Google Cloud + restricted Maps keys, Apple/Google developer accounts, GDPR register, business model.
+- **M4** — legal package, error monitoring, store/beta pipelines, device test matrix, and the end-to-end simulator sign-off.
 
 ### Verification
 
-All packages green on `main`: **90 tests** (mobile 35, api 17, contracts 15, provider-sdk 14, comparison-engine 9). `expo export` bundles the mobile app. No secrets, no Google Maps keys and no ride-platform credentials are stored anywhere in the repo.
+All packages green on `main`: **512 passing tests** (mobile 168, api 252, contracts 32, provider-sdk 28, fare-calculator 23, comparison-engine 9), plus 12 database-gated tests that run in CI against PostgreSQL. `expo export` bundles the mobile app. No secrets, Google Maps keys or ride-platform credentials are stored anywhere in the repo.
 
 ## Contributing
 
