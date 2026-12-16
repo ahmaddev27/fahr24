@@ -44,6 +44,11 @@ describe("api skeleton", () => {
   });
   afterAll(() => app.close());
 
+  it("does not send the X-Powered-By header", async () => {
+    const res = await request(app.getHttpServer()).get("/health").expect(200);
+    expect(res.headers["x-powered-by"]).toBeUndefined();
+  });
+
   it("GET /health returns 200 JSON", async () => {
     const res = await request(app.getHttpServer()).get("/health").expect(200);
     expect(res.headers["content-type"]).toMatch(/json/);
