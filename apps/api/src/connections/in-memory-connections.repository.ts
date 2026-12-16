@@ -1,6 +1,6 @@
-import { randomUUID } from "node:crypto";
-import type { Connection, ConnectionProviderId } from "@fahr24/contracts";
-import type { ConnectionsRepository } from "./connections.types";
+import { randomUUID } from 'node:crypto';
+import type { Connection, ConnectionProviderId } from '@fahr24/contracts';
+import type { ConnectionsRepository } from './connections.types';
 
 interface Row extends Connection {
   readonly userId: string;
@@ -17,7 +17,13 @@ export class InMemoryConnectionsRepository implements ConnectionsRepository {
   async upsert(userId: string, provider: ConnectionProviderId): Promise<Connection> {
     const existing = this.rows.find((r) => r.userId === userId && r.provider === provider);
     if (existing) return toConnection(existing);
-    const row: Row = { id: randomUUID(), userId, provider, status: "CONNECTED", createdAt: new Date().toISOString() };
+    const row: Row = {
+      id: randomUUID(),
+      userId,
+      provider,
+      status: 'CONNECTED',
+      createdAt: new Date().toISOString(),
+    };
     this.rows.push(row);
     return toConnection(row);
   }

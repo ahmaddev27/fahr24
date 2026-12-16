@@ -63,7 +63,9 @@ export default function SearchScreen() {
     if (!fill) return;
     const place = { placeId: 'favorite', description: fill.address, location: fill.coordinates };
     const [latField, lngField] =
-      fill.target === 'pickup' ? (['pickupLat', 'pickupLng'] as const) : (['destLat', 'destLng'] as const);
+      fill.target === 'pickup'
+        ? (['pickupLat', 'pickupLng'] as const)
+        : (['destLat', 'destLng'] as const);
     setInput((prev) => ({
       ...prev,
       [latField]: String(fill.coordinates.lat),
@@ -144,7 +146,10 @@ export default function SearchScreen() {
         onClear={clearPlace('destLat', 'destLng')}
         prefill={prefill.destination ?? null}
       />
-      <Link href={{ pathname: '/favorites', params: { target: 'destination' } }} style={styles.link}>
+      <Link
+        href={{ pathname: '/favorites', params: { target: 'destination' } }}
+        style={styles.link}
+      >
         {t('favorites.useFavorite')}
       </Link>
       {field('destLat', t('search.lat'))}

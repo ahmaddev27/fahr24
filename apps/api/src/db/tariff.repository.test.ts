@@ -1,12 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createPrismaClient, type PrismaClient } from "./prisma-client";
-import { TariffRepository } from "./tariff.repository";
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createPrismaClient, type PrismaClient } from './prisma-client';
+import { TariffRepository } from './tariff.repository';
 
 const url = process.env.DATABASE_URL;
-const CITY = "repotest-city";
+const CITY = 'repotest-city';
 
 // Needs a migrated database (CI provides one). Skipped locally when DATABASE_URL is unset.
-describe.skipIf(!url)("TariffRepository (PostgreSQL)", () => {
+describe.skipIf(!url)('TariffRepository (PostgreSQL)', () => {
   let prisma: PrismaClient;
 
   beforeAll(async () => {
@@ -14,11 +14,11 @@ describe.skipIf(!url)("TariffRepository (PostgreSQL)", () => {
     await prisma.taxiTariffVersion.deleteMany({ where: { city: CITY } });
     await prisma.taxiTariffVersion.create({
       data: {
-        id: "synthetic-repotest-v1",
+        id: 'synthetic-repotest-v1',
         city: CITY,
-        sourceUrl: "https://example.invalid/synthetic",
-        retrievedAt: new Date("2026-01-01T00:00:00.000Z"),
-        validFrom: new Date("2026-01-01"),
+        sourceUrl: 'https://example.invalid/synthetic',
+        retrievedAt: new Date('2026-01-01T00:00:00.000Z'),
+        validFrom: new Date('2026-01-01'),
         baseFareCents: 1,
         waitingCentsPerHour: 1,
         minimumFareCents: 1,
@@ -34,13 +34,13 @@ describe.skipIf(!url)("TariffRepository (PostgreSQL)", () => {
     await prisma.$disconnect();
   });
 
-  it("returns the active version with ordered tiers", async () => {
-    const found = await new TariffRepository(prisma).findActive(CITY, new Date("2026-06-01"));
-    expect(found?.id).toBe("synthetic-repotest-v1");
+  it('returns the active version with ordered tiers', async () => {
+    const found = await new TariffRepository(prisma).findActive(CITY, new Date('2026-06-01'));
+    expect(found?.id).toBe('synthetic-repotest-v1');
     expect(found?.distanceTiers).toHaveLength(1);
   });
 
-  it("returns null before validFrom", async () => {
-    expect(await new TariffRepository(prisma).findActive(CITY, new Date("2025-01-01"))).toBeNull();
+  it('returns null before validFrom', async () => {
+    expect(await new TariffRepository(prisma).findActive(CITY, new Date('2025-01-01'))).toBeNull();
   });
 });

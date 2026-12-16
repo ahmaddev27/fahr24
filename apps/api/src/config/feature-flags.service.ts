@@ -1,6 +1,6 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { APP_CONFIG } from "./config.module";
-import type { Env, FlagProviderId } from "./env";
+import { Inject, Injectable } from '@nestjs/common';
+import { APP_CONFIG } from './config.module';
+import type { Env, FlagProviderId } from './env';
 
 /**
  * Env-driven provider flags (ADR-0004: no external flag service).
@@ -22,6 +22,8 @@ export class FeatureFlagsService {
   }
 
   enabledProviders(city?: string): FlagProviderId[] {
-    return this.env.FAHR24_ENABLED_PROVIDERS.filter((p) => !city || this.isProviderEnabledForCity(p, city));
+    return this.env.FAHR24_ENABLED_PROVIDERS.filter(
+      (p) => !city || this.isProviderEnabledForCity(p, city),
+    );
   }
 }

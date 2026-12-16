@@ -1,4 +1,4 @@
-import type { ProviderId } from "./types";
+import type { ProviderId } from './types';
 
 /**
  * Official app-open and app-store URLs. NO pickup/drop parameters: these
@@ -19,23 +19,23 @@ export interface AppLaunchLinks {
   storeUrls: { ios: string; android: string };
 }
 
-export type AppLaunchProviderId = Extract<ProviderId, "bolt" | "freenow">;
+export type AppLaunchProviderId = Extract<ProviderId, 'bolt' | 'freenow'>;
 
 export const APP_LAUNCH_LINKS: Readonly<Record<AppLaunchProviderId, AppLaunchLinks>> = {
   bolt: {
-    productName: "Bolt",
-    openUrl: "https://bolt.eu/en/",
+    productName: 'Bolt',
+    openUrl: 'https://bolt.eu/en/',
     storeUrls: {
-      ios: "https://apps.apple.com/de/app/id675033630",
-      android: "https://play.google.com/store/apps/details?id=ee.mtakso.client",
+      ios: 'https://apps.apple.com/de/app/id675033630',
+      android: 'https://play.google.com/store/apps/details?id=ee.mtakso.client',
     },
   },
   freenow: {
-    productName: "FREENOW",
-    openUrl: "https://www.free-now.com/de/",
+    productName: 'FREENOW',
+    openUrl: 'https://www.free-now.com/de/',
     storeUrls: {
-      ios: "https://apps.apple.com/de/app/id357852748",
-      android: "https://play.google.com/store/apps/details?id=taxi.android.client",
+      ios: 'https://apps.apple.com/de/app/id357852748',
+      android: 'https://play.google.com/store/apps/details?id=taxi.android.client',
     },
   },
 };

@@ -22,7 +22,7 @@
  * Rounding: round-half-up on non-negative integers, i.e. floor((n + d/2) / d).
  * Never fractional, never negative; MAX >= MIN >= minimumFareCents.
  */
-import type { TaxiTariffVersion } from "@fahr24/contracts";
+import type { TaxiTariffVersion } from '@fahr24/contracts';
 
 export interface RouteMetrics {
   distanceMeters: number;
@@ -40,7 +40,7 @@ export interface FareBreakdown {
 export interface FareRange {
   minCents: number;
   maxCents: number;
-  currency: "EUR";
+  currency: 'EUR';
   breakdown: FareBreakdown;
 }
 
@@ -73,7 +73,7 @@ function distanceCostCents(tariff: TaxiTariffVersion, meters: number): number {
 
 function alwaysSurchargesCents(tariff: TaxiTariffVersion): number {
   return tariff.surcharges
-    .filter((s) => s.appliesWhen === "always")
+    .filter((s) => s.appliesWhen === 'always')
     .reduce((sum, s) => sum + s.cents, 0);
 }
 
@@ -86,8 +86,8 @@ function waitingMaxCents(tariff: TaxiTariffVersion, durationSeconds: number): nu
 }
 
 export function calculateFareRange(tariff: TaxiTariffVersion, route: RouteMetrics): FareRange {
-  assertNonNegativeInt("distanceMeters", route.distanceMeters);
-  assertNonNegativeInt("durationSeconds", route.durationSeconds);
+  assertNonNegativeInt('distanceMeters', route.distanceMeters);
+  assertNonNegativeInt('durationSeconds', route.durationSeconds);
 
   const baseCents = tariff.baseFareCents;
   const always = alwaysSurchargesCents(tariff);
@@ -107,7 +107,7 @@ export function calculateFareRange(tariff: TaxiTariffVersion, route: RouteMetric
   return {
     minCents,
     maxCents,
-    currency: "EUR",
+    currency: 'EUR',
     breakdown: {
       baseCents,
       distanceMinCents,
@@ -118,5 +118,5 @@ export function calculateFareRange(tariff: TaxiTariffVersion, route: RouteMetric
   };
 }
 
-export { resolveCity } from "./city-resolver";
-export { CITY_BOUNDARIES, type CityBoundary, type LngLat } from "./city-boundaries";
+export { resolveCity } from './city-resolver';
+export { CITY_BOUNDARIES, type CityBoundary, type LngLat } from './city-boundaries';

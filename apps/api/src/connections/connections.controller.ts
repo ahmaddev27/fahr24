@@ -1,11 +1,11 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, UseGuards } from "@nestjs/common";
-import type { AuthorizeResponse, Connection, ConnectionsListResponse } from "@fahr24/contracts";
-import { AuthGuard, AuthUserId } from "../auth/auth.guard";
-import { AuthorizeRequestDto, CallbackRequestDto } from "./connections.dto";
-import { ConnectionsService } from "./connections.service";
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
+import type { AuthorizeResponse, Connection, ConnectionsListResponse } from '@fahr24/contracts';
+import { AuthGuard, AuthUserId } from '../auth/auth.guard';
+import { AuthorizeRequestDto, CallbackRequestDto } from './connections.dto';
+import { ConnectionsService } from './connections.service';
 
 /** Thin: the owner comes only from the verified token. Never log bodies: they carry the OAuth code and state. */
-@Controller("v1/connections")
+@Controller('v1/connections')
 @UseGuards(AuthGuard)
 export class ConnectionsController {
   constructor(private readonly connections: ConnectionsService) {}
@@ -15,21 +15,29 @@ export class ConnectionsController {
     return this.connections.list(userId);
   }
 
-  @Post(":provider/authorize")
+  @Post(':provider/authorize')
   @HttpCode(200)
-  authorize(@AuthUserId() userId: string, @Param("provider") provider: string, @Body() body: AuthorizeRequestDto): Promise<AuthorizeResponse> {
+  authorize(
+    @AuthUserId() userId: string,
+    @Param('provider') provider: string,
+    @Body() body: AuthorizeRequestDto,
+  ): Promise<AuthorizeResponse> {
     return this.connections.authorize(userId, provider, body.redirectUri);
   }
 
-  @Post(":provider/callback")
+  @Post(':provider/callback')
   @HttpCode(200)
-  callback(@AuthUserId() userId: string, @Param("provider") provider: string, @Body() body: CallbackRequestDto): Promise<Connection> {
+  callback(
+    @AuthUserId() userId: string,
+    @Param('provider') provider: string,
+    @Body() body: CallbackRequestDto,
+  ): Promise<Connection> {
     return this.connections.callback(userId, provider, body);
   }
 
-  @Delete(":provider")
+  @Delete(':provider')
   @HttpCode(204)
-  disconnect(@AuthUserId() userId: string, @Param("provider") provider: string): Promise<void> {
+  disconnect(@AuthUserId() userId: string, @Param('provider') provider: string): Promise<void> {
     return this.connections.disconnect(userId, provider);
   }
 }

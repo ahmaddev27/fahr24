@@ -1,6 +1,6 @@
-import "reflect-metadata";
-import { createApp } from "./app.factory";
-import { validateEnv } from "./config/env";
+import 'reflect-metadata';
+import { createApp } from './app.factory';
+import { validateEnv } from './config/env';
 
 async function bootstrap(): Promise<void> {
   const { PORT } = validateEnv(process.env);

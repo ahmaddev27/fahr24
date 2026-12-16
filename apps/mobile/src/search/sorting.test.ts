@@ -2,7 +2,12 @@ import type { Quote } from '@fahr24/contracts';
 import { describe, expect, it } from 'vitest';
 import { initialSort, kindLabelKey, sortOptions, toggleSort } from './sorting';
 
-function make(id: string, cents: number | null, eta: number | null, kind: 'FIXED' | 'RANGE' | 'ESTIMATE' = 'FIXED'): Quote {
+function make(
+  id: string,
+  cents: number | null,
+  eta: number | null,
+  kind: 'FIXED' | 'RANGE' | 'ESTIMATE' = 'FIXED',
+): Quote {
   return {
     quoteId: id,
     providerId: 'p',
@@ -26,7 +31,12 @@ function make(id: string, cents: number | null, eta: number | null, kind: 'FIXED
 const ids = (quotes: Quote[]) => quotes.map((q) => q.quoteId);
 
 describe('sortOptions', () => {
-  const options = [make('none', null, 1), make('high', 3000, 9), make('low', 1000, 5), make('mid', 2000, null)];
+  const options = [
+    make('none', null, 1),
+    make('high', 3000, 9),
+    make('low', 1000, 5),
+    make('mid', 2000, null),
+  ];
 
   it('sorts by price ascending with unpriced options last', () => {
     expect(ids(sortOptions(options, 'price'))).toEqual(['low', 'mid', 'high', 'none']);

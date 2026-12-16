@@ -1,5 +1,5 @@
-import type { AuthProviderId } from "@fahr24/contracts";
-import type { VerifiedIdentity } from "./social-token-verifier";
+import type { AuthProviderId } from '@fahr24/contracts';
+import type { VerifiedIdentity } from './social-token-verifier';
 
 export interface UserRecord {
   readonly id: string;

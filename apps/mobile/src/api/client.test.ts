@@ -75,18 +75,24 @@ describe('api client compare', () => {
   });
 
   it('maps a malformed 200 body to invalidResponse', async () => {
-    const result = await clientWith((async () => json(200, { options: 'x' })) as never).compare(request);
+    const result = await clientWith((async () => json(200, { options: 'x' })) as never).compare(
+      request,
+    );
     expect(result).toEqual({ status: 'error', kind: 'invalidResponse' });
   });
 
   it('maps a non-JSON 200 body to invalidResponse', async () => {
-    const result = await clientWith((async () => new Response('<html>', { status: 200 })) as never).compare(request);
+    const result = await clientWith(
+      (async () => new Response('<html>', { status: 200 })) as never,
+    ).compare(request);
     expect(result).toEqual({ status: 'error', kind: 'invalidResponse' });
   });
 
   it('resolves to timeout (no rejection) when fetch never settles and ignores the signal', async () => {
     vi.useFakeTimers();
-    const pending = clientWith((() => new Promise(() => undefined)) as never, 1000).compare(request);
+    const pending = clientWith((() => new Promise(() => undefined)) as never, 1000).compare(
+      request,
+    );
     await vi.advanceTimersByTimeAsync(1000);
     await expect(pending).resolves.toEqual({ status: 'error', kind: 'timeout' });
   });

@@ -1,5 +1,5 @@
-import type { Quote } from "@fahr24/contracts";
-import type { ProviderCapabilities, ProviderId, QuoteInput, QuoteProvider } from "./types";
+import type { Quote } from '@fahr24/contracts';
+import type { ProviderCapabilities, ProviderId, QuoteInput, QuoteProvider } from './types';
 
 /**
  * What a signed partnership / authorized API could allow. Specification only:
@@ -25,8 +25,10 @@ export interface AuthorizedApiProvider extends QuoteProvider {
 
 export class AuthorizedApiDisabledError extends Error {
   constructor(providerId: ProviderId) {
-    super(`AuthorizedApiProvider "${providerId}" is disabled: no partnership authorizes API access`);
-    this.name = "AuthorizedApiDisabledError";
+    super(
+      `AuthorizedApiProvider "${providerId}" is disabled: no partnership authorizes API access`,
+    );
+    this.name = 'AuthorizedApiDisabledError';
   }
 }
 

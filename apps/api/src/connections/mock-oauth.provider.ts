@@ -1,5 +1,5 @@
-import { randomToken, verifyS256 } from "./pkce";
-import type { AuthorizeParams, OAuthProviderGateway } from "./connections.types";
+import { randomToken, verifyS256 } from './pkce';
+import type { AuthorizeParams, OAuthProviderGateway } from './connections.types';
 
 /**
  * Stand-in authorization server for tests and development. It auto-approves: the authorize URL is the
@@ -12,8 +12,8 @@ export class MockOAuthProvider implements OAuthProviderGateway {
     const code = randomToken();
     this.challengeByCode.set(code, codeChallenge);
     const url = new URL(redirectUri);
-    url.searchParams.set("code", code);
-    url.searchParams.set("state", state);
+    url.searchParams.set('code', code);
+    url.searchParams.set('state', state);
     return { authorizeUrl: url.toString() };
   }
 

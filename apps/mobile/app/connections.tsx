@@ -55,7 +55,11 @@ export default function ConnectionsScreen() {
     return (
       <View style={styles.container}>
         <Text style={styles.error}>{t(`connections.errors.${state.kind}`)}</Text>
-        <Pressable accessibilityRole="button" onPress={() => void controller.load()} style={styles.button}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void controller.load()}
+          style={styles.button}
+        >
           <Text style={styles.buttonText}>{t('connections.retry')}</Text>
         </Pressable>
       </View>
@@ -96,7 +100,9 @@ function ProviderCard({ row, busy, locked, onConnect, onDisconnect }: ProviderCa
   return (
     <View style={[styles.card, disabled && styles.cardDisabled]}>
       <Text style={styles.name}>{t(`connections.providers.${row.provider}`)}</Text>
-      {disabled && <Text style={styles.reason}>{t(`connections.disabledReason.${row.provider}`)}</Text>}
+      {disabled && (
+        <Text style={styles.reason}>{t(`connections.disabledReason.${row.provider}`)}</Text>
+      )}
       {connected && <Text style={styles.status}>{t('connections.connected')}</Text>}
       {!disabled && (
         <Pressable

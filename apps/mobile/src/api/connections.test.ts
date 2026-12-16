@@ -1,12 +1,22 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createConnectionsClient } from './connections';
 
-const connection = { id: 'c1', provider: 'mock', status: 'CONNECTED', createdAt: '2026-12-16T10:00:00.000Z' };
+const connection = {
+  id: 'c1',
+  provider: 'mock',
+  status: 'CONNECTED',
+  createdAt: '2026-12-16T10:00:00.000Z',
+};
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 const clientWith = (fetchImpl: typeof fetch, token: string | null = 'tok-1') =>
-  createConnectionsClient({ baseUrl: 'http://api.test', fetchImpl, timeoutMs: 50, getAccessToken: () => token });
+  createConnectionsClient({
+    baseUrl: 'http://api.test',
+    fetchImpl,
+    timeoutMs: 50,
+    getAccessToken: () => token,
+  });
 
 describe('connections client', () => {
   it('lists connections with a Bearer token', async () => {
@@ -20,7 +30,11 @@ describe('connections client', () => {
   });
 
   it('authorizes and sends the redirect uri', async () => {
-    const authorization = { authorizeUrl: 'fahr24://oauth/callback?code=c&state=s', state: 's', expiresAt: '2026-12-16T10:10:00.000Z' };
+    const authorization = {
+      authorizeUrl: 'fahr24://oauth/callback?code=c&state=s',
+      state: 's',
+      expiresAt: '2026-12-16T10:10:00.000Z',
+    };
     const fetchImpl = vi.fn().mockResolvedValue(json(200, authorization));
     const result = await clientWith(fetchImpl).authorize('mock', 'fahr24://oauth/callback');
     expect(result).toEqual({ status: 'success', authorization });
@@ -49,17 +63,26 @@ describe('connections client', () => {
     [500, 'server'],
   ])('maps HTTP %i to %s', async (status, kind) => {
     const fetchImpl = vi.fn().mockResolvedValue(json(status, { code: 'X' }));
-    expect(await clientWith(fetchImpl).authorize('uber', 'fahr24://oauth/callback')).toEqual({ status: 'error', kind });
+    expect(await clientWith(fetchImpl).authorize('uber', 'fahr24://oauth/callback')).toEqual({
+      status: 'error',
+      kind,
+    });
   });
 
   it('maps a 409 on disconnect too', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(json(409, {}));
-    expect(await clientWith(fetchImpl).disconnect('uber')).toEqual({ status: 'error', kind: 'providerUnavailable' });
+    expect(await clientWith(fetchImpl).disconnect('uber')).toEqual({
+      status: 'error',
+      kind: 'providerUnavailable',
+    });
   });
 
   it('flags malformed bodies as invalidResponse', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(json(200, { nope: true }));
-    expect(await clientWith(fetchImpl).list()).toEqual({ status: 'error', kind: 'invalidResponse' });
+    expect(await clientWith(fetchImpl).list()).toEqual({
+      status: 'error',
+      kind: 'invalidResponse',
+    });
   });
 
   it('never rejects on network failure or timeout', async () => {
@@ -72,6 +95,8 @@ describe('connections client', () => {
   it('stays anonymous without a token', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(json(401, {}));
     await clientWith(fetchImpl, null).list();
-    expect((fetchImpl.mock.calls[0] as [string, RequestInit])[1].headers).not.toHaveProperty('authorization');
+    expect((fetchImpl.mock.calls[0] as [string, RequestInit])[1].headers).not.toHaveProperty(
+      'authorization',
+    );
   });
 });

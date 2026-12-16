@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { Coordinates } from "./coordinates";
+import { z } from 'zod';
+import { Coordinates } from './coordinates';
 
 export { Coordinates };
 
@@ -7,30 +7,35 @@ export { Coordinates };
 // in runtime logic (providers, comparison engine), not by these schemas.
 
 const isoDateTime = z.string().datetime({ offset: true });
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected ISO date YYYY-MM-DD");
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected ISO date YYYY-MM-DD');
 const urlString = z.string().url();
 const nonNegativeInt = z.number().int().nonnegative();
 
-
-export const Availability = z.enum(["AVAILABLE", "UNAVAILABLE", "UNKNOWN"]);
+export const Availability = z.enum(['AVAILABLE', 'UNAVAILABLE', 'UNKNOWN']);
 export type Availability = z.infer<typeof Availability>;
 
-export const QuoteSource = z.enum(["DEMO", "TAXI_TARIFF", "DEEP_LINK", "APP_LAUNCH", "AUTHORIZED_API"]);
+export const QuoteSource = z.enum([
+  'DEMO',
+  'TAXI_TARIFF',
+  'DEEP_LINK',
+  'APP_LAUNCH',
+  'AUTHORIZED_API',
+]);
 export type QuoteSource = z.infer<typeof QuoteSource>;
 
-export const PriceKind = z.enum(["FIXED", "ESTIMATE", "RANGE"]);
+export const PriceKind = z.enum(['FIXED', 'ESTIMATE', 'RANGE']);
 export type PriceKind = z.infer<typeof PriceKind>;
 
 export const Fare = z
   .object({
-    currency: z.literal("EUR"),
+    currency: z.literal('EUR'),
     kind: PriceKind,
     minAmountCents: nonNegativeInt,
     maxAmountCents: nonNegativeInt,
   })
   .refine((f) => f.maxAmountCents >= f.minAmountCents, {
-    message: "maxAmountCents must be >= minAmountCents",
-    path: ["maxAmountCents"],
+    message: 'maxAmountCents must be >= minAmountCents',
+    path: ['maxAmountCents'],
   });
 export type Fare = z.infer<typeof Fare>;
 
@@ -64,7 +69,7 @@ export type Quote = z.infer<typeof Quote>;
 export const CompareRequest = z.object({
   pickup: Coordinates,
   destination: Coordinates,
-  sortBy: z.enum(["price", "pickupEta"]).optional(),
+  sortBy: z.enum(['price', 'pickupEta']).optional(),
 });
 export type CompareRequest = z.infer<typeof CompareRequest>;
 
@@ -86,10 +91,10 @@ export const ErrorEnvelope = z.object({
 });
 export type ErrorEnvelope = z.infer<typeof ErrorEnvelope>;
 
-export * from "./routes";
-export * from "./places";
-export * from "./tariff";
-export * from "./auth";
-export * from "./favorites";
-export * from "./gdpr";
-export * from "./connections";
+export * from './routes';
+export * from './places';
+export * from './tariff';
+export * from './auth';
+export * from './favorites';
+export * from './gdpr';
+export * from './connections';

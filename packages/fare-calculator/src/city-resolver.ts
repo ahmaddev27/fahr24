@@ -1,5 +1,5 @@
-import type { Coordinates, TariffCityKey } from "@fahr24/contracts";
-import { CITY_BOUNDARIES, type CityBoundary, type LngLat } from "./city-boundaries";
+import type { Coordinates, TariffCityKey } from '@fahr24/contracts';
+import { CITY_BOUNDARIES, type CityBoundary, type LngLat } from './city-boundaries';
 
 /**
  * Resolves a pickup point to a supported city key, or null when outside every
@@ -35,6 +35,10 @@ function crossesRay(a: LngLat, b: LngLat, [x, y]: LngLat): boolean {
 function isOnSegment(a: LngLat, b: LngLat, [x, y]: LngLat): boolean {
   const cross = (x - a[0]) * (b[1] - a[1]) - (y - a[1]) * (b[0] - a[0]);
   if (cross !== 0) return false;
-  return x >= Math.min(a[0], b[0]) && x <= Math.max(a[0], b[0]) &&
-    y >= Math.min(a[1], b[1]) && y <= Math.max(a[1], b[1]);
+  return (
+    x >= Math.min(a[0], b[0]) &&
+    x <= Math.max(a[0], b[0]) &&
+    y >= Math.min(a[1], b[1]) &&
+    y <= Math.max(a[1], b[1])
+  );
 }

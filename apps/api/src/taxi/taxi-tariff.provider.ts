@@ -1,10 +1,11 @@
-import type { Coordinates, Quote, TaxiTariffVersion } from "@fahr24/contracts";
-import { calculateFareRange, resolveCity } from "@fahr24/fare-calculator";
-import type { ProviderCapabilities, QuoteInput, QuoteProvider } from "@fahr24/provider-sdk";
-import type { MapsGateway } from "../maps/maps.types";
-import type { TariffGateway } from "./tariff.gateway";
+import type { Coordinates, Quote, TaxiTariffVersion } from '@fahr24/contracts';
+import { calculateFareRange, resolveCity } from '@fahr24/fare-calculator';
+import type { ProviderCapabilities, QuoteInput, QuoteProvider } from '@fahr24/provider-sdk';
+import type { MapsGateway } from '../maps/maps.types';
+import type { TariffGateway } from './tariff.gateway';
 
-const DISCLAIMER = "Estimated range from the official taxi tariff. The meter decides the final fare.";
+const DISCLAIMER =
+  'Estimated range from the official taxi tariff. The meter decides the final fare.';
 
 type CityResolver = (pickup: Coordinates) => string | null;
 
@@ -13,7 +14,7 @@ type CityResolver = (pickup: Coordinates) => string | null;
  * outside a supported city or no tariff is known for it. Never logs coordinates.
  */
 export class TaxiTariffProvider implements QuoteProvider {
-  readonly id = "taxi" as const;
+  readonly id = 'taxi' as const;
 
   constructor(
     private readonly tariffs: TariffGateway,
@@ -36,18 +37,27 @@ export class TaxiTariffProvider implements QuoteProvider {
     return [this.toQuote(tariff, route, now)];
   }
 
-  private toQuote(tariff: TaxiTariffVersion, route: { distanceMeters: number; durationSeconds: number }, now: Date): Quote {
+  private toQuote(
+    tariff: TaxiTariffVersion,
+    route: { distanceMeters: number; durationSeconds: number },
+    now: Date,
+  ): Quote {
     const range = calculateFareRange(tariff, route);
     return {
-      quoteId: "taxi:" + tariff.id,
+      quoteId: 'taxi:' + tariff.id,
       providerId: this.id,
-      productId: "taxi-tariff",
-      productName: "Taxi",
-      availability: "UNKNOWN",
-      fare: { currency: range.currency, kind: "RANGE", minAmountCents: range.minCents, maxAmountCents: range.maxCents },
+      productId: 'taxi-tariff',
+      productName: 'Taxi',
+      availability: 'UNKNOWN',
+      fare: {
+        currency: range.currency,
+        kind: 'RANGE',
+        minAmountCents: range.minCents,
+        maxAmountCents: range.maxCents,
+      },
       pickupEtaMinutes: null,
       tripDurationSeconds: route.durationSeconds,
-      source: "TAXI_TARIFF",
+      source: 'TAXI_TARIFF',
       retrievedAt: now.toISOString(),
       expiresAt: null,
       disclaimer: DISCLAIMER,

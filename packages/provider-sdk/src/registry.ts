@@ -1,4 +1,4 @@
-import type { ProviderCapabilities, ProviderId, QuoteProvider } from "./types";
+import type { ProviderCapabilities, ProviderId, QuoteProvider } from './types';
 
 export class ProviderRegistry {
   private readonly enabled: readonly QuoteProvider[];

@@ -1,6 +1,6 @@
-import type { PrismaClient } from "../generated/prisma/client";
-import type { UserRecord, UserRepository } from "./user.repository";
-import type { VerifiedIdentity } from "./social-token-verifier";
+import type { PrismaClient } from '../generated/prisma/client';
+import type { UserRecord, UserRepository } from './user.repository';
+import type { VerifiedIdentity } from './social-token-verifier';
 
 const SELECT = { id: true, authProvider: true, providerSubject: true } as const;
 

@@ -1,12 +1,12 @@
-import { Module } from "@nestjs/common";
-import { APP_CONFIG } from "../config/config.module";
-import type { Env } from "../config/env";
-import { MapsModule } from "../maps/maps.module";
-import { PlacesController } from "./places.controller";
-import { PLACES_RATE_LIMITER } from "./places.tokens";
-import { PlacesService } from "./places.service";
-import { PlacesRateLimitGuard } from "./rate-limit.guard";
-import { FixedWindowRateLimiter } from "./rate-limiter";
+import { Module } from '@nestjs/common';
+import { APP_CONFIG } from '../config/config.module';
+import type { Env } from '../config/env';
+import { MapsModule } from '../maps/maps.module';
+import { PlacesController } from './places.controller';
+import { PLACES_RATE_LIMITER } from './places.tokens';
+import { PlacesService } from './places.service';
+import { PlacesRateLimitGuard } from './rate-limit.guard';
+import { FixedWindowRateLimiter } from './rate-limiter';
 
 export function buildPlacesLimiter(env: Env): FixedWindowRateLimiter {
   return new FixedWindowRateLimiter({

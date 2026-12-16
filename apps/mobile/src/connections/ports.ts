@@ -1,8 +1,7 @@
 /** Injectable boundary for the OAuth redirect round-trip so the flow is testable offline. */
 
 export type AuthorizationResult =
-  | { status: 'success'; code: string; state: string }
-  | { status: 'cancelled' };
+  { status: 'success'; code: string; state: string } | { status: 'cancelled' };
 
 /**
  * Opens the provider authorize URL in the system browser and resolves with the one-time code and

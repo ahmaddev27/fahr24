@@ -49,9 +49,17 @@ export class ConnectionsController {
     const unavailable = this.state.status === 'ready' ? this.state.unavailable : [];
     const result = await this.options.api.list();
     if (result.status === 'success') {
-      return this.update({ status: 'ready', connections: result.connections, unavailable, busy: null, error: null });
+      return this.update({
+        status: 'ready',
+        connections: result.connections,
+        unavailable,
+        busy: null,
+        error: null,
+      });
     }
-    this.update(result.kind === 'unauthorized' ? { status: 'guest' } : { status: 'error', kind: result.kind });
+    this.update(
+      result.kind === 'unauthorized' ? { status: 'guest' } : { status: 'error', kind: result.kind },
+    );
   }
 
   async connect(provider: ConnectionProviderId): Promise<void> {
@@ -69,7 +77,8 @@ export class ConnectionsController {
     if (!ready) return;
     this.update({ ...ready, busy: provider, error: null });
     const result = await this.options.api.disconnect(provider);
-    if (result.status === 'error' && result.kind === 'unauthorized') return this.update({ status: 'guest' });
+    if (result.status === 'error' && result.kind === 'unauthorized')
+      return this.update({ status: 'guest' });
     await this.refresh(result.status === 'error' ? result.kind : null);
   }
 

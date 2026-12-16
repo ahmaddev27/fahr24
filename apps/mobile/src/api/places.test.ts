@@ -38,9 +38,11 @@ describe('places client', () => {
   });
 
   it('returns coordinates from details', async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(
-      json(200, { location: { lat: 52.52, lng: 13.4 }, source: 'MAPS_GATEWAY', retrievedAt }),
-    );
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(
+        json(200, { location: { lat: 52.52, lng: 13.4 }, source: 'MAPS_GATEWAY', retrievedAt }),
+      );
     const result = await clientWith(fetchImpl).placeDetails({ placeId: 'p1', sessionToken: token });
     expect(result).toEqual({ status: 'success', location: { lat: 52.52, lng: 13.4 } });
     expect(fetchImpl.mock.calls[0]![0]).toBe('http://api.test/v1/places/details');
@@ -60,10 +62,12 @@ describe('places client', () => {
 
   it('maps a malformed body to invalidResponse', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(json(200, { nope: true }));
-    expect(await clientWith(fetchImpl).placeDetails({ placeId: 'p', sessionToken: token })).toEqual({
-      status: 'error',
-      kind: 'invalidResponse',
-    });
+    expect(await clientWith(fetchImpl).placeDetails({ placeId: 'p', sessionToken: token })).toEqual(
+      {
+        status: 'error',
+        kind: 'invalidResponse',
+      },
+    );
   });
 
   it('never rejects on network failure', async () => {
@@ -76,7 +80,9 @@ describe('places client', () => {
 
   it('times out when fetch hangs', async () => {
     const fetchImpl = vi.fn().mockReturnValue(new Promise(() => undefined));
-    expect(await clientWith(fetchImpl, 20).autocomplete({ query: 'a', sessionToken: token })).toEqual({
+    expect(
+      await clientWith(fetchImpl, 20).autocomplete({ query: 'a', sessionToken: token }),
+    ).toEqual({
       status: 'error',
       kind: 'timeout',
     });

@@ -1,0 +1,8 @@
+# Lockfiles (managed by pnpm; prettier must not rewrite)
+pnpm-lock.yaml
+# Generated / build artifacts
+**/generated/
+**/dist/
+**/build/
+**/coverage/
+**/.expo/

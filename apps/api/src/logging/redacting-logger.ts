@@ -1,5 +1,5 @@
-import { ConsoleLogger, type LogLevel } from "@nestjs/common";
-import { redactArgument } from "./redact";
+import { ConsoleLogger, type LogLevel } from '@nestjs/common';
+import { redactArgument } from './redact';
 
 /** Nest logger whose every message and context argument passes through the redactor first. */
 export class RedactingLogger extends ConsoleLogger {

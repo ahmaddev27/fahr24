@@ -1,9 +1,9 @@
-import type { Favorite, FavoriteInput } from "@fahr24/contracts";
+import type { Favorite, FavoriteInput } from '@fahr24/contracts';
 
 /** Raised when a second HOME or WORK would be created for the same user. */
 export class FavoriteLabelTakenError extends Error {
   constructor() {
-    super("Label already in use");
+    super('Label already in use');
   }
 }
 

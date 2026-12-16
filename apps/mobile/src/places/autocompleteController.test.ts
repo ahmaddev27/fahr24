@@ -114,7 +114,11 @@ describe('session token lifecycle', () => {
     controller.setQuery('Alex');
     await vi.advanceTimersByTimeAsync(300);
     await controller.select(prediction);
-    expect(controller.getState()).toMatchObject({ status: 'error', errorKind: 'server', resolving: false });
+    expect(controller.getState()).toMatchObject({
+      status: 'error',
+      errorKind: 'server',
+      resolving: false,
+    });
     expect(onSelect).not.toHaveBeenCalled();
     await controller.select(prediction);
     expect(placeDetails.mock.calls.map(([r]) => r.sessionToken)).toEqual([
@@ -151,7 +155,9 @@ describe('selection', () => {
 
 describe('empty and error states', () => {
   it('reports empty results', async () => {
-    const { controller } = setup(fakeClient({ autocomplete: vi.fn().mockResolvedValue({ status: 'empty' }) }));
+    const { controller } = setup(
+      fakeClient({ autocomplete: vi.fn().mockResolvedValue({ status: 'empty' }) }),
+    );
     controller.setQuery('zzzz');
     await vi.advanceTimersByTimeAsync(300);
     expect(controller.getState().status).toBe('empty');

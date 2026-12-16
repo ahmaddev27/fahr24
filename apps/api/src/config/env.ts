@@ -1,48 +1,71 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 /** Real providers governed by feature flags. The demo provider has its own gate and is not listed. */
-export const FLAG_PROVIDER_IDS = ["bolt", "freenow"] as const;
+export const FLAG_PROVIDER_IDS = ['bolt', 'freenow'] as const;
 export type FlagProviderId = (typeof FLAG_PROVIDER_IDS)[number];
 const FlagProviderIdSchema = z.enum(FLAG_PROVIDER_IDS);
 
 const csvProviders = z
   .string()
-  .default(FLAG_PROVIDER_IDS.join(","))
-  .transform((v) => v.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean))
+  .default(FLAG_PROVIDER_IDS.join(','))
+  .transform((v) =>
+    v
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+  )
   .pipe(z.array(FlagProviderIdSchema));
 
 const jsonCityProviders = z
   .string()
-  .default("{}")
+  .default('{}')
   .transform((v, ctx) => {
     try {
       return JSON.parse(v) as unknown;
     } catch {
-      ctx.addIssue({ code: "custom", message: "must be valid JSON" });
+      ctx.addIssue({ code: 'custom', message: 'must be valid JSON' });
       return z.NEVER;
     }
   })
   .pipe(z.record(z.string().min(1), z.array(FlagProviderIdSchema)))
-  .transform((m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k.trim().toLowerCase(), v])));
+  .transform((m) =>
+    Object.fromEntries(Object.entries(m).map(([k, v]) => [k.trim().toLowerCase(), v])),
+  );
 
-const emptyToUndefined = (v: unknown) => (v === "" ? undefined : v);
+const emptyToUndefined = (v: unknown) => (v === '' ? undefined : v);
 
 /** Empty (as in a copied .env.example) means unset, so auth stays disabled. */
-const optionalSecret = z.preprocess(emptyToUndefined, z.string().min(32, "must be at least 32 characters").optional());
+const optionalSecret = z.preprocess(
+  emptyToUndefined,
+  z.string().min(32, 'must be at least 32 characters').optional(),
+);
 
 const csvClientIds = z
   .string()
-  .default("")
-  .transform((v) => v.split(",").map((s) => s.trim()).filter(Boolean));
+  .default('')
+  .transform((v) =>
+    v
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
 
 /** Unset or empty falls back to the app scheme in the Connection Manager settings. */
 const csvUris = z.preprocess(
   emptyToUndefined,
-  z.string().transform((v) => v.split(",").map((s) => s.trim()).filter(Boolean)).optional(),
+  z
+    .string()
+    .transform((v) =>
+      v
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    )
+    .optional(),
 );
 
 export const EnvSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]),
+  NODE_ENV: z.enum(['development', 'test', 'production']),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   FAHR24_ENABLE_DEMO_PROVIDER: z.string().optional(),
   FAHR24_ENABLED_PROVIDERS: csvProviders,
@@ -55,7 +78,10 @@ export const EnvSchema = z.object({
   PLACES_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).optional(),
   // Own auth (ADR-0009). All optional: without AUTH_JWT_SECRET every caller stays a guest.
   AUTH_JWT_SECRET: optionalSecret,
-  AUTH_JWT_TTL_SECONDS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(60).max(86400).default(3600)),
+  AUTH_JWT_TTL_SECONDS: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(60).max(86400).default(3600),
+  ),
   APPLE_CLIENT_IDS: csvClientIds,
   GOOGLE_CLIENT_IDS: csvClientIds,
   // Connection Manager skeleton (F24-307). The mock OAuth provider needs the flag and a non-production NODE_ENV.
@@ -66,8 +92,8 @@ export type Env = z.infer<typeof EnvSchema>;
 
 export class InvalidEnvError extends Error {
   constructor(issues: string) {
-    super("Invalid environment configuration: " + issues);
-    this.name = "InvalidEnvError";
+    super('Invalid environment configuration: ' + issues);
+    this.name = 'InvalidEnvError';
   }
 }
 
@@ -75,6 +101,6 @@ export class InvalidEnvError extends Error {
 export function validateEnv(raw: Record<string, string | undefined>): Env {
   const result = EnvSchema.safeParse(raw);
   if (result.success) return result.data;
-  const issues = result.error.issues.map((i) => i.path.join(".") + ": " + i.message).join("; ");
+  const issues = result.error.issues.map((i) => i.path.join('.') + ': ' + i.message).join('; ');
   throw new InvalidEnvError(issues);
 }

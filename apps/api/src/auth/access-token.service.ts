@@ -1,8 +1,8 @@
-import { jwtVerify, SignJWT } from "jose";
-import type { AuthTokenResponse } from "@fahr24/contracts";
+import { jwtVerify, SignJWT } from 'jose';
+import type { AuthTokenResponse } from '@fahr24/contracts';
 
-const ISSUER = "fahr24";
-const ALGORITHM = "HS256";
+const ISSUER = 'fahr24';
+const ALGORITHM = 'HS256';
 
 /** Issues and verifies Fahr24 access JWTs (HS256, `sub` = user id). The secret never leaves this class. */
 export class AccessTokenService {
@@ -26,7 +26,12 @@ export class AccessTokenService {
       .setIssuedAt(issuedAt)
       .setExpirationTime(expiresAt)
       .sign(this.key);
-    return { accessToken, tokenType: "Bearer", expiresInSeconds: this.ttlSeconds, expiresAt: new Date(expiresAt * 1000).toISOString() };
+    return {
+      accessToken,
+      tokenType: 'Bearer',
+      expiresInSeconds: this.ttlSeconds,
+      expiresAt: new Date(expiresAt * 1000).toISOString(),
+    };
   }
 
   /** Returns the user id, or null for any invalid, tampered or expired token. */
@@ -36,9 +41,9 @@ export class AccessTokenService {
         issuer: ISSUER,
         algorithms: [ALGORITHM],
         currentDate: this.now(),
-        requiredClaims: ["exp", "sub"],
+        requiredClaims: ['exp', 'sub'],
       });
-      return typeof payload.sub === "string" && payload.sub !== "" ? payload.sub : null;
+      return typeof payload.sub === 'string' && payload.sub !== '' ? payload.sub : null;
     } catch {
       return null;
     }

@@ -35,15 +35,15 @@ These rules are binding (see [ADR-0007](docs/adr/0007-documented-integrations-on
 
 ## Monorepo layout
 
-| Path                         | Content                                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| Path                         | Content                                                                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/api`                   | NestJS API: compare, Maps proxy, taxi fares, accounts/auth, favorites, GDPR, connections; Zod env validation, global error envelope |
-| `apps/mobile`                | Expo + React Native app, TypeScript (Expo Router, i18n-js de/en; see "Mobile" below) |
-| `packages/contracts`         | Zod schemas and inferred types: the single source of API shapes for both sides             |
-| `packages/provider-sdk`      | `QuoteProvider` interface, capabilities and provider registry                              |
-| `packages/comparison-engine` | Pure sorting of quotes by price or pickup ETA (missing values sort last, never fabricated) |
-| `packages/fare-calculator`   | Pure taxi fare calculator (min–max range) with golden tests, and Berlin/München city resolution |
-| `docs/`                      | PRP, MVP design spec, ADRs, roadmap, task sheet, research notes                            |
+| `apps/mobile`                | Expo + React Native app, TypeScript (Expo Router, i18n-js de/en; see "Mobile" below)                                                |
+| `packages/contracts`         | Zod schemas and inferred types: the single source of API shapes for both sides                                                      |
+| `packages/provider-sdk`      | `QuoteProvider` interface, capabilities and provider registry                                                                       |
+| `packages/comparison-engine` | Pure sorting of quotes by price or pickup ETA (missing values sort last, never fabricated)                                          |
+| `packages/fare-calculator`   | Pure taxi fare calculator (min–max range) with golden tests, and Berlin/München city resolution                                     |
+| `docs/`                      | PRP, MVP design spec, ADRs, roadmap, task sheet, research notes                                                                     |
 
 ## Stack
 
@@ -74,16 +74,16 @@ _Last updated: 2026-12-16. Progress tracks completed **F24 planning tasks** (Git
 
 **Overall MVP: 38 / 63 tasks complete (~60%).** The foundation (M0) and the full Accounts & Favorites milestone (M3) are done. M1 and M2 are well advanced but partly held on founder/business decisions (the Uber developer app and the official taxi tariff numbers). M4 (QA & beta) and the business track have not started.
 
-| Milestone | Done | Total | Progress | Gated on |
-| --- | ---: | ---: | --- | --- |
-| M0 Foundation | 13 | 14 | 🟢 ~93% | simulator sign-off (F24-014) |
-| M1 Route & Deep Links | 8 | 14 | 🟡 ~57% | Uber developer app (founder) |
-| M2 Taxi Fare Engine | 7 | 10 | 🟡 70% | Berlin/München tariffs (founders) |
-| M3 Accounts & Favorites | 9 | 9 | 🟢 100% | — |
-| M4 QA & Beta | 0 | 7 | ⚪ 0% | store accounts, devices |
-| Gate: Live Providers | 1 | 3 | 🟠 ~33% | partnership outreach |
-| Business Track | 0 | 6 | ⚪ 0% | founder/legal |
-| **Total** | **38** | **63** | **~60%** | |
+| Milestone               |   Done |  Total | Progress | Gated on                          |
+| ----------------------- | -----: | -----: | -------- | --------------------------------- |
+| M0 Foundation           |     13 |     14 | 🟢 ~93%  | simulator sign-off (F24-014)      |
+| M1 Route & Deep Links   |      8 |     14 | 🟡 ~57%  | Uber developer app (founder)      |
+| M2 Taxi Fare Engine     |      7 |     10 | 🟡 70%   | Berlin/München tariffs (founders) |
+| M3 Accounts & Favorites |      9 |      9 | 🟢 100%  | —                                 |
+| M4 QA & Beta            |      0 |      7 | ⚪ 0%    | store accounts, devices           |
+| Gate: Live Providers    |      1 |      3 | 🟠 ~33%  | partnership outreach              |
+| Business Track          |      0 |      6 | ⚪ 0%    | founder/legal                     |
+| **Total**               | **38** | **63** | **~60%** |                                   |
 
 ### What works today
 

@@ -16,14 +16,14 @@ Live price comparison becomes an upgrade behind a formal gate, not a launch requ
 
 ## 2. Decisions
 
-| # | Question | Decision | ADR |
-|---|---|---|---|
-| 1 | MVP value proposition | Deep links with pre-filled route + official taxi estimate + route info. DEMO provider is dev/test only and never ships to users. | ADR-0001, ADR-0005 |
-| 2 | Launch cities for taxi tariffs | Berlin and München first. More cities only after the tariff pipeline is proven. | ADR-0006 |
-| 3 | Backend stack | NestJS + TypeScript, Prisma, PostgreSQL. Shared Zod contracts with the Expo app. | ADR-0002 |
-| 4 | Maps / places / routing | Google Maps Platform behind a `MapsGateway` interface. Keys stay server-side. | ADR-0003 |
-| 5 | Sprint 0 tooling | pnpm workspaces, TypeScript strict, ESLint, Prettier, Vitest, GitHub Actions. Turborepo, Redis, PostGIS, Maestro, EAS, Sentry deferred to the phase that needs them. | ADR-0004 |
-| 6 | Provider integrations | Only officially documented integrations. No reverse-engineered endpoints, no scraping, no credential collection. | ADR-0007 |
+| #   | Question                       | Decision                                                                                                                                                             | ADR                |
+| --- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| 1   | MVP value proposition          | Deep links with pre-filled route + official taxi estimate + route info. DEMO provider is dev/test only and never ships to users.                                     | ADR-0001, ADR-0005 |
+| 2   | Launch cities for taxi tariffs | Berlin and München first. More cities only after the tariff pipeline is proven.                                                                                      | ADR-0006           |
+| 3   | Backend stack                  | NestJS + TypeScript, Prisma, PostgreSQL. Shared Zod contracts with the Expo app.                                                                                     | ADR-0002           |
+| 4   | Maps / places / routing        | Google Maps Platform behind a `MapsGateway` interface. Keys stay server-side.                                                                                        | ADR-0003           |
+| 5   | Sprint 0 tooling               | pnpm workspaces, TypeScript strict, ESLint, Prettier, Vitest, GitHub Actions. Turborepo, Redis, PostGIS, Maestro, EAS, Sentry deferred to the phase that needs them. | ADR-0004           |
+| 6   | Provider integrations          | Only officially documented integrations. No reverse-engineered endpoints, no scraping, no credential collection.                                                     | ADR-0007           |
 
 ## 3. Product scope
 
@@ -62,19 +62,19 @@ packages/provider-sdk       QuoteProvider interface, capability flags, registry 
 
 ### 4.1 API modules
 
-| Module | Responsibility | Phase |
-|---|---|---|
-| `config` | Env validation with Zod at boot. Fail fast on missing/invalid config. | 0 |
-| `health` | `GET /health` | 0 |
-| `quotes` | `POST /v1/quotes/compare`: validate, fan out to enabled providers, merge, sort. | 0 |
-| `providers` | Provider registry. Each provider declares capabilities and is enabled by config. | 0 |
-| `places` | Autocomplete and place details proxy over `MapsGateway`. Session tokens, rate limiting. | 1 |
-| `routes` | `POST /v1/routes/estimate` over `MapsGateway`. Short-TTL in-memory cache. | 1 |
-| `tariffs` | Versioned municipal taxi tariffs, city resolution, fare calculator. | 2 |
-| `auth` | JWT verification against the auth provider, `GET /v1/me`. | 3 |
-| `favorites` | CRUD with ownership checks. | 3 |
-| `connections` | OAuth 2.0 + PKCE flow skeleton with a mock provider. Real providers disabled. | 3 |
-| `consent-audit` | Consent and audit events, export and deletion. | 3 |
+| Module          | Responsibility                                                                          | Phase |
+| --------------- | --------------------------------------------------------------------------------------- | ----- |
+| `config`        | Env validation with Zod at boot. Fail fast on missing/invalid config.                   | 0     |
+| `health`        | `GET /health`                                                                           | 0     |
+| `quotes`        | `POST /v1/quotes/compare`: validate, fan out to enabled providers, merge, sort.         | 0     |
+| `providers`     | Provider registry. Each provider declares capabilities and is enabled by config.        | 0     |
+| `places`        | Autocomplete and place details proxy over `MapsGateway`. Session tokens, rate limiting. | 1     |
+| `routes`        | `POST /v1/routes/estimate` over `MapsGateway`. Short-TTL in-memory cache.               | 1     |
+| `tariffs`       | Versioned municipal taxi tariffs, city resolution, fare calculator.                     | 2     |
+| `auth`          | JWT verification against the auth provider, `GET /v1/me`.                               | 3     |
+| `favorites`     | CRUD with ownership checks.                                                             | 3     |
+| `connections`   | OAuth 2.0 + PKCE flow skeleton with a mock provider. Real providers disabled.           | 3     |
+| `consent-audit` | Consent and audit events, export and deletion.                                          | 3     |
 
 Layering inside each module: Controller (thin) → Service (business rules) → Repository (Prisma) → Model. Providers and gateways are injected through NestJS DI so tests swap them for in-memory fakes.
 
@@ -82,25 +82,29 @@ Layering inside each module: Controller (thin) → Service (business rules) → 
 
 ```typescript
 interface QuoteProvider {
-  readonly id: ProviderId;                  // 'uber' | 'bolt' | 'freenow' | 'taxi' | 'demo'
-  capabilities(): ProviderCapabilities;     // { liveQuotes, pickupEta, fareEstimate, deepLink }
+  readonly id: ProviderId; // 'uber' | 'bolt' | 'freenow' | 'taxi' | 'demo'
+  capabilities(): ProviderCapabilities; // { liveQuotes, pickupEta, fareEstimate, deepLink }
   quote(input: QuoteInput): Promise<Quote[]>;
 }
 ```
 
-| Provider | Phase | Enabled when | Produces |
-|---|---|---|---|
-| `DemoProvider` | 0 | `FAHR24_ENABLE_DEMO_PROVIDER=true` AND `NODE_ENV !== 'production'`. Boot fails if enabled in production. | Deterministic fixtures marked `source: 'DEMO'`. |
-| `DeepLinkProvider` (Uber) | 1 | Documentation verified and recorded in `docs/research`. | Option with `bookingUrl`, `fare: null`, `availability: 'UNKNOWN'`, `source: 'DEEP_LINK'`. |
-| `AppLaunchProvider` (Bolt, FREENOW) | 1 | Always, as a convenience. Research on 2026-12-15 found no official deep link for either, so the option only launches the app (or its store page) and offers copy-to-clipboard for both addresses. Labeled "route not pre-filled". Pre-fill adapters stay disabled until an official document exists. | Option with `bookingUrl` pointing at the app/store link, `fare: null`, `availability: 'UNKNOWN'`, `source: 'APP_LAUNCH'`. |
-| `TaxiTariffProvider` | 2 | Pickup resolves to a city with an active tariff version. | `source: 'TAXI_TARIFF'`, `fare.kind: 'RANGE'`, tariff version id and source URL in the quote. |
-| `AuthorizedApiProvider` | Gate | Never in MVP. Interface only. Note: Uber's API Terms of Use (March 2026, section III.G) prohibit aggregating Uber data with competitors' data, and estimate endpoints are approval-gated. The gate therefore applies only to providers whose terms permit comparison. | `source: 'AUTHORIZED_API'`. |
+| Provider                            | Phase | Enabled when                                                                                                                                                                                                                                                                                         | Produces                                                                                                                  |
+| ----------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `DemoProvider`                      | 0     | `FAHR24_ENABLE_DEMO_PROVIDER=true` AND `NODE_ENV !== 'production'`. Boot fails if enabled in production.                                                                                                                                                                                             | Deterministic fixtures marked `source: 'DEMO'`.                                                                           |
+| `DeepLinkProvider` (Uber)           | 1     | Documentation verified and recorded in `docs/research`.                                                                                                                                                                                                                                              | Option with `bookingUrl`, `fare: null`, `availability: 'UNKNOWN'`, `source: 'DEEP_LINK'`.                                 |
+| `AppLaunchProvider` (Bolt, FREENOW) | 1     | Always, as a convenience. Research on 2026-12-15 found no official deep link for either, so the option only launches the app (or its store page) and offers copy-to-clipboard for both addresses. Labeled "route not pre-filled". Pre-fill adapters stay disabled until an official document exists. | Option with `bookingUrl` pointing at the app/store link, `fare: null`, `availability: 'UNKNOWN'`, `source: 'APP_LAUNCH'`. |
+| `TaxiTariffProvider`                | 2     | Pickup resolves to a city with an active tariff version.                                                                                                                                                                                                                                             | `source: 'TAXI_TARIFF'`, `fare.kind: 'RANGE'`, tariff version id and source URL in the quote.                             |
+| `AuthorizedApiProvider`             | Gate  | Never in MVP. Interface only. Note: Uber's API Terms of Use (March 2026, section III.G) prohibit aggregating Uber data with competitors' data, and estimate endpoints are approval-gated. The gate therefore applies only to providers whose terms permit comparison.                                | `source: 'AUTHORIZED_API'`.                                                                                               |
 
 ### 4.3 Maps gateway
 
 ```typescript
 interface MapsGateway {
-  autocomplete(input: { query: string; sessionToken: string; locationBias?: Coordinates }): Promise<PlaceSuggestion[]>;
+  autocomplete(input: {
+    query: string;
+    sessionToken: string;
+    locationBias?: Coordinates;
+  }): Promise<PlaceSuggestion[]>;
   placeDetails(input: { placeId: string; sessionToken: string }): Promise<PlaceDetails>;
   computeRoute(input: { origin: Coordinates; destination: Coordinates }): Promise<RouteEstimate>;
 }
@@ -131,15 +135,20 @@ Rules carried over unchanged from the PRP: no quote without `source` and `retrie
 
 ```typescript
 type TaxiTariffVersion = {
-  id: string;                 // e.g. 'berlin-2025-01'
+  id: string; // e.g. 'berlin-2025-01'
   city: 'berlin' | 'muenchen';
-  validFrom: string;          // ISO date
+  validFrom: string; // ISO date
   validTo: string | null;
-  sourceUrl: string;          // official ordinance or city page
+  sourceUrl: string; // official ordinance or city page
   baseFareCents: number;
   distanceTiers: { uptoMeters: number | null; centsPerKm: number }[]; // last tier uptoMeters = null
   waitingCentsPerHour: number;
-  surcharges: { code: string; label: string; cents: number; appliesWhen: 'always' | 'night' | 'airport' | 'manual' }[];
+  surcharges: {
+    code: string;
+    label: string;
+    cents: number;
+    appliesWhen: 'always' | 'night' | 'airport' | 'manual';
+  }[];
 };
 ```
 
@@ -168,13 +177,13 @@ City resolution for the pickup point uses simple bounding polygons shipped in co
 
 ## 8. Testing strategy
 
-| Layer | Tool | Phase |
-|---|---|---|
-| Contracts, comparison engine, fare calculator | Vitest unit tests, golden cases | 0, 2 |
-| API | Vitest + supertest against Nest app with in-memory gateways/providers | 0 onward |
-| Mobile | Component tests for results rendering and provenance labels | 0 onward |
-| E2E | Maestro: search → results → open provider; guest flow | 4 |
-| Security | PKCE/CSRF tests, IDOR tests, rate-limit tests | 3 |
+| Layer                                         | Tool                                                                  | Phase    |
+| --------------------------------------------- | --------------------------------------------------------------------- | -------- |
+| Contracts, comparison engine, fare calculator | Vitest unit tests, golden cases                                       | 0, 2     |
+| API                                           | Vitest + supertest against Nest app with in-memory gateways/providers | 0 onward |
+| Mobile                                        | Component tests for results rendering and provenance labels           | 0 onward |
+| E2E                                           | Maestro: search → results → open provider; guest flow                 | 4        |
+| Security                                      | PKCE/CSRF tests, IDOR tests, rate-limit tests                         | 3        |
 
 CI runs lint, typecheck and tests on every PR. A PR is not mergeable with failing checks.
 
@@ -187,14 +196,14 @@ CI runs lint, typecheck and tests on every PR. A PR is not mergeable with failin
 
 ## 10. Risks and mitigations
 
-| Risk | Mitigation |
-|---|---|
+| Risk                                                                 | Mitigation                                                                                                                             |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Bolt and FREENOW have no documented deep link (confirmed 2026-12-15) | Ship Uber pre-fill + taxi estimate + app-launch options. Business track pursues partner programs. Re-check documentation each quarter. |
-| Uber API terms forbid aggregated display with competitors | Do not plan on Uber live prices. Treat the Live Provider Gate as open only to providers with permissive terms. |
-| Tariff encoding errors | Official source cited per version, golden tests, two-person review of every tariff change, validity dates shown to users. |
-| Google Maps cost | Session tokens for autocomplete, server-side caching of identical route requests, budget alerts, gateway abstraction allows switching. |
-| Legal exposure (PBefG, trademarks) | Legal review package in Phase 4 before public release. Nominative use of provider names only, no logos without permission. |
-| Two-person team overload | Minimal tooling, Claude Code takes well-scoped issues, strict YAGNI. |
+| Uber API terms forbid aggregated display with competitors            | Do not plan on Uber live prices. Treat the Live Provider Gate as open only to providers with permissive terms.                         |
+| Tariff encoding errors                                               | Official source cited per version, golden tests, two-person review of every tariff change, validity dates shown to users.              |
+| Google Maps cost                                                     | Session tokens for autocomplete, server-side caching of identical route requests, budget alerts, gateway abstraction allows switching. |
+| Legal exposure (PBefG, trademarks)                                   | Legal review package in Phase 4 before public release. Nominative use of provider names only, no logos without permission.             |
+| Two-person team overload                                             | Minimal tooling, Claude Code takes well-scoped issues, strict YAGNI.                                                                   |
 
 ## 11. Open items
 

@@ -36,10 +36,16 @@ export function CurrentLocationButton({ onLocation, provider }: CurrentLocationB
       >
         <Text style={styles.buttonText}>{t('search.location.use')}</Text>
       </Pressable>
-      {state.status === 'idle' && <Text style={styles.muted}>{t('search.location.rationale')}</Text>}
+      {state.status === 'idle' && (
+        <Text style={styles.muted}>{t('search.location.rationale')}</Text>
+      )}
       {state.status === 'requesting' && <ActivityIndicator />}
-      {state.status === 'granted' && <Text style={styles.muted}>{t('search.location.granted')}</Text>}
-      {state.status === 'denied' && <Text style={styles.warning}>{t('search.location.denied')}</Text>}
+      {state.status === 'granted' && (
+        <Text style={styles.muted}>{t('search.location.granted')}</Text>
+      )}
+      {state.status === 'denied' && (
+        <Text style={styles.warning}>{t('search.location.denied')}</Text>
+      )}
       {state.status === 'error' && <Text style={styles.warning}>{t('search.location.error')}</Text>}
     </View>
   );

@@ -1,7 +1,11 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocale } from '../src/i18n/LocaleProvider';
-import { describeOfferDetail, parseQuoteParam, type OfferDetailView } from '../src/search/offerDetail';
+import {
+  describeOfferDetail,
+  parseQuoteParam,
+  type OfferDetailView,
+} from '../src/search/offerDetail';
 import { colors, radius, spacing, typography } from '../src/theme/tokens';
 
 function LinkButton({ label, url }: { label: string; url: string }) {

@@ -87,7 +87,10 @@ export class AutocompleteController {
     this.cancelPending();
     const run = this.sequence;
     this.update({ ...this.state, query: prediction.description, resolving: true, errorKind: null });
-    const result = await this.options.client.placeDetails({ placeId: prediction.placeId, sessionToken: token });
+    const result = await this.options.client.placeDetails({
+      placeId: prediction.placeId,
+      sessionToken: token,
+    });
     if (run !== this.sequence) return;
     if (result.status === 'error') {
       this.update({ ...this.state, resolving: false, status: 'error', errorKind: result.kind });
