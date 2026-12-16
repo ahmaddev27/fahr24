@@ -11,5 +11,6 @@ One file per decision. Format: Context, Decision, Consequences. Status is one of
 | [0005](0005-demo-provider-dev-only.md) | Demo provider is dev/test only | Accepted |
 | [0006](0006-launch-cities-berlin-muenchen.md) | Launch cities: Berlin and München | Accepted |
 | [0007](0007-documented-integrations-only.md) | Only officially documented provider integrations | Accepted |
+| [0008](0008-taxi-tariff-data-model.md) | Taxi tariff data model: versioned, cents, provenance | Accepted |
 
-Next numbers reserved: 0008 tariff data model (Phase 2), 0009 auth provider (Phase 3), 0010 business model (before Phase 4).
+Next numbers reserved: 0009 auth provider (Phase 3), 0010 business model (before Phase 4).
