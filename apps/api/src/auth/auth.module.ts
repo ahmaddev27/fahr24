@@ -4,6 +4,7 @@ import type { Env } from "../config/env";
 import { createPrismaClient } from "../db/prisma-client";
 import { FixedWindowRateLimiter } from "../places/rate-limiter";
 import { AccessTokenService } from "./access-token.service";
+import { AuthGuard } from "./auth.guard";
 import { AuthRateLimitGuard } from "./auth-rate-limit.guard";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
@@ -37,6 +38,7 @@ export function buildAuthLimiter(): FixedWindowRateLimiter {
   providers: [
     AuthService,
     AuthRateLimitGuard,
+    AuthGuard,
     { provide: ACCESS_TOKEN_SERVICE, useFactory: buildAccessTokenService, inject: [APP_CONFIG] },
     { provide: AUTH_GATEWAY, useFactory: buildAuthGateway, inject: [ACCESS_TOKEN_SERVICE] },
     { provide: USER_REPOSITORY, useFactory: buildUserRepository, inject: [APP_CONFIG] },
@@ -47,6 +49,6 @@ export function buildAuthLimiter(): FixedWindowRateLimiter {
     },
     { provide: AUTH_RATE_LIMITER, useFactory: buildAuthLimiter },
   ],
-  exports: [AUTH_GATEWAY],
+  exports: [AUTH_GATEWAY, AuthGuard],
 })
 export class AuthModule {}
