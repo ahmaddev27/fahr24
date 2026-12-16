@@ -1,13 +1,13 @@
 // Tariff data model, ADR-0008. Mirrors packages/contracts/src/tariff.ts.
-// Money: integer EUR cents. Distances: meters. Not used at runtime until F24-202.
+// Money: integer EUR cents. Distances: meters. Connection URL lives in prisma.config.ts (Prisma 7).
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum TariffSurchargeApplies {

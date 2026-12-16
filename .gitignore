@@ -37,3 +37,6 @@ pnpm-debug.log*
 # Test artifacts
 .maestro/output/
 playwright-report/
+
+# Prisma generated client (rebuilt by prisma generate)
+apps/api/src/generated/

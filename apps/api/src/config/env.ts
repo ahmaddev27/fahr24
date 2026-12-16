@@ -32,6 +32,8 @@ export const EnvSchema = z.object({
   FAHR24_ENABLED_PROVIDERS: csvProviders,
   FAHR24_CITY_PROVIDERS: jsonCityProviders,
   GOOGLE_MAPS_API_KEY: z.string().optional(),
+  // Optional until a runtime consumer (F24-203+) needs it; the API boots without a database.
+  DATABASE_URL: z.string().min(1).optional(),
   ROUTE_ESTIMATE_CACHE_TTL_SECONDS: z.coerce.number().int().min(0).max(3600).optional(),
   PLACES_RATE_LIMIT_MAX: z.coerce.number().int().min(1).optional(),
   PLACES_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).optional(),
