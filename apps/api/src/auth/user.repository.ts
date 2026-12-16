@@ -10,4 +10,6 @@ export interface UserRecord {
 /** Persistence port. One user per (provider, subject); repeated sign-in reuses the row. */
 export interface UserRepository {
   upsertFromIdentity(identity: VerifiedIdentity): Promise<UserRecord>;
+  /** True while the user row exists. Lets AuthGuard reject tokens of deleted accounts. */
+  exists(userId: string): Promise<boolean>;
 }

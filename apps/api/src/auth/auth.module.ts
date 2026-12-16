@@ -49,6 +49,6 @@ export function buildAuthLimiter(): FixedWindowRateLimiter {
     },
     { provide: AUTH_RATE_LIMITER, useFactory: buildAuthLimiter },
   ],
-  exports: [AUTH_GATEWAY, AuthGuard],
+  exports: [AUTH_GATEWAY, USER_REPOSITORY, AuthGuard],
 })
 export class AuthModule {}

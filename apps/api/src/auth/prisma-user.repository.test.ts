@@ -27,6 +27,14 @@ describe.skipIf(!url)("PrismaUserRepository (PostgreSQL)", () => {
     expect(await prisma.user.count({ where: { providerSubject: SUBJECT } })).toBe(1);
   });
 
+  it("exists is true for a stored user and false once the row is gone", async () => {
+    const repo = new PrismaUserRepository(prisma);
+    const user = await repo.upsertFromIdentity({ provider: "apple", subject: SUBJECT });
+    expect(await repo.exists(user.id)).toBe(true);
+    await prisma.user.delete({ where: { id: user.id } });
+    expect(await repo.exists(user.id)).toBe(false);
+  });
+
   it("treats the same subject under another provider as a different user", async () => {
     const repo = new PrismaUserRepository(prisma);
     const apple = await repo.upsertFromIdentity({ provider: "apple", subject: SUBJECT });
