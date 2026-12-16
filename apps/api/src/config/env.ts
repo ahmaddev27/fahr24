@@ -25,6 +25,16 @@ const jsonCityProviders = z
   .pipe(z.record(z.string().min(1), z.array(FlagProviderIdSchema)))
   .transform((m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k.trim().toLowerCase(), v])));
 
+const emptyToUndefined = (v: unknown) => (v === "" ? undefined : v);
+
+/** Empty (as in a copied .env.example) means unset, so auth stays disabled. */
+const optionalSecret = z.preprocess(emptyToUndefined, z.string().min(32, "must be at least 32 characters").optional());
+
+const csvClientIds = z
+  .string()
+  .default("")
+  .transform((v) => v.split(",").map((s) => s.trim()).filter(Boolean));
+
 export const EnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -37,6 +47,11 @@ export const EnvSchema = z.object({
   ROUTE_ESTIMATE_CACHE_TTL_SECONDS: z.coerce.number().int().min(0).max(3600).optional(),
   PLACES_RATE_LIMIT_MAX: z.coerce.number().int().min(1).optional(),
   PLACES_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).optional(),
+  // Own auth (ADR-0009). All optional: without AUTH_JWT_SECRET every caller stays a guest.
+  AUTH_JWT_SECRET: optionalSecret,
+  AUTH_JWT_TTL_SECONDS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(60).max(86400).default(3600)),
+  APPLE_CLIENT_IDS: csvClientIds,
+  GOOGLE_CLIENT_IDS: csvClientIds,
 });
 export type Env = z.infer<typeof EnvSchema>;
 
