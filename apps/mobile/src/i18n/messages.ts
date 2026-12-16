@@ -62,6 +62,7 @@ export const messages = {
       etaMinutes: { one: '%{count} Min.', other: '%{count} Min.' },
       pickupEta: 'Abholzeit',
       price: 'Preis',
+      sort: { label: 'Sortieren nach', price: 'Preis', pickupEta: 'Abholzeit' },
       sourceLabel: 'Quelle',
       retrievedAtLabel: 'Abgerufen',
       demoBanner:
@@ -140,6 +141,7 @@ export const messages = {
       etaMinutes: { one: '%{count} min', other: '%{count} min' },
       pickupEta: 'Pickup time',
       price: 'Price',
+      sort: { label: 'Sort by', price: 'Price', pickupEta: 'Pickup time' },
       sourceLabel: 'Source',
       retrievedAtLabel: 'Retrieved',
       demoBanner:

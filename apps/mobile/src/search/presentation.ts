@@ -1,6 +1,7 @@
 import type { Fare, Quote } from '@fahr24/contracts';
 import type { I18n } from 'i18n-js';
 import type { Locale } from '../i18n/messages';
+import { kindLabelKey } from './sorting';
 
 export function formatEuroCents(cents: number, locale: Locale): string {
   const euros = Math.floor(cents / 100);
@@ -42,11 +43,12 @@ export interface QuoteView {
 export function describeQuote(quote: Quote, locale: Locale, i18n: I18n): QuoteView {
   const t = (key: string, options?: Record<string, unknown>) => i18n.t(key, options);
   const price = formatFare(quote.fare, locale);
+  const kindKey = kindLabelKey(quote);
   return {
     key: quote.quoteId,
     provider: quote.providerId,
     product: quote.productName,
-    kind: quote.fare ? t(`results.kind.${quote.fare.kind}`) : null,
+    kind: kindKey ? t(kindKey) : null,
     price: price ?? t('results.noPrice'),
     eta:
       quote.pickupEtaMinutes === null

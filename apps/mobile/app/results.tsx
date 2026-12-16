@@ -1,9 +1,10 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { getApiClient, type CompareState } from '../src/api/client';
 import { useLocale } from '../src/i18n/LocaleProvider';
 import { describeQuote, hasDemoData, type QuoteView } from '../src/search/presentation';
+import { initialSort, sortOptions, toggleSort, type SortBy } from '../src/search/sorting';
 import { validateSearch } from '../src/search/validation';
 import { colors, radius, spacing, typography } from '../src/theme/tokens';
 
@@ -68,9 +69,22 @@ function QuoteCard({ view }: { view: QuoteView }) {
   );
 }
 
+function SortToggle({ sortBy, onToggle }: { sortBy: SortBy; onToggle: () => void }) {
+  const { t } = useLocale();
+  return (
+    <Pressable accessibilityRole="button" onPress={onToggle} style={styles.sortToggle}>
+      <Text style={styles.row}>
+        {t('results.sort.label')}: {t(`results.sort.${sortBy}`)}
+      </Text>
+    </Pressable>
+  );
+}
+
 export default function ResultsScreen() {
   const { t, locale, i18n } = useLocale();
-  const state = useCompare(useLocalSearchParams());
+  const params = useLocalSearchParams();
+  const state = useCompare(params);
+  const [sortBy, setSortBy] = useState<SortBy>(() => initialSort(param(params.sortBy)));
 
   if (state.status === 'loading') {
     return <ActivityIndicator style={styles.center} accessibilityLabel={t('results.loading')} />;
@@ -92,8 +106,9 @@ export default function ResultsScreen() {
           {t('results.demoBanner')}
         </Text>
       )}
+      <SortToggle sortBy={sortBy} onToggle={() => setSortBy(toggleSort)} />
       <FlatList
-        data={options}
+        data={sortOptions(options, sortBy)}
         keyExtractor={(quote) => quote.quoteId}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => <QuoteCard view={describeQuote(item, locale, i18n)} />}
@@ -107,6 +122,7 @@ const styles = StyleSheet.create({
   center: { flex: 1 },
   list: { padding: spacing.md, gap: spacing.md },
   message: { padding: spacing.lg, fontSize: typography.body, color: colors.textMuted },
+  sortToggle: { padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   demoBanner: {
     backgroundColor: colors.warningBackground,
     color: colors.text,

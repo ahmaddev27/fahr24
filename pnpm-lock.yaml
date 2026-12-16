@@ -105,6 +105,9 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@fahr24/comparison-engine':
+        specifier: workspace:*
+        version: link:../../packages/comparison-engine
       '@fahr24/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
