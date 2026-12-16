@@ -21,10 +21,20 @@ export interface ApiClientOptions {
   baseUrl: string | (() => string);
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  /** Returns the current Fahr24 access token, or null when signed out. */
+  getAccessToken?: () => string | null;
 }
 
 export interface ApiClient {
   compare(request: CompareRequest): Promise<CompareResult>;
+}
+
+/** Adds the Bearer header only while a token exists; signed-out calls stay anonymous. */
+export function withAuthorization(
+  headers: Record<string, string>,
+  accessToken: string | null | undefined,
+): Record<string, string> {
+  return accessToken ? { ...headers, authorization: `Bearer ${accessToken}` } : headers;
 }
 
 export class TimeoutSignal extends Error {}
@@ -75,7 +85,7 @@ export async function withTimeout<T>(
 
 /** Never rejects: every failure resolves to an error result with a friendly category. */
 export function createApiClient(options: ApiClientOptions): ApiClient {
-  const { baseUrl, timeoutMs = DEFAULT_TIMEOUT_MS, fetchImpl = fetch } = options;
+  const { baseUrl, timeoutMs = DEFAULT_TIMEOUT_MS, fetchImpl = fetch, getAccessToken } = options;
   // Resolved per call so a misconfigured URL becomes an error state, not a crash.
   const resolveBase = () => (typeof baseUrl === 'function' ? baseUrl() : baseUrl);
   return {
@@ -84,7 +94,10 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         return await withTimeout(timeoutMs, async (signal) => {
           const response = await fetchImpl(`${resolveBase()}/v1/quotes/compare`, {
             method: 'POST',
-            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            headers: withAuthorization(
+              { 'content-type': 'application/json', accept: 'application/json' },
+              getAccessToken?.(),
+            ),
             body: JSON.stringify(request),
             // The DOM and React Native AbortSignal types differ; the runtime object is the same.
             signal: signal as unknown as RequestInit['signal'],

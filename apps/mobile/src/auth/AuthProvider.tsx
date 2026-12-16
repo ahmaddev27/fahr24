@@ -1,0 +1,43 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
+import { getAuthClient } from '../api/auth';
+import { AuthController, type AuthState } from './authController';
+import { expoSocialSignIn } from './expoSocialSignIn';
+import { secureTokenStore } from './secureTokenStore';
+import { TokenSession } from './tokenSession';
+
+interface AuthContextValue {
+  controller: AuthController;
+  session: TokenSession;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const value = useMemo<AuthContextValue>(() => {
+    const session = new TokenSession(secureTokenStore);
+    const api = getAuthClient(session.getAccessToken);
+    return {
+      session,
+      controller: new AuthController({ socialSignIn: expoSocialSignIn, api, session }),
+    };
+  }, []);
+  useEffect(() => {
+    void value.controller.restore();
+  }, [value]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): { state: AuthState; controller: AuthController } {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used inside AuthProvider');
+  const { controller } = context;
+  const state = useSyncExternalStore(controller.subscribe, controller.getState);
+  return { state, controller };
+}

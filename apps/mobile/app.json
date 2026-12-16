@@ -10,6 +10,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "de.fahr24.app",
+      "usesAppleSignIn": true,
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Fahr24 nutzt deinen Standort nur einmalig, um ihn als Abholort für den Preisvergleich zu übernehmen. Du kannst die Adresse auch manuell eingeben."
       }
@@ -25,7 +26,10 @@
         {
           "locationWhenInUsePermission": "Fahr24 nutzt deinen Standort nur einmalig, um ihn als Abholort für den Preisvergleich zu übernehmen. Du kannst die Adresse auch manuell eingeben."
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-apple-authentication"
     ]
   }
 }

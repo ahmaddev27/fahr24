@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { AuthProvider } from '../src/auth/AuthProvider';
 import { LocaleProvider, useLocale } from '../src/i18n/LocaleProvider';
 import { colors } from '../src/theme/tokens';
 
@@ -18,6 +19,8 @@ function Screens() {
       <Stack.Screen name="search" options={{ title: t('search.title') }} />
       <Stack.Screen name="results" options={{ title: t('results.title') }} />
       <Stack.Screen name="offer" options={{ title: t('detail.title') }} />
+      <Stack.Screen name="sign-in" options={{ title: t('auth.signInTitle') }} />
+      <Stack.Screen name="account" options={{ title: t('auth.accountTitle') }} />
     </Stack>
   );
 }
@@ -26,7 +29,9 @@ export default function RootLayout() {
   return (
     <LocaleProvider>
       <StatusBar style="dark" />
-      <Screens />
+      <AuthProvider>
+        <Screens />
+      </AuthProvider>
     </LocaleProvider>
   );
 }
