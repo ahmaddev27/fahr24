@@ -13,6 +13,9 @@ export default function HomeScreen() {
       <Link href="/search" style={styles.link}>
         {t('home.openSearch')}
       </Link>
+      <Link href="/account" style={styles.link}>
+        {t('auth.openAccount')}
+      </Link>
       <Link href="/settings" style={styles.link}>
         {t('home.openSettings')}
       </Link>
