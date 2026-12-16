@@ -1,0 +1,67 @@
+// Tariff data model, ADR-0008. Mirrors packages/contracts/src/tariff.ts.
+// Money: integer EUR cents. Distances: meters. Not used at runtime until F24-202.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TariffSurchargeApplies {
+  always
+  night
+  airport
+  manual
+}
+
+/// One immutable, versioned taxi tariff. Changes create a new row, never an update.
+model TaxiTariffVersion {
+  id                     String   @id
+  city                   String
+  currency               String   @default("EUR")
+  sourceUrl              String
+  retrievedAt            DateTime
+  validFrom              DateTime @db.Date
+  validUntil             DateTime? @db.Date
+  baseFareCents          Int
+  waitingCentsPerHour    Int
+  minimumFareCents       Int
+  maxWaitingShareBps     Int
+  distanceUncertaintyBps Int
+  createdAt              DateTime @default(now())
+
+  distanceTiers TaxiTariffDistanceTier[]
+  surcharges    TaxiTariffSurcharge[]
+
+  @@unique([city, validFrom])
+  @@index([city, validFrom])
+}
+
+model TaxiTariffDistanceTier {
+  id         Int     @id @default(autoincrement())
+  tariffId   String
+  position   Int
+  /// null marks the final open-ended tier
+  uptoMeters Int?
+  centsPerKm Int
+
+  tariff TaxiTariffVersion @relation(fields: [tariffId], references: [id], onDelete: Cascade)
+
+  @@unique([tariffId, position])
+}
+
+model TaxiTariffSurcharge {
+  id          Int                    @id @default(autoincrement())
+  tariffId    String
+  code        String
+  label       String
+  cents       Int
+  appliesWhen TariffSurchargeApplies
+
+  tariff TaxiTariffVersion @relation(fields: [tariffId], references: [id], onDelete: Cascade)
+
+  @@unique([tariffId, code])
+}
