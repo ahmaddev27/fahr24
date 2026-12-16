@@ -46,7 +46,7 @@ describe("InMemoryMapsGateway", () => {
 });
 
 describe("gateway selection", () => {
-  const base = { NODE_ENV: "test" as const, PORT: 3000, FAHR24_ENABLED_PROVIDERS: [], FAHR24_CITY_PROVIDERS: {} };
+  const base = { NODE_ENV: "test" as const, PORT: 3000, FAHR24_ENABLED_PROVIDERS: [], FAHR24_CITY_PROVIDERS: {}, AUTH_JWT_TTL_SECONDS: 3600, APPLE_CLIENT_IDS: [], GOOGLE_CLIENT_IDS: [] };
 
   it("uses Google when a key is configured", () => {
     expect(buildMapsGateway({ ...base, GOOGLE_MAPS_API_KEY: "k" })).toBeInstanceOf(GoogleMapsGateway);

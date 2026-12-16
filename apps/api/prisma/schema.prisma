@@ -65,3 +65,21 @@ model TaxiTariffSurcharge {
 
   @@unique([tariffId, code])
 }
+
+enum AuthProvider {
+  apple
+  google
+}
+
+/// Fahr24 account created by social sign-in (ADR-0009). Minimal PII: no name, no password, no tokens.
+model User {
+  id              String       @id @default(uuid())
+  authProvider    AuthProvider
+  /// The provider token `sub` claim; stable and opaque.
+  providerSubject String
+  /// Only stored when the provider marks it verified; never logged.
+  email           String?
+  createdAt       DateTime     @default(now())
+
+  @@unique([authProvider, providerSubject])
+}

@@ -1,8 +1,20 @@
-# ADR-0009: Auth provider: Supabase Auth vs Auth0 behind an AuthGateway, guest by default
+# ADR-0009: Own self-hosted authentication behind an AuthGateway, guest by default (Supabase and Auth0 considered)
 
-**Status:** Proposed. **Date:** 2026-12-16.
+**Status:** Accepted. **Date:** 2026-12-16. Accepted by the founders: Fahr24 builds its own authentication.
 
-The final vendor choice is a founders decision and is deliberately not made here. This ADR records the comparison, a recommendation, and the vendor-neutral abstraction that lets us defer the choice. It becomes Accepted only when both founders pick a vendor.
+## Decision
+
+Fahr24 implements its **own authentication, self-hosted**, behind the existing `AuthGateway` port. Neither Supabase Auth nor Auth0 is adopted. The comparison below is kept as the considered alternatives.
+
+Rationale: full control over the identity flow, no vendor lock-in, no per-MAU cost, and GDPR data stays in our own PostgreSQL (self-managed, ADR-0002).
+
+Scope of the MVP implementation (F24-302):
+
+- **Apple and Google social sign-in only.** The API verifies the provider identity token (signature against the provider public JWKS, `iss`, `aud` from env, `exp`) and issues a Fahr24-signed HS256 access JWT. No passwords and no OTPs are stored or handled.
+- **Email/password is deferred.** It needs a transactional email provider (verification and reset mails), which is a separate founder and account decision.
+- **Refresh tokens are a future enhancement.** The MVP issues a short-lived access JWT only (`AUTH_JWT_TTL_SECONDS`).
+- Auth is **off unless configured**: without `AUTH_JWT_SECRET` the guest gateway stays bound and every caller is a guest.
+- Stored PII is minimal: the `User` row holds the provider, the provider subject and an optional verified email.
 
 ## Context
 
@@ -27,7 +39,7 @@ Prices are indicative figures from public pricing pages as known at writing and 
 | Lock-in | Moderate: users in the Supabase auth schema, exportable, bcrypt hashes portable | Moderate: user export available, password hash export may need a support request |
 | Operational weight | One more managed project, can later host Postgres too | Pure identity SaaS, no extra database |
 
-## Decision (proposed)
+## Original proposal (superseded by the decision above)
 
 1. Introduce an `AuthGateway` port in `apps/api` now (`resolvePrincipal(context): Promise<Principal>`). It exposes only a vendor-neutral `Principal` of kind `guest` or `authenticated` with an opaque Fahr24 user id. No vendor SDK types cross the port.
 2. Ship `GuestAuthGateway` as the default binding under the `AUTH_GATEWAY` token. Every caller is an anonymous guest. No vendor, no keys, no env vars. Guest remains the default until a vendor adapter is explicitly wired.
@@ -39,4 +51,4 @@ Prices are indicative figures from public pricing pages as known at writing and 
 - Swapping vendors means writing one adapter and changing one provider binding; controllers and services depend only on `AuthGateway`.
 - Tokens are transient request input: never stored, never logged, never placed in error reports. Principals carry no email or name, so logs stay free of personal data.
 - Guest behavior is covered by tests, so accounts cannot silently become mandatory.
-- Open for founders: final vendor, whether to host Postgres on Supabase (ADR-0002 currently assumes our own), and re-verified pricing at decision time.
+- Own auth means we carry the security upkeep (secret rotation, JWKS handling, abuse limits). Postgres stays our own (ADR-0002).

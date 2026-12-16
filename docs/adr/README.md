@@ -12,6 +12,6 @@ One file per decision. Format: Context, Decision, Consequences. Status is one of
 | [0006](0006-launch-cities-berlin-muenchen.md) | Launch cities: Berlin and München | Accepted |
 | [0007](0007-documented-integrations-only.md) | Only officially documented provider integrations | Accepted |
 | [0008](0008-taxi-tariff-data-model.md) | Taxi tariff data model: versioned, cents, provenance | Accepted |
-| [0009](0009-auth-provider-supabase-vs-auth0.md) | Auth provider: Supabase Auth vs Auth0 behind an AuthGateway, guest by default | Proposed |
+| [0009](0009-auth-provider-supabase-vs-auth0.md) | Own self-hosted auth (Apple + Google) behind an AuthGateway, guest by default | Accepted |
 
 Next numbers reserved: 0010 business model (before Phase 4).
