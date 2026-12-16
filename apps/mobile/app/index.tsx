@@ -19,6 +19,9 @@ export default function HomeScreen() {
       <Link href="/account" style={styles.link}>
         {t('auth.openAccount')}
       </Link>
+      <Link href="/connections" style={styles.link}>
+        {t('connections.openConnections')}
+      </Link>
       <Link href="/settings" style={styles.link}>
         {t('home.openSettings')}
       </Link>
