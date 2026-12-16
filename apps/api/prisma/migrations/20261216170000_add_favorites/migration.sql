@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "FavoriteLabel" AS ENUM (HOME, WORK, SAVED);
+CREATE TYPE "FavoriteLabel" AS ENUM ('HOME', 'WORK', 'SAVED');
 
 -- CreateTable
 CREATE TABLE "Favorite" (
