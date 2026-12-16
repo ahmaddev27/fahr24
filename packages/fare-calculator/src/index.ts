@@ -117,3 +117,6 @@ export function calculateFareRange(tariff: TaxiTariffVersion, route: RouteMetric
     },
   };
 }
+
+export { resolveCity } from "./city-resolver";
+export { CITY_BOUNDARIES, type CityBoundary, type LngLat } from "./city-boundaries";
