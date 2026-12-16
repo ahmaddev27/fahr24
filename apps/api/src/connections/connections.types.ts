@@ -1,4 +1,4 @@
-import type { Connection, ConnectionProviderId } from "@fahr24/contracts";
+import type { Connection, ConnectionProviderId } from '@fahr24/contracts';
 
 /** Server-side record of one in-flight authorization. Short-lived, in memory only, never logged. */
 export interface OAuthFlow {

@@ -13,6 +13,7 @@
 Fahr24 تطبيق iOS وAndroid يمكّن المستخدم من إدخال نقطة الانطلاق والوجهة، ورؤية خيارات النقل المتاحة وتقديرات الأسعار وأوقات وصول السيارات **حين تتوفر بيانات موثوقة ومصرّح بها**، والانتقال إلى تطبيق المزود لإكمال الحجز. في النسخة الأولى نطلق تجربة بحث ومقارنة تعمل بمزود بيانات تجريبي واضح، مع إمكانية تقديم تقديرات أجرة Taxi مبنية على تعرفات رسمية موثقة، وربط الحسابات عند توافر OAuth مصرح به. نحن لا نفترض إمكان الوصول إلى بيانات المنصات من حساب المستخدم بمجرد موافقته.
 
 ### 1.1 معلومات المشروع
+
 - **الفريق:** مؤسسان تقنيان، خبرة 15 عاماً في هندسة البرمجيات، باستخدام Claude Code لتسريع التنفيذ.
 - **الجمهور:** مستخدمو النقل اليومي والمسافرون والسياح في ألمانيا.
 - **الجغرافيا:** بنية تدعم ألمانيا كاملة، مع اختبار مدن محددة قبل توسيع التغطية.
@@ -25,6 +26,7 @@ Fahr24 تطبيق iOS وAndroid يمكّن المستخدم من إدخال نق
 يضطر المستخدم إلى فتح تطبيقات متعددة لإدخال نفس العنوانين وفهم اختلاف أسعار الرحلات والانتظار. Fahr24 يقلل الخطوات، ويوضح مصدر السعر ووقت تحديثه، ويفصل السعر الثابت عن التقدير، ويمنع الادعاء بوجود مركبة قابلة للحجز عند غياب تأكيد التوفر.
 
 ### 2.1 أهداف المنتج
+
 1. إدخال عنواني الانطلاق والوجهة بسرعة وبموثوقية.
 2. عرض قائمة عروض قابلة للمقارنة، مع إظهار نوع ومصدر كل سعر ووقت تحديثه.
 3. فصل **وقت وصول السيارة لنقطة الانطلاق** عن **مدة الرحلة إلى الوجهة**.
@@ -33,6 +35,7 @@ Fahr24 تطبيق iOS وAndroid يمكّن المستخدم من إدخال نق
 6. الانتقال إلى تدفق الحجز الرسمي لدى المزود عبر رابط مدعوم.
 
 ### 2.2 غير الأهداف (MVP)
+
 - تنفيذ حجز أو دفع داخل Fahr24.
 - تتبع السائقين مباشرة.
 - طلب كلمة مرور أو OTP أو Cookies أو Session Tokens لحسابات النقل.
@@ -48,26 +51,30 @@ Fahr24 تطبيق iOS وAndroid يمكّن المستخدم من إدخال نق
 
 ### 3.1 مصفوفة الوصول إلى البيانات
 
-| المصدر | حالة MVP | مصدر البيانات | العرض في الواجهة |
-|---|---|---|---|
-| Demo Provider | متاح فوراً | Fixtures محلية | DEMO فقط |
-| Official Taxi Tariff Engine | قابل للتنفيذ | تعريفات محلية موثقة مع نطاق صلاحية | Estimated Taxi Fare |
-| User-submitted quote | اختياري لاحقاً بعد مراجعة | إدخال اختياري من المستخدم | User-provided / Not Live |
-| Uber official integration | محجوب حتى الموافقة | API وصلاحية تعاقدية | Live only when authorized |
-| Bolt integration | محجوب حتى الموافقة | تكامل مصرح به إن وُجد | Live only when authorized |
-| FREENOW integration | محجوب حتى الموافقة | تكامل مصرح به إن وُجد | Live only when authorized |
+| المصدر                      | حالة MVP                 | مصدر البيانات                      | العرض في الواجهة          |
+| --------------------------- | ------------------------ | ---------------------------------- | ------------------------- |
+| Demo Provider               | متاح فوراً                | Fixtures محلية                     | DEMO فقط                  |
+| Official Taxi Tariff Engine | قابل للتنفيذ             | تعريفات محلية موثقة مع نطاق صلاحية | Estimated Taxi Fare       |
+| User-submitted quote        | اختياري لاحقاً بعد مراجعة | إدخال اختياري من المستخدم          | User-provided / Not Live  |
+| Uber official integration   | محجوب حتى الموافقة       | API وصلاحية تعاقدية                | Live only when authorized |
+| Bolt integration            | محجوب حتى الموافقة       | تكامل مصرح به إن وُجد               | Live only when authorized |
+| FREENOW integration         | محجوب حتى الموافقة       | تكامل مصرح به إن وُجد               | Live only when authorized |
 
 ## 4. قصص المستخدم ومعايير القبول
 
 ### US-01 البحث عن رحلة
+
 **كضيف أو مستخدم مسجل،** أريد إدخال مكان الانطلاق والوجهة ورؤية المسافة والمدة المقدرة.
+
 - العناوين عبر Autocomplete مع التحقق من الإحداثيات.
 - إدخال الموقع الحالي يحتاج إذناً صريحاً، مع بديل يدوي.
 - إذا كان العنوانان متطابقين يظهر تنبيه واضح.
 - الأخطاء الجغرافية والمهلات تعامل دون انهيار التطبيق.
 
 ### US-02 مقارنة الخيارات
+
 **كمستخدم،** أريد ترتيب النتائج حسب السعر أو وقت وصول السائق.
+
 - لا يظهر سعر دون `source`, `quoteType`, `retrievedAt`.
 - المنتج غير المتاح يُعرض كغير متاح، ولا يسمح بالانتقال بوصفه عرضاً قابلاً للحجز.
 - إذا كانت قيمة ETA غير متوفرة تُعرض «غير متاح» بدلاً من رقم مفترض.
@@ -75,13 +82,17 @@ Fahr24 تطبيق iOS وAndroid يمكّن المستخدم من إدخال نق
 - الترتيب بالسعر يعتمد سعر المقارنة المناسب، ولا يخلط بين fixed وrange دون شرح.
 
 ### US-03 حساب Fahr24
+
 **كمستخدم،** أريد متابعة الاستخدام كضيف أو تسجيل الدخول لحفظ الأماكن المفضلة.
+
 - خيارات Apple وGoogle وEmail عبر مزود مصادقة معتمد.
 - حساب الضيف لا يحتاج تسجيل دخول إلى Uber أو غيره.
 - الحذف وتصدير البيانات متاحان وفق السياسة المعتمدة.
 
 ### US-04 ربط حساب مزود النقل
+
 **كمستخدم،** أريد منح وإلغاء وصول Fahr24 لحساب نقل خارجي عند وجود تكامل مرخص.
+
 - يُستخدم OAuth 2.0 Authorization Code + PKCE عندما يكون مدعوماً.
 - لا تُطلب كلمة مرور المزود ولا OTP ولا Cookies في Fahr24.
 - تُعرض Scopes المحددة والغرض من استخدامها قبل الموافقة.
@@ -90,7 +101,9 @@ Fahr24 تطبيق iOS وAndroid يمكّن المستخدم من إدخال نق
 - لا تُعد صلاحية الحساب دليلاً على صلاحية API الأسعار.
 
 ### US-05 فتح الحجز
+
 **كمستخدم،** أريد الانتقال إلى المزود الرسمي عند اختيار العرض.
+
 - روابط Deep Link موثقة فقط.
 - فشل فتح التطبيق يؤدي إلى رابط بديل رسمي حيث يتوفر.
 - لا تضع Fahr24 علامة «قابل للحجز» ما لم يدعم ذلك مصدر البيانات المصرح به.
@@ -128,6 +141,7 @@ PostgreSQL/PostGIS + Redis + Secure Secrets Store
 ```
 
 ### 6.1 التقنية
+
 - Mobile: Expo + React Native + TypeScript.
 - Backend: NestJS + TypeScript.
 - Monorepo: pnpm + Turborepo.
@@ -144,11 +158,7 @@ PostgreSQL/PostGIS + Redis + Secure Secrets Store
 ## 7. عقود البيانات الأساسية
 
 ```typescript
-type QuoteSource =
-  | 'DEMO'
-  | 'TAXI_TARIFF'
-  | 'USER_PROVIDED'
-  | 'AUTHORIZED_API';
+type QuoteSource = 'DEMO' | 'TAXI_TARIFF' | 'USER_PROVIDED' | 'AUTHORIZED_API';
 
 type Availability = 'AVAILABLE' | 'UNAVAILABLE' | 'UNKNOWN';
 type PriceKind = 'FIXED' | 'ESTIMATE' | 'RANGE';
@@ -185,14 +195,12 @@ interface QuoteProvider {
     pickupEta: boolean;
     bookingDeepLinks: boolean;
   };
-  quote(input: {
-    pickup: Coordinates;
-    destination: Coordinates;
-  }): Promise<Quote[]>;
+  quote(input: { pickup: Coordinates; destination: Coordinates }): Promise<Quote[]>;
 }
 ```
 
 ### 7.1 شروط جودة البيانات
+
 - الأسعار تخزّن بالـCents لتجنب أخطاء Floating Point.
 - `pickupEtaMinutes` غير مرتبطة بـ`tripDurationSeconds`؛ لا يستنتج أحدهما من الآخر.
 - لا تقارن الأسعار بطرق مضللة إذا كانت الرسوم والخصومات تختلف.
@@ -202,18 +210,18 @@ interface QuoteProvider {
 
 ## 8. API الأولي
 
-| Method | Path | Purpose | Auth |
-|---|---|---|---|
-| GET | /health | فحص الخدمة | Public |
-| POST | /v1/routes/estimate | مسافة ومدة تقديرية | Guest allowed |
-| POST | /v1/quotes/compare | عروض مقارنة | Guest allowed |
-| GET | /v1/me | بيانات Fahr24 | Fahr24 user |
-| GET | /v1/me/favorites | أماكن محفوظة | Fahr24 user |
-| POST | /v1/me/favorites | إضافة مكان | Fahr24 user |
-| GET | /v1/connections | حالات الربط | Fahr24 user |
-| POST | /v1/connections/:provider/start | بداية تفويض مسموح | Fahr24 user |
-| GET | /v1/connections/:provider/callback | OAuth callback | Flow validated |
-| DELETE | /v1/connections/:provider | إلغاء ربط | Fahr24 user |
+| Method | Path                               | Purpose            | Auth           |
+| ------ | ---------------------------------- | ------------------ | -------------- |
+| GET    | /health                            | فحص الخدمة         | Public         |
+| POST   | /v1/routes/estimate                | مسافة ومدة تقديرية | Guest allowed  |
+| POST   | /v1/quotes/compare                 | عروض مقارنة        | Guest allowed  |
+| GET    | /v1/me                             | بيانات Fahr24      | Fahr24 user    |
+| GET    | /v1/me/favorites                   | أماكن محفوظة       | Fahr24 user    |
+| POST   | /v1/me/favorites                   | إضافة مكان         | Fahr24 user    |
+| GET    | /v1/connections                    | حالات الربط        | Fahr24 user    |
+| POST   | /v1/connections/:provider/start    | بداية تفويض مسموح  | Fahr24 user    |
+| GET    | /v1/connections/:provider/callback | OAuth callback     | Flow validated |
+| DELETE | /v1/connections/:provider          | إلغاء ربط          | Fahr24 user    |
 
 **HTTP errors:** `400` تحقق من المدخلات؛ `401/403` صلاحيات؛ `409` تعارض حالة؛ `422` طريق غير صالح؛ `429` حدود معدل؛ `502/503` تعطل المصدر. تعريف Response Schema موحد لكل حالة.
 
@@ -238,26 +246,32 @@ interface QuoteProvider {
 ## 11. مراحل التنفيذ (مقترح تسلسلي سريع)
 
 ### Sprint 0 — Foundation
+
 **المخرجات:** Monorepo؛ Mobile؛ API؛ CI؛ OpenAPI؛ MockProvider؛ وثائق؛ اختبار Vertical Slice.
 **Done:** يعمل Mobile → POST /v1/quotes/compare → Demo quotes، مع `DEMO` ظاهر، وتمر Lint/Typecheck/Tests.
 
 ### Sprint 1 — Search & Routes
+
 **المخرجات:** Autocomplete، حقلان للعناوين، Routing، صلاحية الموقع الاختيارية، empty/error states.
 **Done:** يمكن تنفيذ رحلة اختبار حقيقية بإحداثيات صحيحة وحساب الطريق، دون بيانات أسعار منافسين غير مصرح بها.
 
 ### Sprint 2 — Fare Engine
+
 **المخرجات:** TaxiTariffProvider، تعريفات مؤرخة، مصادر رسمية، Comparison UI، Sorting.
 **Done:** تعطي حالات الاختبار نتائج حسابية متوقعة مع توثيق المعادلة وقيود التقدير.
 
 ### Sprint 3 — Auth & Connections
+
 **المخرجات:** Guest، Apple/Google/Email، المفضلة، Connection Manager مع Mock OAuth، Consent، Disconnect.
 **Done:** اختبارات PKCE وCSRF والتحقق من الصلاحيات والإلغاء، مع تعطيل مزودي النقل غير المصرح بهم.
 
 ### Sprint 4 — QA & Beta
+
 **المخرجات:** E2E، Monitoring، Security review، مراجعة قانونية، TestFlight/Android internal beta.
 **Done:** نسخة تجريبية تعمل ولا تدعي مقارنة الأسعار الحية دون توفر مصادر مرخصة.
 
 ### Gate مستقل: Live provider integration
+
 لا يُفعّل Adapter إلا بعد: (1) توثيق رسمي؛ (2) صلاحيات API؛ (3) تصريح المقارنة وإعادة العرض؛ (4) شروط استخدام/تخزين؛ (5) اختبارات دقة وتوفر؛ (6) مراقبة الالتزام.
 
 ## 12. توزيع المسؤوليات
@@ -280,14 +294,14 @@ interface QuoteProvider {
 
 ## 14. المخاطر والقرارات المفتوحة
 
-| الخطر | الأثر | التخفيف |
-|---|---|---|
-| غياب وصول مسموح للأسعار الحية | المنتج الأصلي لا يعمل كما خُطط | إطلاق تجربة تقديرات موثقة + Deep Links؛ تواصل تجاري متوازٍ |
-| فروق التسعير والخصومات الشخصية | مقارنة مضللة | توضيح نوع السعر والتغطية وحدود الدقة |
-| أسعار Taxi تختلف باختلاف المدينة والزمن | نتائج غير صحيحة | تعريفات مؤرخة ومنسوبة للجهات المحلية + اختبارات |
-| تسرب توكنات أو مواقع | مخاطرة خصوصية وأمن | PKCE، Secret Store، Data minimization، Audit |
-| التوسع الوطني قبل اختبار التغطية | تجربة غير ثابتة | Feature flags وتفعيل مدينة/مزود حسب الجودة |
-| احتكاك التسجيل الإلزامي | ضعف التحويل | Guest-first |
+| الخطر                                   | الأثر                         | التخفيف                                                   |
+| --------------------------------------- | ----------------------------- | --------------------------------------------------------- |
+| غياب وصول مسموح للأسعار الحية           | المنتج الأصلي لا يعمل كما خُطط | إطلاق تجربة تقديرات موثقة + Deep Links؛ تواصل تجاري متوازٍ |
+| فروق التسعير والخصومات الشخصية          | مقارنة مضللة                  | توضيح نوع السعر والتغطية وحدود الدقة                      |
+| أسعار Taxi تختلف باختلاف المدينة والزمن | نتائج غير صحيحة               | تعريفات مؤرخة ومنسوبة للجهات المحلية + اختبارات           |
+| تسرب توكنات أو مواقع                    | مخاطرة خصوصية وأمن            | PKCE، Secret Store، Data minimization، Audit              |
+| التوسع الوطني قبل اختبار التغطية        | تجربة غير ثابتة               | Feature flags وتفعيل مدينة/مزود حسب الجودة                |
+| احتكاك التسجيل الإلزامي                 | ضعف التحويل                   | Guest-first                                               |
 
 ## 15. تعليمات التنفيذ لـClaude Code (انسخ كـPrompt)
 

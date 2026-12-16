@@ -12,10 +12,18 @@ const TARGETS: FillTarget[] = ['pickup', 'destination'];
 const first = (value: string | string[] | undefined): string =>
   (Array.isArray(value) ? value[0] : value) ?? '';
 
-function Choice({ text, selected, onPress }: { text: string; selected: boolean; onPress: () => void }) {
+function Choice({
+  text,
+  selected,
+  onPress,
+}: {
+  text: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable
-      accessibilityRole='button'
+      accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
       style={[styles.option, selected && styles.optionActive]}
@@ -40,7 +48,7 @@ export default function SaveFavoriteScreen() {
     return (
       <View style={styles.container}>
         <Text style={styles.body}>{t('favorites.guest')}</Text>
-        <Link href='/sign-in' style={styles.link}>
+        <Link href="/sign-in" style={styles.link}>
           {t('favorites.signIn')}
         </Link>
       </View>
@@ -96,12 +104,12 @@ export default function SaveFavoriteScreen() {
         style={styles.input}
       />
       {message && (
-        <Text accessibilityRole='alert' style={styles.error}>
+        <Text accessibilityRole="alert" style={styles.error}>
           {message}
         </Text>
       )}
       <Pressable
-        accessibilityRole='button'
+        accessibilityRole="button"
         disabled={!canSave}
         onPress={() => void save()}
         style={[styles.submit, !canSave && styles.disabled]}

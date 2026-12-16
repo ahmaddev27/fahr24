@@ -1,7 +1,7 @@
-import type { PrismaClient } from "../generated/prisma/client";
+import type { PrismaClient } from '../generated/prisma/client';
 
 const WITH_CHILDREN = {
-  distanceTiers: { orderBy: { position: "asc" } },
+  distanceTiers: { orderBy: { position: 'asc' } },
   surcharges: true,
 } as const;
 
@@ -17,7 +17,7 @@ export class TariffRepository {
         validFrom: { lte: on },
         OR: [{ validUntil: null }, { validUntil: { gte: on } }],
       },
-      orderBy: { validFrom: "desc" },
+      orderBy: { validFrom: 'desc' },
       include: WITH_CHILDREN,
     });
   }

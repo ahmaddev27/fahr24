@@ -1,10 +1,10 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 /** Ride-platform providers the Connection Manager knows. Only MOCK can ever be connected; the rest await a real partnership. */
-export const ConnectionProviderId = z.enum(["mock", "uber", "bolt", "freenow"]);
+export const ConnectionProviderId = z.enum(['mock', 'uber', 'bolt', 'freenow']);
 export type ConnectionProviderId = z.infer<typeof ConnectionProviderId>;
 
-export const ConnectionStatus = z.enum(["CONNECTED"]);
+export const ConnectionStatus = z.enum(['CONNECTED']);
 export type ConnectionStatus = z.infer<typeof ConnectionStatus>;
 
 /** A reference that the user linked a provider. Holds no tokens, secrets or credentials. */

@@ -22,8 +22,7 @@ export type AutocompleteResult =
   | { status: 'error'; kind: ApiErrorKind };
 
 export type PlaceDetailsResult =
-  | { status: 'success'; location: Coordinates }
-  | { status: 'error'; kind: ApiErrorKind };
+  { status: 'success'; location: Coordinates } | { status: 'error'; kind: ApiErrorKind };
 
 export interface PlacesClient {
   autocomplete(request: PlacesAutocompleteRequest): Promise<AutocompleteResult>;
@@ -80,8 +79,7 @@ export function createPlacesClient(options: ApiClientOptions): PlacesClient {
   }
 
   return {
-    autocomplete: (request) =>
-      post('/v1/places/autocomplete', request, interpretAutocomplete),
+    autocomplete: (request) => post('/v1/places/autocomplete', request, interpretAutocomplete),
     placeDetails: (request) => post('/v1/places/details', request, interpretDetails),
   };
 }

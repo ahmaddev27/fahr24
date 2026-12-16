@@ -1,18 +1,18 @@
-import type { Coordinates, TaxiTariffVersion } from "@fahr24/contracts";
-import { Quote } from "@fahr24/contracts";
-import { describe, expect, it, vi } from "vitest";
-import type { MapsGateway } from "../maps/maps.types";
-import { InMemoryTariffGateway, NullTariffGateway } from "./tariff.gateway";
-import { TaxiTariffProvider } from "./taxi-tariff.provider";
+import type { Coordinates, TaxiTariffVersion } from '@fahr24/contracts';
+import { Quote } from '@fahr24/contracts';
+import { describe, expect, it, vi } from 'vitest';
+import type { MapsGateway } from '../maps/maps.types';
+import { InMemoryTariffGateway, NullTariffGateway } from './tariff.gateway';
+import { TaxiTariffProvider } from './taxi-tariff.provider';
 
 // SYNTHETIC, NON-OFFICIAL data. Not a real tariff.
 const synthetic: TaxiTariffVersion = {
-  id: "testville-synthetic-v1",
-  city: "testville",
-  currency: "EUR",
-  sourceUrl: "https://example.invalid/synthetic-tariff",
-  retrievedAt: "2026-01-01T00:00:00Z",
-  validFrom: "2026-01-01",
+  id: 'testville-synthetic-v1',
+  city: 'testville',
+  currency: 'EUR',
+  sourceUrl: 'https://example.invalid/synthetic-tariff',
+  retrievedAt: '2026-01-01T00:00:00Z',
+  validFrom: '2026-01-01',
   validUntil: null,
   baseFareCents: 100,
   distanceTiers: [{ uptoMeters: null, centsPerKm: 200 }],
@@ -24,7 +24,7 @@ const synthetic: TaxiTariffVersion = {
 
 const point: Coordinates = { lat: 1, lng: 1 };
 const input = { pickup: point, destination: point };
-const NOW = new Date("2026-06-01T10:00:00.000Z");
+const NOW = new Date('2026-06-01T10:00:00.000Z');
 
 function maps(): MapsGateway & { estimateRoute: ReturnType<typeof vi.fn> } {
   return {
@@ -35,45 +35,54 @@ function maps(): MapsGateway & { estimateRoute: ReturnType<typeof vi.fn> } {
 }
 
 function build(city: string | null, tariffs: TaxiTariffVersion[], m = maps()) {
-  const provider = new TaxiTariffProvider(new InMemoryTariffGateway(tariffs), m, () => city, () => NOW);
+  const provider = new TaxiTariffProvider(
+    new InMemoryTariffGateway(tariffs),
+    m,
+    () => city,
+    () => NOW,
+  );
   return { provider, m };
 }
 
-describe("TaxiTariffProvider", () => {
-  it("returns a TAXI_TARIFF RANGE quote with the tariff reference", async () => {
-    const { provider } = build("testville", [synthetic]);
+describe('TaxiTariffProvider', () => {
+  it('returns a TAXI_TARIFF RANGE quote with the tariff reference', async () => {
+    const { provider } = build('testville', [synthetic]);
     const [quote] = await provider.quote(input);
     expect(Quote.parse(quote)).toBeTruthy();
-    expect(quote!.source).toBe("TAXI_TARIFF");
-    expect(quote!.providerId).toBe("taxi");
+    expect(quote!.source).toBe('TAXI_TARIFF');
+    expect(quote!.providerId).toBe('taxi');
     expect(quote!.retrievedAt).toBe(NOW.toISOString());
-    expect(quote!.fare?.kind).toBe("RANGE");
+    expect(quote!.fare?.kind).toBe('RANGE');
     expect(quote!.fare!.maxAmountCents).toBeGreaterThanOrEqual(quote!.fare!.minAmountCents);
     expect(quote!.tariff).toEqual({
-      versionId: "testville-synthetic-v1",
-      sourceUrl: "https://example.invalid/synthetic-tariff",
-      validFrom: "2026-01-01",
+      versionId: 'testville-synthetic-v1',
+      sourceUrl: 'https://example.invalid/synthetic-tariff',
+      validFrom: '2026-01-01',
       validTo: null,
     });
     expect(quote!.pickupEtaMinutes).toBeNull();
     expect(quote!.tripDurationSeconds).toBe(900);
   });
 
-  it("is silent when the city has no tariff, without calling maps", async () => {
-    const { provider, m } = build("testville", []);
+  it('is silent when the city has no tariff, without calling maps', async () => {
+    const { provider, m } = build('testville', []);
     await expect(provider.quote(input)).resolves.toEqual([]);
     expect(m.estimateRoute).not.toHaveBeenCalled();
   });
 
-  it("is silent when the pickup is in no supported city", async () => {
+  it('is silent when the pickup is in no supported city', async () => {
     const { provider, m } = build(null, [synthetic]);
     await expect(provider.quote(input)).resolves.toEqual([]);
     expect(m.estimateRoute).not.toHaveBeenCalled();
   });
 
-  it("is silent for real Berlin and Muenchen pickups until tariffs are seeded", async () => {
+  it('is silent for real Berlin and Muenchen pickups until tariffs are seeded', async () => {
     const provider = new TaxiTariffProvider(new NullTariffGateway(), maps());
-    await expect(provider.quote({ pickup: { lat: 52.52, lng: 13.405 }, destination: point })).resolves.toEqual([]);
-    await expect(provider.quote({ pickup: { lat: 48.137, lng: 11.575 }, destination: point })).resolves.toEqual([]);
+    await expect(
+      provider.quote({ pickup: { lat: 52.52, lng: 13.405 }, destination: point }),
+    ).resolves.toEqual([]);
+    await expect(
+      provider.quote({ pickup: { lat: 48.137, lng: 11.575 }, destination: point }),
+    ).resolves.toEqual([]);
   });
 });

@@ -1,18 +1,24 @@
-import type { AuditAction, AuditEvent, ConsentEvent, ConsentInput, DataExport } from "@fahr24/contracts";
-import type { PrismaClient } from "../generated/prisma/client";
-import type { GdprRepository } from "./gdpr.repository";
+import type {
+  AuditAction,
+  AuditEvent,
+  ConsentEvent,
+  ConsentInput,
+  DataExport,
+} from '@fahr24/contracts';
+import type { PrismaClient } from '../generated/prisma/client';
+import type { GdprRepository } from './gdpr.repository';
 
-type Tx = Parameters<Parameters<PrismaClient["$transaction"]>[0]>[0];
+type Tx = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
 
 interface ConsentRow {
   id: string;
-  consentType: ConsentEvent["consentType"];
+  consentType: ConsentEvent['consentType'];
   granted: boolean;
   createdAt: Date;
 }
 
 const CONSENT_SELECT = { id: true, consentType: true, granted: true, createdAt: true } as const;
-const ORDER = [{ createdAt: "asc" }, { id: "asc" }] as const;
+const ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const;
 
 function toConsent(row: ConsentRow): ConsentEvent {
   return { ...row, createdAt: row.createdAt.toISOString() };
@@ -26,10 +32,17 @@ function toAudit(row: { id: string; action: AuditAction; createdAt: Date }): Aud
 export class PrismaGdprRepository implements GdprRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  recordConsent(userId: string, input: ConsentInput, action: AuditAction): Promise<ConsentEvent | null> {
+  recordConsent(
+    userId: string,
+    input: ConsentInput,
+    action: AuditAction,
+  ): Promise<ConsentEvent | null> {
     return this.prisma.$transaction(async (tx) => {
       if (!(await userExists(tx, userId))) return null;
-      const row = await tx.consentEvent.create({ data: { userId, ...input }, select: CONSENT_SELECT });
+      const row = await tx.consentEvent.create({
+        data: { userId, ...input },
+        select: CONSENT_SELECT,
+      });
       await tx.auditEvent.create({ data: { userId, action } });
       return toConsent(row);
     });
@@ -46,7 +59,7 @@ export class PrismaGdprRepository implements GdprRepository {
   exportUserData(userId: string): Promise<DataExport | null> {
     return this.prisma.$transaction(async (tx) => {
       if (!(await userExists(tx, userId))) return null;
-      await tx.auditEvent.create({ data: { userId, action: "EXPORT_REQUESTED" } });
+      await tx.auditEvent.create({ data: { userId, action: 'EXPORT_REQUESTED' } });
       return readExport(tx, userId);
     });
   }
@@ -55,7 +68,7 @@ export class PrismaGdprRepository implements GdprRepository {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.user.deleteMany({ where: { id: userId } });
       if (count === 0) return false;
-      await tx.auditEvent.create({ data: { userId: null, action: "ACCOUNT_DELETED" } });
+      await tx.auditEvent.create({ data: { userId: null, action: 'ACCOUNT_DELETED' } });
       return true;
     });
   }
@@ -81,7 +94,12 @@ async function readExport(tx: Tx, userId: string): Promise<DataExport | null> {
   if (!user) return null;
   return {
     exportedAt: new Date().toISOString(),
-    profile: { id: user.id, authProvider: user.authProvider, email: user.email, createdAt: user.createdAt.toISOString() },
+    profile: {
+      id: user.id,
+      authProvider: user.authProvider,
+      email: user.email,
+      createdAt: user.createdAt.toISOString(),
+    },
     favorites: user.favorites.map((f) => ({
       id: f.id,
       label: f.label,

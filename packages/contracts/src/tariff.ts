@@ -1,14 +1,16 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 // Taxi tariff data model (ADR-0008). Money: integer EUR cents. Distances: meters.
 // Durations: seconds. Dates: ISO strings. Versions are immutable once published.
 
 const isoDateTime = z.string().datetime({ offset: true });
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected ISO date YYYY-MM-DD");
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected ISO date YYYY-MM-DD');
 const cents = z.number().int().nonnegative();
 const basisPoints = z.number().int().min(0).max(10_000);
 
-export const TariffCityKey = z.string().regex(/^[a-z][a-z0-9-]{1,63}$/, "Expected lowercase city key");
+export const TariffCityKey = z
+  .string()
+  .regex(/^[a-z][a-z0-9-]{1,63}$/, 'Expected lowercase city key');
 export type TariffCityKey = z.infer<typeof TariffCityKey>;
 
 /** One distance band. `uptoMeters: null` marks the final, open-ended band. */
@@ -18,11 +20,11 @@ export const TariffDistanceTier = z.object({
 });
 export type TariffDistanceTier = z.infer<typeof TariffDistanceTier>;
 
-export const TariffSurchargeApplies = z.enum(["always", "night", "airport", "manual"]);
+export const TariffSurchargeApplies = z.enum(['always', 'night', 'airport', 'manual']);
 export type TariffSurchargeApplies = z.infer<typeof TariffSurchargeApplies>;
 
 export const TariffSurcharge = z.object({
-  code: z.string().regex(/^[A-Z][A-Z0-9_]{1,31}$/, "Expected UPPER_SNAKE code"),
+  code: z.string().regex(/^[A-Z][A-Z0-9_]{1,31}$/, 'Expected UPPER_SNAKE code'),
   label: z.string().min(1).max(120),
   cents,
   appliesWhen: TariffSurchargeApplies,
@@ -44,7 +46,7 @@ export type TariffRangeAssumptions = z.infer<typeof TariffRangeAssumptions>;
 const baseFields = z.object({
   id: z.string().min(1).max(100),
   city: TariffCityKey,
-  currency: z.literal("EUR"),
+  currency: z.literal('EUR'),
   sourceUrl: z.string().url(),
   retrievedAt: isoDateTime,
   validFrom: isoDate,
@@ -70,15 +72,16 @@ function tiersAreOrdered(tiers: TariffDistanceTier[]): boolean {
 
 export const TaxiTariffVersion = baseFields
   .refine((t) => tiersAreOrdered(t.distanceTiers), {
-    message: "distanceTiers must have strictly increasing uptoMeters and a final tier with uptoMeters null",
-    path: ["distanceTiers"],
+    message:
+      'distanceTiers must have strictly increasing uptoMeters and a final tier with uptoMeters null',
+    path: ['distanceTiers'],
   })
   .refine((t) => new Set(t.surcharges.map((s) => s.code)).size === t.surcharges.length, {
-    message: "surcharge codes must be unique",
-    path: ["surcharges"],
+    message: 'surcharge codes must be unique',
+    path: ['surcharges'],
   })
   .refine((t) => !t.validUntil || t.validUntil >= t.validFrom, {
-    message: "validUntil must be on or after validFrom",
-    path: ["validUntil"],
+    message: 'validUntil must be on or after validFrom',
+    path: ['validUntil'],
   });
 export type TaxiTariffVersion = z.infer<typeof TaxiTariffVersion>;

@@ -8,11 +8,11 @@ services:
       POSTGRES_PASSWORD: fahr24_dev_only
       POSTGRES_DB: fahr24
     ports:
-      - "127.0.0.1:5432:5432"
+      - '127.0.0.1:5432:5432'
     volumes:
       - fahr24_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fahr24 -d fahr24"]
+      test: ['CMD-SHELL', 'pg_isready -U fahr24 -d fahr24']
       interval: 5s
       timeout: 3s
       retries: 10

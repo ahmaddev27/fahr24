@@ -1,7 +1,7 @@
-import { Global, Module, type DynamicModule } from "@nestjs/common";
-import { validateEnv, type Env } from "./env";
+import { Global, Module, type DynamicModule } from '@nestjs/common';
+import { validateEnv, type Env } from './env';
 
-export const APP_CONFIG = Symbol("APP_CONFIG");
+export const APP_CONFIG = Symbol('APP_CONFIG');
 
 @Global()
 @Module({})

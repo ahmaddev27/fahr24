@@ -7,7 +7,8 @@ export type FavoritesState =
   | { status: 'guest' }
   | { status: 'error'; kind: FavoritesErrorKind };
 
-export type SaveOutcome = { status: 'saved' } | { status: 'guest' } | { status: 'error'; kind: FavoritesErrorKind };
+export type SaveOutcome =
+  { status: 'saved' } | { status: 'guest' } | { status: 'error'; kind: FavoritesErrorKind };
 
 /** What a tapped favorite drops into a search field: the display text plus the coordinates. */
 export interface QuickFill {
@@ -79,14 +80,20 @@ export class FavoritesController {
   private async refresh(): Promise<void> {
     const result = await this.api.list();
     if (result.status === 'error') {
-      this.update(result.kind === 'unauthorized' ? { status: 'guest' } : { status: 'error', kind: result.kind });
+      this.update(
+        result.kind === 'unauthorized'
+          ? { status: 'guest' }
+          : { status: 'error', kind: result.kind },
+      );
       return;
     }
     this.update({ status: 'ready', favorites: sortFavorites(result.favorites), error: null });
   }
 
   /** Keeps an already-loaded list visible and surfaces the failure beside it. */
-  private fail(kind: FavoritesErrorKind): { status: 'guest' } | { status: 'error'; kind: FavoritesErrorKind } {
+  private fail(
+    kind: FavoritesErrorKind,
+  ): { status: 'guest' } | { status: 'error'; kind: FavoritesErrorKind } {
     if (kind === 'unauthorized') {
       this.update({ status: 'guest' });
       return { status: 'guest' };

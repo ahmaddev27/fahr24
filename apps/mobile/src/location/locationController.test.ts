@@ -7,7 +7,10 @@ import {
 
 const coords = { lat: 52.52, lng: 13.405 };
 
-function fakeProvider(permission: PermissionStatus, overrides: Partial<LocationProvider> = {}): LocationProvider & { requestForegroundPermission: Mock } {
+function fakeProvider(
+  permission: PermissionStatus,
+  overrides: Partial<LocationProvider> = {},
+): LocationProvider & { requestForegroundPermission: Mock } {
   return {
     requestForegroundPermission: vi.fn().mockResolvedValue(permission),
     getCurrentPosition: vi.fn().mockResolvedValue(coords),
@@ -33,15 +36,18 @@ describe('LocationController', () => {
     expect(onLocation).toHaveBeenCalledWith(coords);
   });
 
-  it.each(['denied', 'undetermined'] as const)('%s: falls back without reading position', async (p) => {
-    const provider = fakeProvider(p);
-    const onLocation = vi.fn();
-    const controller = new LocationController({ provider, onLocation });
-    await controller.request();
-    expect(controller.getState()).toEqual({ status: 'denied' });
-    expect(provider.getCurrentPosition).not.toHaveBeenCalled();
-    expect(onLocation).not.toHaveBeenCalled();
-  });
+  it.each(['denied', 'undetermined'] as const)(
+    '%s: falls back without reading position',
+    async (p) => {
+      const provider = fakeProvider(p);
+      const onLocation = vi.fn();
+      const controller = new LocationController({ provider, onLocation });
+      await controller.request();
+      expect(controller.getState()).toEqual({ status: 'denied' });
+      expect(provider.getCurrentPosition).not.toHaveBeenCalled();
+      expect(onLocation).not.toHaveBeenCalled();
+    },
+  );
 
   it('position failure becomes error state', async () => {
     const provider = fakeProvider('granted', {

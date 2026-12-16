@@ -1,12 +1,12 @@
-import { randomUUID } from "node:crypto";
-import type { Favorite, FavoriteInput } from "@fahr24/contracts";
-import { FavoriteLabelTakenError, type FavoritesRepository } from "./favorites.repository";
+import { randomUUID } from 'node:crypto';
+import type { Favorite, FavoriteInput } from '@fahr24/contracts';
+import { FavoriteLabelTakenError, type FavoritesRepository } from './favorites.repository';
 
 interface Row extends Favorite {
   readonly userId: string;
 }
 
-const UNIQUE_LABELS = new Set(["HOME", "WORK"]);
+const UNIQUE_LABELS = new Set(['HOME', 'WORK']);
 
 /** Test fake mirroring the owner scoping and the one-HOME/one-WORK rule. */
 export class InMemoryFavoritesRepository implements FavoritesRepository {
@@ -49,7 +49,9 @@ export class InMemoryFavoritesRepository implements FavoritesRepository {
 
   private assertLabelFree(userId: string, label: string, exceptId?: string): void {
     if (!UNIQUE_LABELS.has(label)) return;
-    const taken = [...this.rows.values()].some((r) => r.userId === userId && r.label === label && r.id !== exceptId);
+    const taken = [...this.rows.values()].some(
+      (r) => r.userId === userId && r.label === label && r.id !== exceptId,
+    );
     if (taken) throw new FavoriteLabelTakenError();
   }
 }

@@ -1,13 +1,29 @@
-import type { Coordinates } from "@fahr24/contracts";
-import { MapsGatewayError } from "./maps.types";
+import type { Coordinates } from '@fahr24/contracts';
+import { MapsGatewayError } from './maps.types';
 import type {
-  AutocompleteRequest, MapsGateway, PlaceDetailsRequest, PlacePrediction, RouteEstimate,
-} from "./maps.types";
+  AutocompleteRequest,
+  MapsGateway,
+  PlaceDetailsRequest,
+  PlacePrediction,
+  RouteEstimate,
+} from './maps.types';
 
 const PLACES: ReadonlyArray<PlacePrediction & { location: Coordinates }> = [
-  { placeId: "fake-alexanderplatz", description: "Alexanderplatz, Berlin", location: { lat: 52.5219, lng: 13.4132 } },
-  { placeId: "fake-hauptbahnhof", description: "Berlin Hauptbahnhof, Berlin", location: { lat: 52.5251, lng: 13.3694 } },
-  { placeId: "fake-ber-airport", description: "Flughafen BER, Schoenefeld", location: { lat: 52.3667, lng: 13.5033 } },
+  {
+    placeId: 'fake-alexanderplatz',
+    description: 'Alexanderplatz, Berlin',
+    location: { lat: 52.5219, lng: 13.4132 },
+  },
+  {
+    placeId: 'fake-hauptbahnhof',
+    description: 'Berlin Hauptbahnhof, Berlin',
+    location: { lat: 52.5251, lng: 13.3694 },
+  },
+  {
+    placeId: 'fake-ber-airport',
+    description: 'Flughafen BER, Schoenefeld',
+    location: { lat: 52.3667, lng: 13.5033 },
+  },
 ];
 const EARTH_RADIUS_M = 6_371_000;
 const ROAD_FACTOR = 1.3;
@@ -18,7 +34,9 @@ const toRad = (deg: number) => (deg * Math.PI) / 180;
 function haversineMeters(a: Coordinates, b: Coordinates): number {
   const dLat = toRad(b.lat - a.lat);
   const dLng = toRad(b.lng - a.lng);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(h));
 }
 
@@ -27,13 +45,14 @@ export class InMemoryMapsGateway implements MapsGateway {
   async autocomplete({ query }: AutocompleteRequest): Promise<PlacePrediction[]> {
     const needle = query.trim().toLowerCase();
     if (!needle) return [];
-    return PLACES.filter((p) => p.description.toLowerCase().includes(needle))
-      .map(({ placeId, description }) => ({ placeId, description }));
+    return PLACES.filter((p) => p.description.toLowerCase().includes(needle)).map(
+      ({ placeId, description }) => ({ placeId, description }),
+    );
   }
 
   async placeDetails({ placeId }: PlaceDetailsRequest): Promise<Coordinates> {
     const place = PLACES.find((p) => p.placeId === placeId);
-    if (!place) throw new MapsGatewayError("placeDetails", 404);
+    if (!place) throw new MapsGatewayError('placeDetails', 404);
     return { ...place.location };
   }
 

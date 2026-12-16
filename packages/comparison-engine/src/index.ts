@@ -1,12 +1,12 @@
-import type { Fare, Quote } from "@fahr24/contracts";
+import type { Fare, Quote } from '@fahr24/contracts';
 
 // The engine only orders what providers returned. It never fabricates
 // prices or ETAs: missing values stay null and sort last.
 
-export type SortBy = "price" | "pickupEta";
+export type SortBy = 'price' | 'pickupEta';
 
 function fareAmountCents(fare: Fare): number {
-  if (fare.kind === "FIXED") return fare.minAmountCents;
+  if (fare.kind === 'FIXED') return fare.minAmountCents;
   return (fare.minAmountCents + fare.maxAmountCents) / 2;
 }
 
@@ -38,5 +38,5 @@ export function sortByPickupEta(quotes: readonly Quote[]): Quote[] {
 }
 
 export function sortQuotes(quotes: readonly Quote[], sortBy: SortBy): Quote[] {
-  return sortBy === "price" ? sortByPrice(quotes) : sortByPickupEta(quotes);
+  return sortBy === 'price' ? sortByPrice(quotes) : sortByPickupEta(quotes);
 }

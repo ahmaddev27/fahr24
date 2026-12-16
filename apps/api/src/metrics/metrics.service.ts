@@ -1,7 +1,7 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable } from '@nestjs/common';
 
 export const LATENCY_BUCKETS_MS: readonly number[] = [100, 250, 500, 1000, 2500, 5000];
-const ALLOWED_LABELS: ReadonlySet<string> = new Set(["provider", "status", "outcome"]);
+const ALLOWED_LABELS: ReadonlySet<string> = new Set(['provider', 'status', 'outcome']);
 /** Must start with a letter: rules out coordinates, emails and addresses as label values. */
 const SAFE_LABEL_VALUE = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
 
@@ -45,13 +45,13 @@ export class MetricsService extends Metrics {
 
 function bucketFor(ms: number): string {
   const limit = LATENCY_BUCKETS_MS.find((b) => ms <= b);
-  return limit === undefined ? "+Inf" : "le_" + limit;
+  return limit === undefined ? '+Inf' : 'le_' + limit;
 }
 
 function seriesKey(name: string, labels: MetricLabels): string {
   const parts = Object.keys(labels)
-    .filter((k) => ALLOWED_LABELS.has(k) && SAFE_LABEL_VALUE.test(labels[k] ?? ""))
+    .filter((k) => ALLOWED_LABELS.has(k) && SAFE_LABEL_VALUE.test(labels[k] ?? ''))
     .sort()
-    .map((k) => k + "=" + labels[k]);
-  return parts.length ? name + "{" + parts.join(",") + "}" : name;
+    .map((k) => k + '=' + labels[k]);
+  return parts.length ? name + '{' + parts.join(',') + '}' : name;
 }

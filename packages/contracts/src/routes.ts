@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { Coordinates } from "./coordinates";
+import { z } from 'zod';
+import { Coordinates } from './coordinates';
 
 export const RouteEstimateRequest = z.object({
   origin: Coordinates,
@@ -7,7 +7,7 @@ export const RouteEstimateRequest = z.object({
 });
 export type RouteEstimateRequest = z.infer<typeof RouteEstimateRequest>;
 
-export const RouteEstimateSource = z.enum(["GOOGLE_MAPS", "IN_MEMORY"]);
+export const RouteEstimateSource = z.enum(['GOOGLE_MAPS', 'IN_MEMORY']);
 export type RouteEstimateSource = z.infer<typeof RouteEstimateSource>;
 
 export const RouteEstimateResponse = z.object({

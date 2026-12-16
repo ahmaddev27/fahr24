@@ -1,8 +1,4 @@
-import {
-  CompareResponse,
-  ErrorEnvelope,
-  type CompareRequest,
-} from '@fahr24/contracts';
+import { CompareResponse, ErrorEnvelope, type CompareRequest } from '@fahr24/contracts';
 import { getApiBaseUrl } from '../config/env';
 
 export const DEFAULT_TIMEOUT_MS = 15_000;
@@ -54,7 +50,9 @@ export async function readJson(response: Response): Promise<unknown> {
 async function interpret(response: Response): Promise<CompareResult> {
   const body = await readJson(response);
   if (response.status === 400) {
-    return ErrorEnvelope.safeParse(body).success ? failure('validation') : failure('invalidResponse');
+    return ErrorEnvelope.safeParse(body).success
+      ? failure('validation')
+      : failure('invalidResponse');
   }
   if (!response.ok) return failure('server');
   const parsed = CompareResponse.safeParse(body);

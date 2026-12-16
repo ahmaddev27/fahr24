@@ -1,8 +1,8 @@
-import { z } from "zod";
-import { Coordinates } from "./coordinates";
+import { z } from 'zod';
+import { Coordinates } from './coordinates';
 
 /** HOME and WORK are unique per user (one each); SAVED may repeat. */
-export const FavoriteLabel = z.enum(["HOME", "WORK", "SAVED"]);
+export const FavoriteLabel = z.enum(['HOME', 'WORK', 'SAVED']);
 export type FavoriteLabel = z.infer<typeof FavoriteLabel>;
 
 /** Writable fields. The owner is never part of the input: it comes from the verified token only. */

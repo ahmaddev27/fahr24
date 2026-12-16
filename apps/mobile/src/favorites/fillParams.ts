@@ -17,7 +17,11 @@ export function isFillTarget(value: string): value is FillTarget {
 }
 
 /** Route params that carry a quick-fill back to the search screen. `fillAt` makes repeat fills distinct. */
-export function toFillParams(target: FillTarget, fill: QuickFill, now: number): Record<string, string> {
+export function toFillParams(
+  target: FillTarget,
+  fill: QuickFill,
+  now: number,
+): Record<string, string> {
   return {
     fillTarget: target,
     fillLat: String(fill.coordinates.lat),

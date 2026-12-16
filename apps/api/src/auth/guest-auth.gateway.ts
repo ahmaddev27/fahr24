@@ -1,5 +1,5 @@
-import { Injectable } from "@nestjs/common";
-import { GUEST_PRINCIPAL, type AuthGateway, type Principal } from "./auth.types";
+import { Injectable } from '@nestjs/common';
+import { GUEST_PRINCIPAL, type AuthGateway, type Principal } from './auth.types';
 
 /** Default gateway: every caller is an anonymous guest. No vendor, no secrets, no network. */
 @Injectable()

@@ -24,20 +24,20 @@ Phase 3 adds accounts and favorites. The MVP value (ADR-0001) must work without 
 
 Prices are indicative figures from public pricing pages as known at writing and must be re-verified on the vendor sites before the founders decide.
 
-| Criterion | Supabase Auth | Auth0 |
-|---|---|---|
-| Free tier | About 50,000 MAU | About 25,000 MAU |
-| First paid step | Pro plan about USD 25 per month, 100,000 MAU included, then about USD 0.00325 per extra MAU | Per-MAU plan bands; materially higher cost per MAU, steep jumps past the free tier |
-| Social login (Apple, Google) | Yes | Yes |
-| Email magic link / OTP | Yes | Yes |
-| Passkeys / WebAuthn | Supported, less mature | Supported, mature |
-| MFA | TOTP; more on higher plans | Broad, enterprise grade |
-| Enterprise SSO, SAML | Higher plans or add-on | Strong, but not needed for a B2C MVP |
-| EU data residency | EU (Frankfurt) project region | EU tenant region |
-| Expo / React Native SDK | Official JS client, works with Expo | Official React Native SDK |
-| NestJS verification | Verify JWT locally against JWKS | Verify JWT locally against JWKS |
-| Lock-in | Moderate: users in the Supabase auth schema, exportable, bcrypt hashes portable | Moderate: user export available, password hash export may need a support request |
-| Operational weight | One more managed project, can later host Postgres too | Pure identity SaaS, no extra database |
+| Criterion                    | Supabase Auth                                                                               | Auth0                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Free tier                    | About 50,000 MAU                                                                            | About 25,000 MAU                                                                   |
+| First paid step              | Pro plan about USD 25 per month, 100,000 MAU included, then about USD 0.00325 per extra MAU | Per-MAU plan bands; materially higher cost per MAU, steep jumps past the free tier |
+| Social login (Apple, Google) | Yes                                                                                         | Yes                                                                                |
+| Email magic link / OTP       | Yes                                                                                         | Yes                                                                                |
+| Passkeys / WebAuthn          | Supported, less mature                                                                      | Supported, mature                                                                  |
+| MFA                          | TOTP; more on higher plans                                                                  | Broad, enterprise grade                                                            |
+| Enterprise SSO, SAML         | Higher plans or add-on                                                                      | Strong, but not needed for a B2C MVP                                               |
+| EU data residency            | EU (Frankfurt) project region                                                               | EU tenant region                                                                   |
+| Expo / React Native SDK      | Official JS client, works with Expo                                                         | Official React Native SDK                                                          |
+| NestJS verification          | Verify JWT locally against JWKS                                                             | Verify JWT locally against JWKS                                                    |
+| Lock-in                      | Moderate: users in the Supabase auth schema, exportable, bcrypt hashes portable             | Moderate: user export available, password hash export may need a support request   |
+| Operational weight           | One more managed project, can later host Postgres too                                       | Pure identity SaaS, no extra database                                              |
 
 ## Original proposal (superseded by the decision above)
 

@@ -1,8 +1,10 @@
-import { z } from "zod";
-import { Coordinates } from "./index";
+import { z } from 'zod';
+import { Coordinates } from './index';
 
 /** Google Places billing session token (UUID-like); one per user typing session. */
-export const PlacesSessionToken = z.string().regex(/^[A-Za-z0-9_-]{8,128}$/, "Invalid session token");
+export const PlacesSessionToken = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]{8,128}$/, 'Invalid session token');
 
 export const PlacesAutocompleteRequest = z.object({
   query: z.string().trim().min(1).max(200),
@@ -16,7 +18,7 @@ export const PlacePredictionDto = z.object({
 });
 export type PlacePredictionDto = z.infer<typeof PlacePredictionDto>;
 
-export const PlacesSource = z.literal("MAPS_GATEWAY");
+export const PlacesSource = z.literal('MAPS_GATEWAY');
 
 export const PlacesAutocompleteResponse = z.object({
   predictions: z.array(PlacePredictionDto),

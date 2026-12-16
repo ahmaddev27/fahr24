@@ -1,22 +1,30 @@
-import { Module } from "@nestjs/common";
-import { APP_CONFIG } from "../config/config.module";
-import type { Env } from "../config/env";
-import { createPrismaClient } from "../db/prisma-client";
-import { FixedWindowRateLimiter } from "../places/rate-limiter";
-import { AccessTokenService } from "./access-token.service";
-import { AuthGuard } from "./auth.guard";
-import { AuthRateLimitGuard } from "./auth-rate-limit.guard";
-import { AuthController } from "./auth.controller";
-import { AuthService } from "./auth.service";
-import { ACCESS_TOKEN_SERVICE, AUTH_GATEWAY, AUTH_RATE_LIMITER, SOCIAL_TOKEN_VERIFIER, USER_REPOSITORY } from "./auth.tokens";
-import type { AuthGateway } from "./auth.types";
-import { GuestAuthGateway } from "./guest-auth.gateway";
-import { JwksSocialTokenVerifier } from "./jwks-social-token-verifier";
-import { JwtAuthGateway } from "./jwt-auth.gateway";
-import { PrismaUserRepository } from "./prisma-user.repository";
+import { Module } from '@nestjs/common';
+import { APP_CONFIG } from '../config/config.module';
+import type { Env } from '../config/env';
+import { createPrismaClient } from '../db/prisma-client';
+import { FixedWindowRateLimiter } from '../places/rate-limiter';
+import { AccessTokenService } from './access-token.service';
+import { AuthGuard } from './auth.guard';
+import { AuthRateLimitGuard } from './auth-rate-limit.guard';
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
+import {
+  ACCESS_TOKEN_SERVICE,
+  AUTH_GATEWAY,
+  AUTH_RATE_LIMITER,
+  SOCIAL_TOKEN_VERIFIER,
+  USER_REPOSITORY,
+} from './auth.tokens';
+import type { AuthGateway } from './auth.types';
+import { GuestAuthGateway } from './guest-auth.gateway';
+import { JwksSocialTokenVerifier } from './jwks-social-token-verifier';
+import { JwtAuthGateway } from './jwt-auth.gateway';
+import { PrismaUserRepository } from './prisma-user.repository';
 
 export function buildAccessTokenService(env: Env): AccessTokenService | null {
-  return env.AUTH_JWT_SECRET ? new AccessTokenService(env.AUTH_JWT_SECRET, env.AUTH_JWT_TTL_SECONDS) : null;
+  return env.AUTH_JWT_SECRET
+    ? new AccessTokenService(env.AUTH_JWT_SECRET, env.AUTH_JWT_TTL_SECONDS)
+    : null;
 }
 
 /** Guest stays the default; the JWT gateway is bound only when AUTH_JWT_SECRET is configured. */
@@ -44,7 +52,8 @@ export function buildAuthLimiter(): FixedWindowRateLimiter {
     { provide: USER_REPOSITORY, useFactory: buildUserRepository, inject: [APP_CONFIG] },
     {
       provide: SOCIAL_TOKEN_VERIFIER,
-      useFactory: (env: Env) => new JwksSocialTokenVerifier({ apple: env.APPLE_CLIENT_IDS, google: env.GOOGLE_CLIENT_IDS }),
+      useFactory: (env: Env) =>
+        new JwksSocialTokenVerifier({ apple: env.APPLE_CLIENT_IDS, google: env.GOOGLE_CLIENT_IDS }),
       inject: [APP_CONFIG],
     },
     { provide: AUTH_RATE_LIMITER, useFactory: buildAuthLimiter },

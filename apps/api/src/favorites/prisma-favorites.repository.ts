@@ -1,10 +1,10 @@
-import type { Favorite, FavoriteInput } from "@fahr24/contracts";
-import { Prisma, type PrismaClient } from "../generated/prisma/client";
-import { FavoriteLabelTakenError, type FavoritesRepository } from "./favorites.repository";
+import type { Favorite, FavoriteInput } from '@fahr24/contracts';
+import { Prisma, type PrismaClient } from '../generated/prisma/client';
+import { FavoriteLabelTakenError, type FavoritesRepository } from './favorites.repository';
 
 interface Row {
   id: string;
-  label: Favorite["label"];
+  label: Favorite['label'];
   displayName: string;
   latitude: number;
   longitude: number;
@@ -12,7 +12,15 @@ interface Row {
   updatedAt: Date;
 }
 
-const SELECT = { id: true, label: true, displayName: true, latitude: true, longitude: true, createdAt: true, updatedAt: true } as const;
+const SELECT = {
+  id: true,
+  label: true,
+  displayName: true,
+  latitude: true,
+  longitude: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
 
 function toFavorite(row: Row): Favorite {
   return {
@@ -26,7 +34,12 @@ function toFavorite(row: Row): Favorite {
 }
 
 function toColumns(input: FavoriteInput) {
-  return { label: input.label, displayName: input.displayName, latitude: input.coordinates.lat, longitude: input.coordinates.lng };
+  return {
+    label: input.label,
+    displayName: input.displayName,
+    latitude: input.coordinates.lat,
+    longitude: input.coordinates.lng,
+  };
 }
 
 function hasCode(error: unknown, code: string): boolean {
@@ -38,7 +51,11 @@ export class PrismaFavoritesRepository implements FavoritesRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async listByOwner(userId: string): Promise<Favorite[]> {
-    const rows = await this.prisma.favorite.findMany({ where: { userId }, select: SELECT, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
+    const rows = await this.prisma.favorite.findMany({
+      where: { userId },
+      select: SELECT,
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
     return rows.map(toFavorite);
   }
 
@@ -49,18 +66,29 @@ export class PrismaFavoritesRepository implements FavoritesRepository {
 
   async create(userId: string, input: FavoriteInput): Promise<Favorite> {
     try {
-      return toFavorite(await this.prisma.favorite.create({ data: { userId, ...toColumns(input) }, select: SELECT }));
+      return toFavorite(
+        await this.prisma.favorite.create({
+          data: { userId, ...toColumns(input) },
+          select: SELECT,
+        }),
+      );
     } catch (error) {
-      throw hasCode(error, "P2002") ? new FavoriteLabelTakenError() : error;
+      throw hasCode(error, 'P2002') ? new FavoriteLabelTakenError() : error;
     }
   }
 
   async updateOwned(userId: string, id: string, input: FavoriteInput): Promise<Favorite | null> {
     try {
-      return toFavorite(await this.prisma.favorite.update({ where: { id, userId }, data: toColumns(input), select: SELECT }));
+      return toFavorite(
+        await this.prisma.favorite.update({
+          where: { id, userId },
+          data: toColumns(input),
+          select: SELECT,
+        }),
+      );
     } catch (error) {
-      if (hasCode(error, "P2025")) return null;
-      throw hasCode(error, "P2002") ? new FavoriteLabelTakenError() : error;
+      if (hasCode(error, 'P2025')) return null;
+      throw hasCode(error, 'P2002') ? new FavoriteLabelTakenError() : error;
     }
   }
 

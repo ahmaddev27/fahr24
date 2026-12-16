@@ -2,11 +2,11 @@
 export type Principal = GuestPrincipal | AuthenticatedPrincipal;
 
 export interface GuestPrincipal {
-  readonly kind: "guest";
+  readonly kind: 'guest';
 }
 
 export interface AuthenticatedPrincipal {
-  readonly kind: "authenticated";
+  readonly kind: 'authenticated';
   /** Opaque, stable Fahr24 user id; never a vendor token. */
   readonly userId: string;
 }
@@ -21,4 +21,4 @@ export interface AuthGateway {
   resolvePrincipal(context: AuthRequestContext): Promise<Principal>;
 }
 
-export const GUEST_PRINCIPAL: GuestPrincipal = Object.freeze({ kind: "guest" });
+export const GUEST_PRINCIPAL: GuestPrincipal = Object.freeze({ kind: 'guest' });

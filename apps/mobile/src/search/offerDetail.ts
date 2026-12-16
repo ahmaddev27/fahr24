@@ -1,7 +1,7 @@
-import { Quote } from "@fahr24/contracts";
-import type { I18n } from "i18n-js";
-import type { Locale } from "../i18n/messages";
-import { formatEuroCents, formatRetrievedAt } from "./presentation";
+import { Quote } from '@fahr24/contracts';
+import type { I18n } from 'i18n-js';
+import type { Locale } from '../i18n/messages';
+import { formatEuroCents, formatRetrievedAt } from './presentation';
 
 export interface OfferDetailView {
   provider: string;
@@ -26,7 +26,7 @@ export function formatValidFrom(iso: string, locale: Locale): string {
   const match = ISO_DATE.exec(iso);
   if (!match) return iso;
   const [, year, month, day] = match;
-  return locale === "de" ? `${day}.${month}.${year}` : iso;
+  return locale === 'de' ? `${day}.${month}.${year}` : iso;
 }
 
 /** Safely decodes the quote handed over via navigation params; null on anything invalid. */
@@ -53,24 +53,27 @@ function fareSection(quote: Quote, locale: Locale) {
 }
 
 export function describeOfferDetail(quote: Quote, locale: Locale, i18n: I18n): OfferDetailView {
-  const isRange = quote.fare?.kind === "RANGE";
+  const isRange = quote.fare?.kind === 'RANGE';
   return {
     provider: quote.providerId,
     product: quote.productName,
     fare: fareSection(quote, locale),
     fareKind: quote.fare ? i18n.t(`results.kind.${quote.fare.kind}`) : null,
-    includedFactors: isRange ? factorList(i18n, "detail.included") : [],
-    excludedFactors: isRange ? factorList(i18n, "detail.excluded") : [],
-    explanation: quote.fare ? null : i18n.t("detail.noFareExplanation"),
+    includedFactors: isRange ? factorList(i18n, 'detail.included') : [],
+    excludedFactors: isRange ? factorList(i18n, 'detail.excluded') : [],
+    explanation: quote.fare ? null : i18n.t('detail.noFareExplanation'),
     disclaimer: quote.disclaimer,
     tariff: quote.tariff
-      ? { sourceUrl: quote.tariff.sourceUrl, validFrom: formatValidFrom(quote.tariff.validFrom, locale) }
+      ? {
+          sourceUrl: quote.tariff.sourceUrl,
+          validFrom: formatValidFrom(quote.tariff.validFrom, locale),
+        }
       : null,
     link: quote.bookingUrl ?? null,
     eta:
       quote.pickupEtaMinutes === null
-        ? i18n.t("results.etaUnavailable")
-        : i18n.t("results.etaMinutes", { count: quote.pickupEtaMinutes }),
+        ? i18n.t('results.etaUnavailable')
+        : i18n.t('results.etaMinutes', { count: quote.pickupEtaMinutes }),
     availability: i18n.t(`results.availability.${quote.availability}`),
     source: i18n.t(`results.source.${quote.source}`),
     retrievedAt: formatRetrievedAt(quote.retrievedAt),

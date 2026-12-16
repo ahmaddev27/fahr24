@@ -1,11 +1,22 @@
-import { HttpException, HttpStatus, Inject, Injectable, Logger, UnauthorizedException } from "@nestjs/common";
-import type { AuthProviderId, AuthTokenResponse } from "@fahr24/contracts";
-import { APP_CONFIG } from "../config/config.module";
-import type { Env } from "../config/env";
-import type { AccessTokenService } from "./access-token.service";
-import { ACCESS_TOKEN_SERVICE, SOCIAL_TOKEN_VERIFIER, USER_REPOSITORY } from "./auth.tokens";
-import { InvalidSocialTokenError, type SocialTokenVerifier, type VerifiedIdentity } from "./social-token-verifier";
-import type { UserRepository } from "./user.repository";
+import {
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
+import type { AuthProviderId, AuthTokenResponse } from '@fahr24/contracts';
+import { APP_CONFIG } from '../config/config.module';
+import type { Env } from '../config/env';
+import type { AccessTokenService } from './access-token.service';
+import { ACCESS_TOKEN_SERVICE, SOCIAL_TOKEN_VERIFIER, USER_REPOSITORY } from './auth.tokens';
+import {
+  InvalidSocialTokenError,
+  type SocialTokenVerifier,
+  type VerifiedIdentity,
+} from './social-token-verifier';
+import type { UserRepository } from './user.repository';
 
 interface EnabledAuth {
   tokens: AccessTokenService;
@@ -28,15 +39,15 @@ export class AuthService {
     const auth = this.requireEnabled(provider);
     const identity = await this.verify(provider, idToken);
     const user = await auth.users.upsertFromIdentity(identity);
-    this.logger.log({ outcome: "login_succeeded", provider });
+    this.logger.log({ outcome: 'login_succeeded', provider });
     return auth.tokens.issue(user.id);
   }
 
   private requireEnabled(provider: AuthProviderId): EnabledAuth {
-    const clientIds = provider === "apple" ? this.env.APPLE_CLIENT_IDS : this.env.GOOGLE_CLIENT_IDS;
+    const clientIds = provider === 'apple' ? this.env.APPLE_CLIENT_IDS : this.env.GOOGLE_CLIENT_IDS;
     if (!this.tokens || !this.users || clientIds.length === 0) {
       throw new HttpException(
-        { code: "AUTH_DISABLED", message: "Sign-in is not available" },
+        { code: 'AUTH_DISABLED', message: 'Sign-in is not available' },
         HttpStatus.SERVICE_UNAVAILABLE,
       );
     }
@@ -48,8 +59,11 @@ export class AuthService {
       return await this.verifier.verify(provider, idToken);
     } catch (error) {
       if (!(error instanceof InvalidSocialTokenError)) throw error;
-      this.logger.warn({ outcome: "login_rejected", provider });
-      throw new UnauthorizedException({ code: "INVALID_TOKEN", message: "Invalid or expired identity token" });
+      this.logger.warn({ outcome: 'login_rejected', provider });
+      throw new UnauthorizedException({
+        code: 'INVALID_TOKEN',
+        message: 'Invalid or expired identity token',
+      });
     }
   }
 }

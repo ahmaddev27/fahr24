@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 export const Coordinates = z.object({
   lat: z.number().min(-90).max(90),

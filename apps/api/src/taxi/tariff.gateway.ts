@@ -1,4 +1,4 @@
-import type { TaxiTariffVersion } from "@fahr24/contracts";
+import type { TaxiTariffVersion } from '@fahr24/contracts';
 
 /** Port: the provider depends on this, never on Prisma. */
 export interface TariffGateway {

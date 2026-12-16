@@ -1,4 +1,4 @@
-import type { Coordinates } from "@fahr24/contracts";
+import type { Coordinates } from '@fahr24/contracts';
 
 /** Internal gateway types. Public API shapes are added with the endpoints that use them. */
 export interface PlacePrediction {
@@ -30,8 +30,11 @@ export interface MapsGateway {
 
 /** Carries no coordinates, addresses or keys, so it is safe to log. */
 export class MapsGatewayError extends Error {
-  constructor(operation: string, readonly status?: number) {
-    super("Maps gateway " + operation + " failed" + (status ? " (HTTP " + status + ")" : ""));
-    this.name = "MapsGatewayError";
+  constructor(
+    operation: string,
+    readonly status?: number,
+  ) {
+    super('Maps gateway ' + operation + ' failed' + (status ? ' (HTTP ' + status + ')' : ''));
+    this.name = 'MapsGatewayError';
   }
 }

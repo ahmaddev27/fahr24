@@ -1,4 +1,4 @@
-import type { OAuthFlow, OAuthFlowStore } from "./connections.types";
+import type { OAuthFlow, OAuthFlowStore } from './connections.types';
 
 /** Flows live only here, briefly. They hold the PKCE verifier, so they are never persisted. */
 export class InMemoryOAuthFlowStore implements OAuthFlowStore {
@@ -24,6 +24,7 @@ export class InMemoryOAuthFlowStore implements OAuthFlowStore {
   }
 
   private sweep(): void {
-    for (const [state, flow] of this.flows) if (flow.expiresAtMs <= this.now()) this.flows.delete(state);
+    for (const [state, flow] of this.flows)
+      if (flow.expiresAtMs <= this.now()) this.flows.delete(state);
   }
 }

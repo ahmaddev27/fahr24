@@ -1,8 +1,4 @@
-import {
-  Favorite,
-  FavoritesListResponse,
-  type FavoriteInput,
-} from '@fahr24/contracts';
+import { Favorite, FavoritesListResponse, type FavoriteInput } from '@fahr24/contracts';
 import { getApiBaseUrl } from '../config/env';
 import {
   DEFAULT_TIMEOUT_MS,
@@ -14,7 +10,8 @@ import {
   type ApiErrorKind,
 } from './client';
 
-export type FavoritesErrorKind = ApiErrorKind | 'unauthorized' | 'labelTaken' | 'disabled' | 'notFound';
+export type FavoritesErrorKind =
+  ApiErrorKind | 'unauthorized' | 'labelTaken' | 'disabled' | 'notFound';
 
 export type FavoritesFailure = { status: 'error'; kind: FavoritesErrorKind };
 export type ListFavoritesResult = { status: 'success'; favorites: Favorite[] } | FavoritesFailure;
@@ -95,7 +92,8 @@ export function createFavoritesClient(options: ApiClientOptions): FavoritesClien
           : result;
       }),
     create: (input) => send('POST', '/v1/favorites', input, toFavorite),
-    update: (id, input) => send('PUT', `/v1/favorites/${encodeURIComponent(id)}`, input, toFavorite),
+    update: (id, input) =>
+      send('PUT', `/v1/favorites/${encodeURIComponent(id)}`, input, toFavorite),
     remove: (id) =>
       send(
         'DELETE',

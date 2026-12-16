@@ -1,4 +1,4 @@
-import type { AuthProviderId } from "@fahr24/contracts";
+import type { AuthProviderId } from '@fahr24/contracts';
 
 /** What a verified provider token proves. `email` is set only when the provider marks it verified. */
 export interface VerifiedIdentity {
@@ -10,8 +10,8 @@ export interface VerifiedIdentity {
 /** Thrown for any token that fails signature, issuer, audience or expiry checks. Carries no token data. */
 export class InvalidSocialTokenError extends Error {
   constructor() {
-    super("Invalid social identity token");
-    this.name = "InvalidSocialTokenError";
+    super('Invalid social identity token');
+    this.name = 'InvalidSocialTokenError';
   }
 }
 

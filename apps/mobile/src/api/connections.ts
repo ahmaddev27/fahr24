@@ -20,7 +20,8 @@ export type ConnectionsErrorKind = ApiErrorKind | 'unauthorized' | 'providerUnav
 
 export type ConnectionsFailure = { status: 'error'; kind: ConnectionsErrorKind };
 export type ListResult = { status: 'success'; connections: Connection[] } | ConnectionsFailure;
-export type AuthorizeResult = { status: 'success'; authorization: AuthorizeResponse } | ConnectionsFailure;
+export type AuthorizeResult =
+  { status: 'success'; authorization: AuthorizeResponse } | ConnectionsFailure;
 export type ConnectResult = { status: 'success'; connection: Connection } | ConnectionsFailure;
 export type DisconnectResult = { status: 'success' } | ConnectionsFailure;
 
@@ -86,18 +87,36 @@ export function createConnectionsClient(options: ApiClientOptions): ConnectionsC
           : result;
       }),
     authorize: (provider, redirectUri) =>
-      send('POST', `/v1/connections/${provider}/authorize`, { redirectUri }, async (response): Promise<AuthorizeResult> => {
-        const result = await parseWith(response, AuthorizeResponse);
-        return result.status === 'success' ? { status: 'success', authorization: result.data } : result;
-      }),
+      send(
+        'POST',
+        `/v1/connections/${provider}/authorize`,
+        { redirectUri },
+        async (response): Promise<AuthorizeResult> => {
+          const result = await parseWith(response, AuthorizeResponse);
+          return result.status === 'success'
+            ? { status: 'success', authorization: result.data }
+            : result;
+        },
+      ),
     callback: (provider, request) =>
-      send('POST', `/v1/connections/${provider}/callback`, request, async (response): Promise<ConnectResult> => {
-        const result = await parseWith(response, Connection);
-        return result.status === 'success' ? { status: 'success', connection: result.data } : result;
-      }),
+      send(
+        'POST',
+        `/v1/connections/${provider}/callback`,
+        request,
+        async (response): Promise<ConnectResult> => {
+          const result = await parseWith(response, Connection);
+          return result.status === 'success'
+            ? { status: 'success', connection: result.data }
+            : result;
+        },
+      ),
     disconnect: (provider) =>
-      send('DELETE', `/v1/connections/${provider}`, undefined, async (response): Promise<DisconnectResult> =>
-        response.ok ? { status: 'success' } : httpFailure(response.status),
+      send(
+        'DELETE',
+        `/v1/connections/${provider}`,
+        undefined,
+        async (response): Promise<DisconnectResult> =>
+          response.ok ? { status: 'success' } : httpFailure(response.status),
       ),
   };
 }

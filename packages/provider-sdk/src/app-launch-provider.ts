@@ -1,8 +1,8 @@
-import type { Quote } from "@fahr24/contracts";
-import { APP_LAUNCH_LINKS, type AppLaunchProviderId } from "./app-launch-links";
-import type { ProviderCapabilities, QuoteInput, QuoteProvider } from "./types";
+import type { Quote } from '@fahr24/contracts';
+import { APP_LAUNCH_LINKS, type AppLaunchProviderId } from './app-launch-links';
+import type { ProviderCapabilities, QuoteInput, QuoteProvider } from './types';
 
-const DISCLAIMER = "No live price or availability. Opens the app; enter your trip there.";
+const DISCLAIMER = 'No live price or availability. Opens the app; enter your trip there.';
 
 /** Surfaces "open the provider's app (or its store page)" with no pre-fill and no invented data. */
 export class AppLaunchProvider implements QuoteProvider {
@@ -22,13 +22,13 @@ export class AppLaunchProvider implements QuoteProvider {
       {
         quoteId: `${this.id}:app-launch`,
         providerId: this.id,
-        productId: "app-launch",
+        productId: 'app-launch',
         productName: links.productName,
-        availability: "UNKNOWN",
+        availability: 'UNKNOWN',
         fare: null,
         pickupEtaMinutes: null,
         tripDurationSeconds: null,
-        source: "APP_LAUNCH",
+        source: 'APP_LAUNCH',
         retrievedAt: this.now().toISOString(),
         expiresAt: null,
         disclaimer: DISCLAIMER,
@@ -40,5 +40,5 @@ export class AppLaunchProvider implements QuoteProvider {
 }
 
 export function createAppLaunchProviders(now?: () => Date): AppLaunchProvider[] {
-  return (["bolt", "freenow"] as const).map((id) => new AppLaunchProvider(id, now));
+  return (['bolt', 'freenow'] as const).map((id) => new AppLaunchProvider(id, now));
 }

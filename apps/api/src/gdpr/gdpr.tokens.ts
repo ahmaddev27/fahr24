@@ -1,1 +1,1 @@
-export const GDPR_REPOSITORY = Symbol("GDPR_REPOSITORY");
+export const GDPR_REPOSITORY = Symbol('GDPR_REPOSITORY');

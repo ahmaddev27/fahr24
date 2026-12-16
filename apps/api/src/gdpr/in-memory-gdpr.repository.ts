@@ -1,9 +1,15 @@
-import { randomUUID } from "node:crypto";
-import type { AuditAction, AuditEvent, ConsentEvent, ConsentInput, DataExport } from "@fahr24/contracts";
-import type { InMemoryFavoritesRepository } from "../favorites/in-memory-favorites.repository";
-import type { GdprRepository } from "./gdpr.repository";
+import { randomUUID } from 'node:crypto';
+import type {
+  AuditAction,
+  AuditEvent,
+  ConsentEvent,
+  ConsentInput,
+  DataExport,
+} from '@fahr24/contracts';
+import type { InMemoryFavoritesRepository } from '../favorites/in-memory-favorites.repository';
+import type { GdprRepository } from './gdpr.repository';
 
-type Profile = DataExport["profile"];
+type Profile = DataExport['profile'];
 interface Owned<T> {
   readonly userId: string | null;
   readonly event: T;
@@ -18,10 +24,14 @@ export class InMemoryGdprRepository implements GdprRepository {
   constructor(private readonly favorites: InMemoryFavoritesRepository) {}
 
   seedUser(id: string, email: string | null = null): void {
-    this.users.set(id, { id, authProvider: "google", email, createdAt: new Date().toISOString() });
+    this.users.set(id, { id, authProvider: 'google', email, createdAt: new Date().toISOString() });
   }
 
-  async recordConsent(userId: string, input: ConsentInput, action: AuditAction): Promise<ConsentEvent | null> {
+  async recordConsent(
+    userId: string,
+    input: ConsentInput,
+    action: AuditAction,
+  ): Promise<ConsentEvent | null> {
     if (!this.users.has(userId)) return null;
     const event: ConsentEvent = { id: randomUUID(), ...input, createdAt: new Date().toISOString() };
     this.consents.push({ userId, event });
@@ -36,7 +46,7 @@ export class InMemoryGdprRepository implements GdprRepository {
   async exportUserData(userId: string): Promise<DataExport | null> {
     const profile = this.users.get(userId);
     if (!profile) return null;
-    this.audit(userId, "EXPORT_REQUESTED");
+    this.audit(userId, 'EXPORT_REQUESTED');
     return {
       exportedAt: new Date().toISOString(),
       profile,
@@ -51,7 +61,7 @@ export class InMemoryGdprRepository implements GdprRepository {
     this.favorites.purgeOwner(userId);
     this.consents = this.consents.filter((c) => c.userId !== userId);
     this.audits = this.audits.filter((a) => a.userId !== userId);
-    this.audit(null, "ACCOUNT_DELETED");
+    this.audit(null, 'ACCOUNT_DELETED');
     return true;
   }
 
@@ -65,6 +75,9 @@ export class InMemoryGdprRepository implements GdprRepository {
   }
 
   private audit(userId: string | null, action: AuditAction): void {
-    this.audits.push({ userId, event: { id: randomUUID(), action, createdAt: new Date().toISOString() } });
+    this.audits.push({
+      userId,
+      event: { id: randomUUID(), action, createdAt: new Date().toISOString() },
+    });
   }
 }

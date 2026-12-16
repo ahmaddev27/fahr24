@@ -19,7 +19,8 @@ export const messages = {
     languages: { de: 'Deutsch', en: 'English' },
     auth: {
       signInTitle: 'Anmelden',
-      signInIntro: 'Melde dich an, um dein Konto zu verwalten. Der Preisvergleich funktioniert auch ohne Anmeldung.',
+      signInIntro:
+        'Melde dich an, um dein Konto zu verwalten. Der Preisvergleich funktioniert auch ohne Anmeldung.',
       apple: 'Mit Apple anmelden',
       google: 'Mit Google anmelden',
       signingIn: 'Anmeldung läuft …',
@@ -32,7 +33,8 @@ export const messages = {
       signOut: 'Abmelden',
       deleteAccount: 'Konto löschen',
       deleteTitle: 'Konto löschen?',
-      deleteMessage: 'Dein Konto und deine Favoriten werden dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.',
+      deleteMessage:
+        'Dein Konto und deine Favoriten werden dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.',
       deleteConfirm: 'Endgültig löschen',
       cancel: 'Abbrechen',
       errors: {
@@ -42,7 +44,8 @@ export const messages = {
         unauthorized: 'Die Anmeldung wurde abgelehnt. Bitte erneut versuchen.',
         validation: 'Die Anmeldung konnte nicht verarbeitet werden. Bitte erneut versuchen.',
         server: 'Der Server hat einen Fehler gemeldet. Bitte später erneut versuchen.',
-        invalidResponse: 'Die Antwort konnte nicht verarbeitet werden. Bitte später erneut versuchen.',
+        invalidResponse:
+          'Die Antwort konnte nicht verarbeitet werden. Bitte später erneut versuchen.',
       },
     },
     search: {
@@ -56,13 +59,15 @@ export const messages = {
       },
       location: {
         use: 'Aktuellen Standort verwenden',
-        rationale: 'Dein Standort wird nur einmalig als Abholort genutzt. Du kannst auch eine Adresse eingeben.',
+        rationale:
+          'Dein Standort wird nur einmalig als Abholort genutzt. Du kannst auch eine Adresse eingeben.',
         granted: 'Aktueller Standort als Abholort übernommen.',
         denied:
           'Standortzugriff nicht erlaubt. Gib die Adresse einfach oben ein, die Suche funktioniert auch ohne Standort.',
         error: 'Standort konnte nicht ermittelt werden. Bitte die Adresse eingeben.',
       },
-      sameAddress: 'Abholort und Ziel sind (fast) identisch. Du kannst trotzdem vergleichen oder die Eingabe ändern.',
+      sameAddress:
+        'Abholort und Ziel sind (fast) identisch. Du kannst trotzdem vergleichen oder die Eingabe ändern.',
       pickup: 'Abholort',
       destination: 'Ziel',
       lat: 'Breitengrad',
@@ -82,7 +87,8 @@ export const messages = {
         timeout: 'Die Anfrage hat zu lange gedauert. Bitte erneut versuchen.',
         validation: 'Die Suchangaben sind ungültig. Bitte Start und Ziel prüfen.',
         server: 'Der Dienst ist gerade nicht verfügbar. Bitte später erneut versuchen.',
-        invalidResponse: 'Die Antwort konnte nicht verarbeitet werden. Bitte später erneut versuchen.',
+        invalidResponse:
+          'Die Antwort konnte nicht verarbeitet werden. Bitte später erneut versuchen.',
       },
       back: 'Neue Suche',
       noPrice: 'Kein Preis',
@@ -116,7 +122,11 @@ export const messages = {
       includedTitle: 'Im Preis enthalten',
       excludedTitle: 'Nicht enthalten',
       included: ['Grundpreis', 'Streckenpreis nach Tarifstufen', 'Wartezeit'],
-      excluded: ['Zuschläge (z. B. Gepäck, Zusatzpersonen, Nacht)', 'Maut und Gebühren', 'Trinkgeld'],
+      excluded: [
+        'Zuschläge (z. B. Gepäck, Zusatzpersonen, Nacht)',
+        'Maut und Gebühren',
+        'Trinkgeld',
+      ],
       noFareExplanation:
         'Der Preis wird in der App des Anbieters angezeigt. Fahr24 nennt hier keinen Preis und keine Wartezeit.',
       tariffTitle: 'Tarifquelle',
@@ -128,7 +138,8 @@ export const messages = {
     connections: {
       title: 'Verbundene Konten',
       openConnections: 'Verbundene Konten',
-      intro: 'Verbinde Anbieter per sicherer Weiterleitung. Fahr24 fragt nie nach Passwörtern, Codes oder Zahlungsdaten.',
+      intro:
+        'Verbinde Anbieter per sicherer Weiterleitung. Fahr24 fragt nie nach Passwörtern, Codes oder Zahlungsdaten.',
       guest: 'Melde dich an, um Konten zu verbinden.',
       openSignIn: 'Anmelden',
       loading: 'Konten werden geladen …',
@@ -165,7 +176,8 @@ export const messages = {
       open: 'Favoriten',
       loading: 'Favoriten werden geladen',
       empty: 'Noch keine Favoriten. Speichere ein Ziel über die Ergebnisse.',
-      guest: 'Melde dich an, um Favoriten wie Zuhause und Arbeit zu speichern. Der Preisvergleich funktioniert auch ohne Anmeldung.',
+      guest:
+        'Melde dich an, um Favoriten wie Zuhause und Arbeit zu speichern. Der Preisvergleich funktioniert auch ohne Anmeldung.',
       signIn: 'Zur Anmeldung',
       useFavorite: 'Favorit verwenden',
       saveFromResults: 'Als Favorit speichern',
@@ -187,7 +199,8 @@ export const messages = {
         server: 'Der Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen.',
         invalidResponse: 'Die Antwort konnte nicht verarbeitet werden.',
         unauthorized: 'Bitte erneut anmelden.',
-        labelTaken: 'Für Zuhause und Arbeit ist nur ein Eintrag möglich. Entferne zuerst den bestehenden.',
+        labelTaken:
+          'Für Zuhause und Arbeit ist nur ein Eintrag möglich. Entferne zuerst den bestehenden.',
         disabled: 'Favoriten sind derzeit nicht verfügbar.',
         notFound: 'Dieser Favorit existiert nicht mehr.',
       },
@@ -222,7 +235,8 @@ export const messages = {
       signOut: 'Sign out',
       deleteAccount: 'Delete account',
       deleteTitle: 'Delete account?',
-      deleteMessage: 'Your account and favorites will be deleted permanently. This cannot be undone.',
+      deleteMessage:
+        'Your account and favorites will be deleted permanently. This cannot be undone.',
       deleteConfirm: 'Delete permanently',
       cancel: 'Cancel',
       errors: {
@@ -252,7 +266,8 @@ export const messages = {
           'Location access was not allowed. Just type the address above; search works without location.',
         error: 'Could not determine your location. Please type the address.',
       },
-      sameAddress: 'Pickup and destination are (almost) the same. You can still compare or change your input.',
+      sameAddress:
+        'Pickup and destination are (almost) the same. You can still compare or change your input.',
       pickup: 'Pickup',
       destination: 'Destination',
       lat: 'Latitude',
@@ -318,7 +333,8 @@ export const messages = {
     connections: {
       title: 'Connected accounts',
       openConnections: 'Connected accounts',
-      intro: 'Connect providers through a secure redirect. Fahr24 never asks for passwords, codes or payment details.',
+      intro:
+        'Connect providers through a secure redirect. Fahr24 never asks for passwords, codes or payment details.',
       guest: 'Sign in to connect accounts.',
       openSignIn: 'Sign in',
       loading: 'Loading accounts ...',
@@ -355,7 +371,8 @@ export const messages = {
       open: 'Favorites',
       loading: 'Loading favorites',
       empty: 'No favorites yet. Save a place from the results.',
-      guest: 'Sign in to save favorites such as Home and Work. Comparing prices works without signing in too.',
+      guest:
+        'Sign in to save favorites such as Home and Work. Comparing prices works without signing in too.',
       signIn: 'Go to sign-in',
       useFavorite: 'Use a favorite',
       saveFromResults: 'Save as favorite',

@@ -17,7 +17,7 @@ function GuestPrompt() {
   return (
     <View style={styles.container}>
       <Text style={styles.body}>{t('favorites.guest')}</Text>
-      <Link href='/sign-in' style={styles.link}>
+      <Link href="/sign-in" style={styles.link}>
         {t('favorites.signIn')}
       </Link>
     </View>
@@ -34,11 +34,11 @@ function FavoriteRow({ favorite, onPick, onRemove }: RowProps) {
   const { t } = useLocale();
   return (
     <View style={styles.card}>
-      <Pressable accessibilityRole='button' onPress={onPick} style={styles.pick}>
+      <Pressable accessibilityRole="button" onPress={onPick} style={styles.pick}>
         <Text style={styles.label}>{t(`favorites.labels.${favorite.label}`)}</Text>
         <Text style={styles.body}>{favorite.displayName}</Text>
       </Pressable>
-      <Pressable accessibilityRole='button' onPress={onRemove}>
+      <Pressable accessibilityRole="button" onPress={onRemove}>
         <Text style={styles.remove}>{t('favorites.remove')}</Text>
       </Pressable>
     </View>
@@ -58,7 +58,7 @@ export default function FavoritesScreen() {
   }
   if (state.status === 'error') {
     return (
-      <Text accessibilityRole='alert' style={styles.message}>
+      <Text accessibilityRole="alert" style={styles.message}>
         {t(`favorites.errors.${state.kind}`)}
       </Text>
     );
@@ -72,7 +72,7 @@ export default function FavoritesScreen() {
   return (
     <View style={styles.container}>
       {state.error && (
-        <Text accessibilityRole='alert' style={styles.error}>
+        <Text accessibilityRole="alert" style={styles.error}>
           {t(`favorites.errors.${state.error}`)}
         </Text>
       )}

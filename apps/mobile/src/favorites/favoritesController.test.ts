@@ -43,7 +43,11 @@ class FakeApi implements FavoritesClient {
   }
 }
 
-const input: FavoriteInput = { label: 'WORK', displayName: 'Office', coordinates: { lat: 1, lng: 2 } };
+const input: FavoriteInput = {
+  label: 'WORK',
+  displayName: 'Office',
+  coordinates: { lat: 1, lng: 2 },
+};
 
 describe('FavoritesController', () => {
   it('starts loading, then is ready with favorites ordered Home, Work, Saved', async () => {
@@ -94,7 +98,10 @@ describe('FavoritesController', () => {
     const controller = new FavoritesController(api);
     await controller.load();
     api.createResult = { status: 'error', kind: 'labelTaken' };
-    expect(await controller.save({ ...input, label: 'HOME' })).toEqual({ status: 'error', kind: 'labelTaken' });
+    expect(await controller.save({ ...input, label: 'HOME' })).toEqual({
+      status: 'error',
+      kind: 'labelTaken',
+    });
     const state = controller.getState();
     expect(state.status === 'ready' && state.error).toBe('labelTaken');
     expect(state.status === 'ready' && state.favorites).toHaveLength(1);
@@ -126,7 +133,10 @@ describe('FavoritesController', () => {
     api.removeResult = { status: 'error', kind: 'network' };
     await controller.remove('h');
     const state = controller.getState();
-    expect(state.status === 'ready' && [state.favorites.length, state.error]).toEqual([1, 'network']);
+    expect(state.status === 'ready' && [state.favorites.length, state.error]).toEqual([
+      1,
+      'network',
+    ]);
   });
 
   it('notifies subscribers on every transition', async () => {
@@ -141,6 +151,9 @@ describe('FavoritesController', () => {
 describe('quickFill', () => {
   it('returns the display text and exact coordinates of the tapped favorite', () => {
     const favorite = make('h', 'HOME', 48.1);
-    expect(quickFill(favorite)).toEqual({ address: 'Name h', coordinates: { lat: 48.1, lng: 13.4 } });
+    expect(quickFill(favorite)).toEqual({
+      address: 'Name h',
+      coordinates: { lat: 48.1, lng: 13.4 },
+    });
   });
 });

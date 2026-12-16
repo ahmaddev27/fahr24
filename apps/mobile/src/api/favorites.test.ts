@@ -12,7 +12,11 @@ const favorite = {
   createdAt: '2026-12-16T10:00:00.000Z',
   updatedAt: '2026-12-16T10:00:00.000Z',
 };
-const input = { label: 'HOME' as const, displayName: 'Home', coordinates: { lat: 52.5, lng: 13.4 } };
+const input = {
+  label: 'HOME' as const,
+  displayName: 'Home',
+  coordinates: { lat: 52.5, lng: 13.4 },
+};
 
 function setup(response: Response | Error, token: string | null = 'tok') {
   const fetchImpl = vi.fn();
@@ -68,7 +72,10 @@ describe('favorites client', () => {
   });
 
   it('never rejects on network failure or timeout', async () => {
-    expect(await setup(new Error('down')).client.list()).toEqual({ status: 'error', kind: 'network' });
+    expect(await setup(new Error('down')).client.list()).toEqual({
+      status: 'error',
+      kind: 'network',
+    });
     const hang = vi.fn(() => new Promise<Response>(() => undefined));
     const client = createFavoritesClient({
       baseUrl: 'https://api.test',
