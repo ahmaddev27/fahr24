@@ -17,6 +17,7 @@ function Screens() {
       <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
       <Stack.Screen name="search" options={{ title: t('search.title') }} />
       <Stack.Screen name="results" options={{ title: t('results.title') }} />
+      <Stack.Screen name="offer" options={{ title: t('detail.title') }} />
     </Stack>
   );
 }
