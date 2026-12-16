@@ -149,6 +149,19 @@ describe("connections API", () => {
       expect(errorCode(await callback(bob, { code, state }).expect(400))).toBe("INVALID_STATE");
       expect(await repo.list("user-bob")).toEqual([]);
     });
+
+    it("another user cannot burn the owner's state: the owner still completes, once", async () => {
+      const { state, code } = await start(alice);
+      expect(errorCode(await callback(bob, { code, state }).expect(400))).toBe("INVALID_STATE");
+      await callback(alice, { code, state }).expect(200);
+      expect(errorCode(await callback(alice, { code, state }).expect(400))).toBe("INVALID_STATE");
+    });
+
+    it("a wrong-provider callback does not burn the owner's state", async () => {
+      const { state, code } = await start(alice);
+      await callback(alice, { code, state }, "uber").expect(409);
+      await callback(alice, { code, state }).expect(200);
+    });
   });
 
   describe("redirect validation", () => {

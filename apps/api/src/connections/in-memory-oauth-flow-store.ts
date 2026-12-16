@@ -11,10 +11,16 @@ export class InMemoryOAuthFlowStore implements OAuthFlowStore {
     this.flows.set(flow.state, flow);
   }
 
-  take(state: string): OAuthFlow | null {
+  takeIf(state: string, owns: (flow: OAuthFlow) => boolean): OAuthFlow | null {
     const flow = this.flows.get(state);
+    if (!flow) return null;
+    if (flow.expiresAtMs <= this.now()) {
+      this.flows.delete(state);
+      return null;
+    }
+    if (!owns(flow)) return null;
     this.flows.delete(state);
-    return flow && flow.expiresAtMs > this.now() ? flow : null;
+    return flow;
   }
 
   private sweep(): void {

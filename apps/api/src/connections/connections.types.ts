@@ -12,8 +12,11 @@ export interface OAuthFlow {
 
 export interface OAuthFlowStore {
   save(flow: OAuthFlow): void;
-  /** Single use: returns the flow and removes it, or null when unknown or expired. */
-  take(state: string): OAuthFlow | null;
+  /**
+   * Single use: returns the flow and removes it, or null when unknown, expired or not owned.
+   * `owns` runs before anything is removed, so a caller that fails it cannot burn someone else's flow.
+   */
+  takeIf(state: string, owns: (flow: OAuthFlow) => boolean): OAuthFlow | null;
 }
 
 export interface AuthorizeParams {

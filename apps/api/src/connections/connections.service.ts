@@ -41,8 +41,8 @@ export class ConnectionsService {
     const provider = parseProvider(rawProvider);
     const gateway = this.gatewayFor(provider);
     const repository = this.repository();
-    const flow = this.flows.take(state);
-    if (!flow || flow.userId !== userId || flow.provider !== provider) {
+    const flow = this.flows.takeIf(state, (f) => f.userId === userId && f.provider === provider);
+    if (!flow) {
       throw new BadRequestException({ code: "INVALID_STATE", message: "Authorization state is invalid or expired" });
     }
     if (!(await gateway.exchange({ code, codeVerifier: flow.codeVerifier }))) {
