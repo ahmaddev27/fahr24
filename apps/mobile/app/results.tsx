@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { getApiClient, type CompareState } from '../src/api/client';
@@ -42,6 +42,12 @@ function useCompare(params: Record<string, string | string[] | undefined>): Comp
     };
   }, [key, sortBy]);
   return state;
+}
+
+function tripParams(params: Record<string, string | string[] | undefined>): Record<string, string> {
+  return Object.fromEntries(
+    ['pickupLat', 'pickupLng', 'destLat', 'destLng'].map((key) => [key, param(params[key])]),
+  );
 }
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -108,6 +114,12 @@ export default function ResultsScreen() {
         </Text>
       )}
       <SortToggle sortBy={sortBy} onToggle={() => setSortBy(toggleSort)} />
+      <Link
+        href={{ pathname: '/favorite-save', params: tripParams(params) }}
+        style={styles.saveLink}
+      >
+        {t('favorites.saveFromResults')}
+      </Link>
       <FlatList
         data={sortOptions(options, sortBy)}
         keyExtractor={(quote) => quote.quoteId}
@@ -130,6 +142,14 @@ const styles = StyleSheet.create({
   center: { flex: 1 },
   list: { padding: spacing.md, gap: spacing.md },
   message: { padding: spacing.lg, fontSize: typography.body, color: colors.textMuted },
+  saveLink: {
+    padding: spacing.md,
+    fontSize: typography.caption,
+    fontWeight: '600',
+    color: colors.text,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
   sortToggle: { padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
   demoBanner: {
     backgroundColor: colors.warningBackground,

@@ -48,3 +48,9 @@ export function useAccessTokenGetter(): () => string | null {
   if (!context) throw new Error('useAccessTokenGetter must be used inside AuthProvider');
   return context.session.getAccessToken;
 }
+
+export function useSession(): TokenSession {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useSession must be used inside AuthProvider');
+  return context.session;
+}

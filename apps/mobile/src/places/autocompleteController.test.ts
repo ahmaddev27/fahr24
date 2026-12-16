@@ -172,6 +172,18 @@ describe('empty and error states', () => {
   });
 });
 
+describe('prefill', () => {
+  it('shows a resolved place without onSelect and clears via onClear when edited', () => {
+    const { controller, onSelect, onClear } = setup(fakeClient());
+    const place = { placeId: 'favorite', description: 'Home', location: { lat: 1, lng: 2 } };
+    controller.prefill(place);
+    expect(controller.getState()).toMatchObject({ query: 'Home', selected: place, status: 'idle' });
+    expect(onSelect).not.toHaveBeenCalled();
+    controller.setQuery('Hom');
+    expect(onClear).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('generateSessionToken', () => {
   it('produces unique tokens accepted by the contract', () => {
     const a = generateSessionToken();

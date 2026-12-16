@@ -1,11 +1,12 @@
-import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Coordinates } from '@fahr24/contracts';
 import { AddressAutocompleteField } from '../src/places/AddressAutocompleteField';
 import type { SelectedPlace } from '../src/places/autocompleteController';
 import { CurrentLocationButton } from '../src/location/CurrentLocationButton';
 import { isSameAddress } from '../src/location/sameAddress';
+import { parseFillParams, type FillTarget } from '../src/favorites/fillParams';
 import { useLocale } from '../src/i18n/LocaleProvider';
 import {
   parseCoordinate,
@@ -52,6 +53,24 @@ export default function SearchScreen() {
   const router = useRouter();
   const [input, setInput] = useState<SearchInput>(EMPTY);
   const [invalid, setInvalid] = useState<SearchField[]>([]);
+  const [prefill, setPrefill] = useState<Partial<Record<FillTarget, SelectedPlace>>>({});
+  const fillParams = useLocalSearchParams();
+  const fill = parseFillParams(fillParams);
+  const fillKey = fill ? `${fill.target}|${fill.at}` : '';
+
+  // Quick-fill from a favorite: same shape the autocomplete field produces (text plus coordinates).
+  useEffect(() => {
+    if (!fill) return;
+    const place = { placeId: 'favorite', description: fill.address, location: fill.coordinates };
+    const [latField, lngField] =
+      fill.target === 'pickup' ? (['pickupLat', 'pickupLng'] as const) : (['destLat', 'destLng'] as const);
+    setInput((prev) => ({
+      ...prev,
+      [latField]: String(fill.coordinates.lat),
+      [lngField]: String(fill.coordinates.lng),
+    }));
+    setPrefill((prev) => ({ ...prev, [fill.target]: place }));
+  }, [fillKey]);
 
   const set = (field: SearchField) => (text: string) =>
     setInput((prev) => ({ ...prev, [field]: text }));
@@ -110,7 +129,11 @@ export default function SearchScreen() {
         label={t('search.address.label')}
         onSelect={setPlace('pickupLat', 'pickupLng')}
         onClear={clearPlace('pickupLat', 'pickupLng')}
+        prefill={prefill.pickup ?? null}
       />
+      <Link href={{ pathname: '/favorites', params: { target: 'pickup' } }} style={styles.link}>
+        {t('favorites.useFavorite')}
+      </Link>
       <CurrentLocationButton onLocation={setCurrentLocation} />
       {field('pickupLat', t('search.lat'))}
       {field('pickupLng', t('search.lng'))}
@@ -119,7 +142,11 @@ export default function SearchScreen() {
         label={t('search.address.label')}
         onSelect={setPlace('destLat', 'destLng')}
         onClear={clearPlace('destLat', 'destLng')}
+        prefill={prefill.destination ?? null}
       />
+      <Link href={{ pathname: '/favorites', params: { target: 'destination' } }} style={styles.link}>
+        {t('favorites.useFavorite')}
+      </Link>
       {field('destLat', t('search.lat'))}
       {field('destLng', t('search.lng'))}
       <Text style={styles.label}>{t('search.sortBy')}</Text>
@@ -149,6 +176,7 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: spacing.lg, gap: spacing.md },
+  link: { fontSize: typography.caption, color: colors.text, fontWeight: '600' },
   hint: { fontSize: typography.caption, color: colors.textMuted },
   section: { fontSize: typography.body, fontWeight: '700', color: colors.text },
   field: { gap: spacing.xs },

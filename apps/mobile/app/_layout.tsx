@@ -22,6 +22,8 @@ function Screens() {
       <Stack.Screen name="sign-in" options={{ title: t('auth.signInTitle') }} />
       <Stack.Screen name="account" options={{ title: t('auth.accountTitle') }} />
       <Stack.Screen name="connections" options={{ title: t('connections.title') }} />
+      <Stack.Screen name="favorites" options={{ title: t('favorites.title') }} />
+      <Stack.Screen name="favorite-save" options={{ title: t('favorites.save.title') }} />
     </Stack>
   );
 }
