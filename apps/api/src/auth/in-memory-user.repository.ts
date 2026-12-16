@@ -15,6 +15,15 @@ export class InMemoryUserRepository implements UserRepository {
     return created;
   }
 
+  async exists(userId: string): Promise<boolean> {
+    return [...this.users.values()].some((u) => u.id === userId);
+  }
+
+  /** Test helper: simulates account deletion. */
+  remove(userId: string): void {
+    for (const [key, user] of this.users) if (user.id === userId) this.users.delete(key);
+  }
+
   get size(): number {
     return this.users.size;
   }
