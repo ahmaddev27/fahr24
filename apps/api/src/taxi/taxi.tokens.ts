@@ -1,0 +1,2 @@
+export const TARIFF_GATEWAY = Symbol("TARIFF_GATEWAY");
+export const TAXI_TARIFF_PROVIDER = Symbol("TAXI_TARIFF_PROVIDER");

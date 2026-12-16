@@ -166,3 +166,17 @@ describe("POST /v1/quotes/compare", () => {
     });
   });
 });
+
+describe("compare with the taxi provider", () => {
+  it("succeeds and omits the taxi option while no tariff exists", async () => {
+    const app = configureApp(
+      (await Test.createTestingModule({ imports: [AppModule.register({ NODE_ENV: "development" })] }).compile()).createNestApplication(),
+    );
+    await app.init();
+    const res = await request(app.getHttpServer()).post("/v1/quotes/compare").send(body).expect(200);
+    const parsed = CompareResponse.parse(res.body);
+    expect(parsed.options.some((q) => q.source === "TAXI_TARIFF")).toBe(false);
+    expect(parsed.warnings).toEqual([]);
+    await app.close();
+  });
+});
