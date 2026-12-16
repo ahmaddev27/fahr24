@@ -29,7 +29,7 @@ These rules are binding (see [ADR-0007](docs/adr/0007-documented-integrations-on
 ## Stack
 
 - pnpm 9.15.9 workspaces, Node 24, TypeScript strict everywhere.
-- API: NestJS 11 with Zod validation. Prisma and PostgreSQL are the chosen persistence layer ([ADR-0002](docs/adr/0002-backend-nestjs-prisma-postgres.md)) but are not wired in yet.
+- API: NestJS 11 with Zod validation. Prisma and PostgreSQL are the chosen persistence layer ([ADR-0002](docs/adr/0002-backend-nestjs-prisma-postgres.md)) and are wired in (see Database below).
 - Mobile: Expo + React Native.
 - Tests: Vitest. Lint: ESLint + Prettier.
 - Money is integer cents in EUR. Dates are ISO strings.
@@ -103,3 +103,17 @@ pnpm --filter @fahr24/mobile start             # Expo dev server (press i / a fo
 ```
 
 `EXPO_PUBLIC_API_URL` sets the API base URL (Android emulator: `http://10.0.2.2:3000`). It is public by design; never put secrets or Google Maps keys in the app.
+
+## Database (PostgreSQL + Prisma)
+
+Prisma 7.10.1 is pinned in `apps/api` (schema `apps/api/prisma/schema.prisma`, config `apps/api/prisma.config.ts`). The generated client goes to `apps/api/src/generated/` (gitignored) and is rebuilt by `pnpm install` (postinstall) or `pnpm --filter @fahr24/api db:generate`; generating never needs a database.
+
+```sh
+docker compose up -d postgres                       # local PostgreSQL 16 (dev-only password)
+export DATABASE_URL=postgresql://fahr24:fahr24_dev_only@localhost:5432/fahr24
+pnpm --filter @fahr24/api db:deploy                 # apply committed migrations
+pnpm --filter @fahr24/api db:seed                   # SYNTHETIC "testville" tariff only
+pnpm --filter @fahr24/api db:migrate                # dev: create a new migration after a schema change
+```
+
+Seed data is synthetic placeholder data, never a real tariff. CI starts a PostgreSQL service container and runs generate + migrate deploy before lint, typecheck and test.

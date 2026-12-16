@@ -17,6 +17,23 @@ jobs:
     name: Lint, typecheck, test
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # CI-only throwaway database; matches the postgres service below.
+      DATABASE_URL: postgresql://fahr24:fahr24_ci_only@localhost:5432/fahr24
+    services:
+      postgres:
+        image: postgres:16.4-alpine
+        env:
+          POSTGRES_USER: fahr24
+          POSTGRES_PASSWORD: fahr24_ci_only
+          POSTGRES_DB: fahr24
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fahr24 -d fahr24"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -31,6 +48,12 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm --filter @fahr24/api db:generate
+
+      - name: Apply database migrations
+        run: pnpm --filter @fahr24/api db:deploy
 
       - name: Lint
         run: pnpm -r lint
