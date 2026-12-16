@@ -41,3 +41,9 @@ export function useAuth(): { state: AuthState; controller: AuthController } {
   const state = useSyncExternalStore(controller.subscribe, controller.getState);
   return { state, controller };
 }
+
+export function useSession(): TokenSession {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useSession must be used inside AuthProvider');
+  return context.session;
+}

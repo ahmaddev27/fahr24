@@ -99,6 +99,13 @@ export class AutocompleteController {
     this.options.onSelect?.(selected);
   }
 
+  /** Shows an already-resolved place (e.g. a favorite) without a Places session or onSelect callback. */
+  prefill(place: SelectedPlace): void {
+    this.cancelPending();
+    this.token = null;
+    this.update({ ...INITIAL, query: place.description, selected: place });
+  }
+
   dispose(): void {
     this.cancelPending();
     this.listeners.clear();

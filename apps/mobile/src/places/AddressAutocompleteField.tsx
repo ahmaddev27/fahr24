@@ -10,6 +10,8 @@ export interface AddressAutocompleteFieldProps {
   onSelect: (place: SelectedPlace) => void;
   onClear?: () => void;
   client?: PlacesClient;
+  /** A resolved place to show in the field; applied whenever the object identity changes. */
+  prefill?: SelectedPlace | null;
 }
 
 export function AddressAutocompleteField({
@@ -17,6 +19,7 @@ export function AddressAutocompleteField({
   onSelect,
   onClear,
   client,
+  prefill,
 }: AddressAutocompleteFieldProps) {
   const { t } = useLocale();
   const callbacks = useRef({ onSelect, onClear });
@@ -31,6 +34,9 @@ export function AddressAutocompleteField({
     [client],
   );
   useEffect(() => () => controller.dispose(), [controller]);
+  useEffect(() => {
+    if (prefill) controller.prefill(prefill);
+  }, [controller, prefill]);
   const state = useSyncExternalStore(controller.subscribe, controller.getState);
 
   return (
