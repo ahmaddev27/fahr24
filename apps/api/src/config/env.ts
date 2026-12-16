@@ -35,6 +35,12 @@ const csvClientIds = z
   .default("")
   .transform((v) => v.split(",").map((s) => s.trim()).filter(Boolean));
 
+/** Unset or empty falls back to the app scheme in the Connection Manager settings. */
+const csvUris = z.preprocess(
+  emptyToUndefined,
+  z.string().transform((v) => v.split(",").map((s) => s.trim()).filter(Boolean)).optional(),
+);
+
 export const EnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -52,6 +58,9 @@ export const EnvSchema = z.object({
   AUTH_JWT_TTL_SECONDS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(60).max(86400).default(3600)),
   APPLE_CLIENT_IDS: csvClientIds,
   GOOGLE_CLIENT_IDS: csvClientIds,
+  // Connection Manager skeleton (F24-307). The mock OAuth provider needs the flag and a non-production NODE_ENV.
+  FAHR24_ENABLE_MOCK_OAUTH: z.string().optional(),
+  CONNECTIONS_REDIRECT_URI_ALLOWLIST: csvUris,
 });
 export type Env = z.infer<typeof EnvSchema>;
 

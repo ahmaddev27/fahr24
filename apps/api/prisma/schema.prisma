@@ -84,6 +84,7 @@ model User {
   favorites     Favorite[]
   consentEvents ConsentEvent[]
   auditEvents   AuditEvent[]
+  connections   Connection[]
 
   @@unique([authProvider, providerSubject])
 }
@@ -150,4 +151,29 @@ model AuditEvent {
   user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+enum ConnectionProvider {
+  MOCK
+  UBER
+  BOLT
+  FREENOW
+}
+
+enum ConnectionStatus {
+  CONNECTED
+}
+
+/// Reference that a user linked a provider (F24-307). Deliberately holds NO tokens, secrets, cookies or credentials.
+/// Only MOCK is ever created; the real providers stay disabled until a partnership exists.
+model Connection {
+  id        String             @id @default(uuid())
+  userId    String
+  provider  ConnectionProvider
+  status    ConnectionStatus   @default(CONNECTED)
+  createdAt DateTime           @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider])
 }
