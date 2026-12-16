@@ -91,3 +91,4 @@ export * from "./places";
 export * from "./tariff";
 export * from "./auth";
 export * from "./favorites";
+export * from "./gdpr";
