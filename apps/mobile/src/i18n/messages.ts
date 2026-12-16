@@ -26,6 +26,15 @@ export const messages = {
         empty: 'Keine Adressen gefunden.',
         selected: 'Adresse übernommen. Koordinaten unten ausgefüllt.',
       },
+      location: {
+        use: 'Aktuellen Standort verwenden',
+        rationale: 'Dein Standort wird nur einmalig als Abholort genutzt. Du kannst auch eine Adresse eingeben.',
+        granted: 'Aktueller Standort als Abholort übernommen.',
+        denied:
+          'Standortzugriff nicht erlaubt. Gib die Adresse einfach oben ein, die Suche funktioniert auch ohne Standort.',
+        error: 'Standort konnte nicht ermittelt werden. Bitte die Adresse eingeben.',
+      },
+      sameAddress: 'Abholort und Ziel sind (fast) identisch. Du kannst trotzdem vergleichen oder die Eingabe ändern.',
       pickup: 'Abholort',
       destination: 'Ziel',
       lat: 'Breitengrad',
@@ -95,6 +104,15 @@ export const messages = {
         empty: 'No addresses found.',
         selected: 'Address selected. Coordinates filled in below.',
       },
+      location: {
+        use: 'Use my current location',
+        rationale: 'Your location is used once, as the pickup point. You can also type an address.',
+        granted: 'Current location set as pickup.',
+        denied:
+          'Location access was not allowed. Just type the address above; search works without location.',
+        error: 'Could not determine your location. Please type the address.',
+      },
+      sameAddress: 'Pickup and destination are (almost) the same. You can still compare or change your input.',
       pickup: 'Pickup',
       destination: 'Destination',
       lat: 'Latitude',

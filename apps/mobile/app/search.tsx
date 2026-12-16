@@ -1,10 +1,14 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { Coordinates } from '@fahr24/contracts';
 import { AddressAutocompleteField } from '../src/places/AddressAutocompleteField';
 import type { SelectedPlace } from '../src/places/autocompleteController';
+import { CurrentLocationButton } from '../src/location/CurrentLocationButton';
+import { isSameAddress } from '../src/location/sameAddress';
 import { useLocale } from '../src/i18n/LocaleProvider';
 import {
+  parseCoordinate,
   validateSearch,
   type SearchField,
   type SearchInput,
@@ -37,6 +41,12 @@ function CoordinateField({ label, value, invalid, onChangeText }: CoordinateFiel
   );
 }
 
+function toCoordinates(latText: string, lngText: string): Coordinates | null {
+  const lat = parseCoordinate(latText);
+  const lng = parseCoordinate(lngText);
+  return lat === null || lng === null ? null : { lat, lng };
+}
+
 export default function SearchScreen() {
   const { t } = useLocale();
   const router = useRouter();
@@ -54,6 +64,17 @@ export default function SearchScreen() {
     }));
   const clearPlace = (latField: SearchField, lngField: SearchField) => () =>
     setInput((prev) => ({ ...prev, [latField]: '', [lngField]: '' }));
+
+  const setCurrentLocation = (coords: Coordinates) =>
+    setInput((prev) => ({ ...prev, pickupLat: String(coords.lat), pickupLng: String(coords.lng) }));
+  const sameAddress = useMemo(
+    () =>
+      isSameAddress(
+        toCoordinates(input.pickupLat, input.pickupLng),
+        toCoordinates(input.destLat, input.destLng),
+      ),
+    [input.pickupLat, input.pickupLng, input.destLat, input.destLng],
+  );
 
   const submit = () => {
     const result = validateSearch(input);
@@ -90,6 +111,7 @@ export default function SearchScreen() {
         onSelect={setPlace('pickupLat', 'pickupLng')}
         onClear={clearPlace('pickupLat', 'pickupLng')}
       />
+      <CurrentLocationButton onLocation={setCurrentLocation} />
       {field('pickupLat', t('search.lat'))}
       {field('pickupLng', t('search.lng'))}
       <Text style={styles.section}>{t('search.destination')}</Text>
@@ -116,6 +138,7 @@ export default function SearchScreen() {
           </Pressable>
         ))}
       </View>
+      {sameAddress && <Text style={styles.warning}>{t('search.sameAddress')}</Text>}
       {invalid.length > 0 && <Text style={styles.error}>{t('search.invalid')}</Text>}
       <Pressable accessibilityRole="button" onPress={submit} style={styles.submit}>
         <Text style={styles.submitText}>{t('search.submit')}</Text>
@@ -150,6 +173,7 @@ const styles = StyleSheet.create({
   },
   optionActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   optionText: { fontSize: typography.body, color: colors.text },
+  warning: { fontSize: typography.caption, color: colors.error },
   error: { fontSize: typography.caption, color: colors.error },
   submit: {
     backgroundColor: colors.primary,
