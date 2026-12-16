@@ -41,3 +41,10 @@ export function useAuth(): { state: AuthState; controller: AuthController } {
   const state = useSyncExternalStore(controller.subscribe, controller.getState);
   return { state, controller };
 }
+
+/** Exposes the in-memory access token getter to API clients; the token itself is never rendered. */
+export function useAccessTokenGetter(): () => string | null {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAccessTokenGetter must be used inside AuthProvider');
+  return context.session.getAccessToken;
+}
