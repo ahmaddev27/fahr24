@@ -9,3 +9,5 @@ export {
 export type { DemoEnv } from "./demo-provider";
 export { AppLaunchProvider, createAppLaunchProviders } from "./app-launch-provider";
 export { APP_LAUNCH_LINKS } from "./app-launch-links";
+export { AuthorizedApiDisabledError, DisabledAuthorizedApiProvider } from "./authorized-api-provider";
+export type { AuthorizedApiCapabilities, AuthorizedApiProvider } from "./authorized-api-provider";
