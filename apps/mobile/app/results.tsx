@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { getApiClient, type CompareState } from '../src/api/client';
@@ -53,10 +53,10 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function QuoteCard({ view }: { view: QuoteView }) {
+function QuoteCard({ view, onPress }: { view: QuoteView; onPress: () => void }) {
   const { t } = useLocale();
   return (
-    <View style={styles.card}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.card}>
       <Text style={styles.provider}>{view.provider}</Text>
       <Text style={styles.product}>{view.product}</Text>
       <Text style={styles.price}>{view.price}</Text>
@@ -65,7 +65,7 @@ function QuoteCard({ view }: { view: QuoteView }) {
       <Text style={styles.row}>{view.availability}</Text>
       <Row label={t('results.sourceLabel')} value={view.source} />
       <Row label={t('results.retrievedAtLabel')} value={view.retrievedAt} />
-    </View>
+    </Pressable>
   );
 }
 
@@ -83,6 +83,7 @@ function SortToggle({ sortBy, onToggle }: { sortBy: SortBy; onToggle: () => void
 export default function ResultsScreen() {
   const { t, locale, i18n } = useLocale();
   const params = useLocalSearchParams();
+  const router = useRouter();
   const state = useCompare(params);
   const [sortBy, setSortBy] = useState<SortBy>(() => initialSort(param(params.sortBy)));
 
@@ -111,7 +112,14 @@ export default function ResultsScreen() {
         data={sortOptions(options, sortBy)}
         keyExtractor={(quote) => quote.quoteId}
         contentContainerStyle={styles.list}
-        renderItem={({ item }) => <QuoteCard view={describeQuote(item, locale, i18n)} />}
+        renderItem={({ item }) => (
+          <QuoteCard
+            view={describeQuote(item, locale, i18n)}
+            onPress={() =>
+              router.push({ pathname: '/offer', params: { quote: JSON.stringify(item) } })
+            }
+          />
+        )}
       />
     </View>
   );
