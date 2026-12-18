@@ -76,6 +76,12 @@ export const EnvSchema = z.object({
   ROUTE_ESTIMATE_CACHE_TTL_SECONDS: z.coerce.number().int().min(0).max(3600).optional(),
   PLACES_RATE_LIMIT_MAX: z.coerce.number().int().min(1).optional(),
   PLACES_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(1).optional(),
+  // Anonymous routes that cost Google Routes calls: /v1/routes/estimate and /v1/quotes/compare.
+  ROUTES_RATE_LIMIT_MAX: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).optional()),
+  ROUTES_RATE_LIMIT_WINDOW_SECONDS: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).optional(),
+  ),
   // Own auth (ADR-0009). All optional: without AUTH_JWT_SECRET every caller stays a guest.
   AUTH_JWT_SECRET: optionalSecret,
   AUTH_JWT_TTL_SECONDS: z.preprocess(
