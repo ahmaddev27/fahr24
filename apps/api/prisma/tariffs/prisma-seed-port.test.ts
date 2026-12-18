@@ -42,6 +42,7 @@ describe.skipIf(!url)('official tariff seeding (PostgreSQL)', () => {
       id: 'close-test-2030-01-01',
       city: 'close-test',
       validFrom: '2030-01-01',
+      validUntil: null,
     };
     const next = { ...open, id: 'close-test-2031-01-01', validFrom: '2031-01-01' };
     const closed = { ...open, validUntil: '2030-12-31' };
