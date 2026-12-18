@@ -306,7 +306,10 @@ describe('security suite', () => {
     });
 
     it('reports a deleted account as guest on GET /v1/me', async () => {
-      await http.get('/v1/me').set('Authorization', alice).expect(200, { kind: 'authenticated', userId: aliceId });
+      await http
+        .get('/v1/me')
+        .set('Authorization', alice)
+        .expect(200, { kind: 'authenticated', userId: aliceId });
       await http.delete('/v1/me').set('Authorization', alice).expect(204);
       await http.get('/v1/me').set('Authorization', alice).expect(200, { kind: 'guest' });
     });

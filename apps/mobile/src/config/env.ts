@@ -16,7 +16,9 @@ export function parseApiBaseUrl(raw: string | undefined): string {
     throw new Error('EXPO_PUBLIC_API_URL must use http or https');
   }
   if (url.protocol === 'http:' && !CLEARTEXT_DEV_HOSTS.has(url.hostname)) {
-    throw new Error('EXPO_PUBLIC_API_URL must use https unless it targets a local development host');
+    throw new Error(
+      'EXPO_PUBLIC_API_URL must use https unless it targets a local development host',
+    );
   }
   return value.replace(/\/+$/, '');
 }
