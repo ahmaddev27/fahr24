@@ -55,7 +55,9 @@ function TariffSource({ view }: { view: OfferDetailView }) {
       <Text style={styles.row}>
         {t('detail.validFrom')}: {view.tariff.validFrom}
       </Text>
-      <LinkButton label={t('detail.sourceLink')} url={view.tariff.sourceUrl} />
+      {view.tariff.sourceUrl !== null && (
+        <LinkButton label={t('detail.sourceLink')} url={view.tariff.sourceUrl} />
+      )}
     </View>
   );
 }

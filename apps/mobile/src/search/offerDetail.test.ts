@@ -92,3 +92,32 @@ describe('parseQuoteParam', () => {
     expect(parseQuoteParam(JSON.stringify({ quoteId: 'x' }))).toBeNull();
   });
 });
+
+describe('F24-404: external links from a navigation param are https only', () => {
+  const forged = (bookingUrl: string | null, sourceUrl = 'https://example.org/tarif'): Quote => ({
+    ...taxi,
+    bookingUrl,
+    tariff: { ...taxi.tariff!, sourceUrl },
+  });
+
+  it.each([
+    'javascript:alert(1)',
+    'intent://scan/#Intent;scheme=zxing;end',
+    'tel:+491234567',
+    'sms:+491234567?body=hi',
+    'file:///data/data/de.fahr24.app/databases',
+    'http://m.uber.com/',
+    'https://m.uber.com@evil.example/',
+    'fahr24://offer',
+  ])('drops %s as booking link and as tariff source', (url) => {
+    const view = describeOfferDetail(forged(url, url), 'en', en);
+    expect(view.link).toBeNull();
+    expect(view.tariff?.sourceUrl).toBeNull();
+  });
+
+  it('keeps a plain https link', () => {
+    const view = describeOfferDetail(forged('https://m.uber.com/'), 'en', en);
+    expect(view.link).toBe('https://m.uber.com/');
+    expect(view.tariff?.sourceUrl).toBe('https://example.org/tarif');
+  });
+});
