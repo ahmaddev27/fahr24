@@ -76,7 +76,9 @@ describe('seedOfficialTariffs', () => {
     it('refuses when validUntil is not the day before the successor', async () => {
       const port = fakePort([v]);
       const gap = { ...v, validUntil: '2026-12-30' };
-      await expect(seedOfficialTariffs(port, [gap, next])).rejects.toThrow(/x-2026-01-01.*day before/);
+      await expect(seedOfficialTariffs(port, [gap, next])).rejects.toThrow(
+        /x-2026-01-01.*day before/,
+      );
       expect(port.rows.get(v.id)?.validUntil).toBeNull();
     });
 

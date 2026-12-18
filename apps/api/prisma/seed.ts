@@ -45,7 +45,9 @@ async function main(): Promise<void> {
       createPrismaSeedPort(prisma),
       OFFICIAL_TARIFF_VERSIONS,
     );
-    console.log(`official tariffs: ${seeded.created} created, ${seeded.unchanged} unchanged`);
+    console.log(
+      `official tariffs: ${seeded.created} created, ${seeded.closed} closed, ${seeded.unchanged} unchanged`,
+    );
   } finally {
     await prisma.$disconnect();
   }

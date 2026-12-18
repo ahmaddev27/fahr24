@@ -1,3 +1,4 @@
+import type { TaxiTariffVersion } from '@fahr24/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPrismaClient, type PrismaClient } from '../../src/db/prisma-client';
 import { OFFICIAL_TARIFF_VERSIONS } from './index';
@@ -29,13 +30,19 @@ describe.skipIf(!url)('official tariff seeding (PostgreSQL)', () => {
     expect(second).toEqual({
       created: 0,
       closed: 0,
-      unchanged: OFFICIAL_TARIFF_VERSIONS.length });
+      unchanged: OFFICIAL_TARIFF_VERSIONS.length,
+    });
   });
 
   it('closes an open version when its successor is added and round-trips validUntil', async () => {
     const port = createPrismaSeedPort(prisma);
-    const base = OFFICIAL_TARIFF_VERSIONS[0];
-    const open = { ...base, id: 'close-test-2030-01-01', city: 'close-test', validFrom: '2030-01-01' };
+    const base = OFFICIAL_TARIFF_VERSIONS[0] as TaxiTariffVersion;
+    const open = {
+      ...base,
+      id: 'close-test-2030-01-01',
+      city: 'close-test',
+      validFrom: '2030-01-01',
+    };
     const next = { ...open, id: 'close-test-2031-01-01', validFrom: '2031-01-01' };
     const closed = { ...open, validUntil: '2030-12-31' };
     try {

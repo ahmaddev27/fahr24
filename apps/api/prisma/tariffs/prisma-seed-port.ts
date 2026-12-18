@@ -20,5 +20,11 @@ export function createPrismaSeedPort(prisma: PrismaClient): TariffSeedPort {
     async create(version) {
       await prisma.taxiTariffVersion.create({ data: toPrismaCreateInput(version) });
     },
+    async close(id, validUntil) {
+      await prisma.taxiTariffVersion.update({
+        where: { id },
+        data: { validUntil: new Date(validUntil) },
+      });
+    },
   };
 }
