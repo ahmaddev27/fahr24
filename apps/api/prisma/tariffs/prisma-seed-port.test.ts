@@ -26,6 +26,26 @@ describe.skipIf(!url)('official tariff seeding (PostgreSQL)', () => {
     const first = await seedOfficialTariffs(port, OFFICIAL_TARIFF_VERSIONS);
     expect(first.created).toBe(OFFICIAL_TARIFF_VERSIONS.length);
     const second = await seedOfficialTariffs(port, OFFICIAL_TARIFF_VERSIONS);
-    expect(second).toEqual({ created: 0, unchanged: OFFICIAL_TARIFF_VERSIONS.length });
+    expect(second).toEqual({
+      created: 0,
+      closed: 0,
+      unchanged: OFFICIAL_TARIFF_VERSIONS.length });
+  });
+
+  it('closes an open version when its successor is added and round-trips validUntil', async () => {
+    const port = createPrismaSeedPort(prisma);
+    const base = OFFICIAL_TARIFF_VERSIONS[0];
+    const open = { ...base, id: 'close-test-2030-01-01', city: 'close-test', validFrom: '2030-01-01' };
+    const next = { ...open, id: 'close-test-2031-01-01', validFrom: '2031-01-01' };
+    const closed = { ...open, validUntil: '2030-12-31' };
+    try {
+      await seedOfficialTariffs(port, [open]);
+      const result = await seedOfficialTariffs(port, [closed, next]);
+      expect(result).toEqual({ created: 1, closed: 1, unchanged: 0 });
+      expect(await port.findById(open.id)).toEqual(closed);
+      expect((await seedOfficialTariffs(port, [closed, next])).unchanged).toBe(2);
+    } finally {
+      await prisma.taxiTariffVersion.deleteMany({ where: { city: 'close-test' } });
+    }
   });
 });
