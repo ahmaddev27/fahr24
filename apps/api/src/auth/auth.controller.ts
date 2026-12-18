@@ -1,11 +1,9 @@
-import { Body, Controller, Get, HttpCode, Inject, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import type { AuthTokenResponse, MeResponse } from '@fahr24/contracts';
 import type { Request } from 'express';
 import { AuthRateLimitGuard } from './auth-rate-limit.guard';
 import { SocialLoginDto } from './auth.dto';
 import { AuthService } from './auth.service';
-import { AUTH_GATEWAY } from './auth.tokens';
-import type { AuthGateway } from './auth.types';
 
 const BEARER = /^Bearer\s+(\S+)$/i;
 
@@ -15,10 +13,7 @@ function bearerToken(req: Request): string | undefined {
 
 @Controller('v1')
 export class AuthController {
-  constructor(
-    private readonly auth: AuthService,
-    @Inject(AUTH_GATEWAY) private readonly gateway: AuthGateway,
-  ) {}
+  constructor(private readonly auth: AuthService) {}
 
   @Post('auth/apple')
   @HttpCode(200)
@@ -37,6 +32,6 @@ export class AuthController {
   /** Principals carry only kind and user id, so nothing secret can leak here. */
   @Get('me')
   me(@Req() req: Request): Promise<MeResponse> {
-    return this.gateway.resolvePrincipal({ bearerToken: bearerToken(req) });
+    return this.auth.whoAmI(bearerToken(req));
   }
 }

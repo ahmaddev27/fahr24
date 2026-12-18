@@ -305,6 +305,12 @@ describe('security suite', () => {
       expect(await favorites.listByOwner(aliceId)).toEqual([]);
     });
 
+    it('reports a deleted account as guest on GET /v1/me', async () => {
+      await http.get('/v1/me').set('Authorization', alice).expect(200, { kind: 'authenticated', userId: aliceId });
+      await http.delete('/v1/me').set('Authorization', alice).expect(204);
+      await http.get('/v1/me').set('Authorization', alice).expect(200, { kind: 'guest' });
+    });
+
     it('answers an oversized body with 413 in the standard envelope, not 500', async () => {
       const res = await http
         .post('/v1/places/autocomplete')
