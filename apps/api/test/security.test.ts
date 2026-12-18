@@ -305,6 +305,27 @@ describe('security suite', () => {
       expect(await favorites.listByOwner(aliceId)).toEqual([]);
     });
 
+    it('answers an oversized body with 413 in the standard envelope, not 500', async () => {
+      const res = await http
+        .post('/v1/places/autocomplete')
+        .send({ query: 'a'.repeat(200_000), sessionToken: 's' });
+      expect(res.status).toBe(413);
+      expect(res.body.error).toEqual({
+        code: 'PAYLOAD_TOO_LARGE',
+        message: 'Request body too large',
+      });
+      expect(typeof res.body.requestId).toBe('string');
+    });
+
+    it('answers malformed JSON with 400 and a generic message', async () => {
+      const res = await http
+        .post('/v1/places/autocomplete')
+        .set('Content-Type', 'application/json')
+        .send('{"query": "secret-fragment');
+      expect(res.status).toBe(400);
+      expect(res.body.error).toEqual({ code: 'BAD_REQUEST', message: 'Malformed request body' });
+    });
+
     it('does not affect other users when one account is deleted', async () => {
       await http.delete('/v1/me').set('Authorization', alice).expect(204);
       await http.get('/v1/favorites').set('Authorization', bob).expect(200);
