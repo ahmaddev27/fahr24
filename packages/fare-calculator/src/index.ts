@@ -22,7 +22,11 @@
  * Rounding: round-half-up on non-negative integers, i.e. floor((n + d/2) / d).
  * Never fractional, never negative; MAX >= MIN >= minimumFareCents.
  */
-import type { FareBreakdown, TaxiTariffVersion } from '@fahr24/contracts';
+import {
+  fareRangeFromBreakdown,
+  type FareBreakdown,
+  type TaxiTariffVersion,
+} from '@fahr24/contracts';
 
 export interface RouteMetrics {
   distanceMeters: number;
@@ -85,30 +89,21 @@ export function calculateFareRange(tariff: TaxiTariffVersion, route: RouteMetric
   const always = alwaysSurchargesCents(tariff);
   const floor = tariff.minimumFareCents;
 
-  const distanceMinCents = distanceCostCents(tariff, route.distanceMeters);
-  const minCents = Math.max(floor, baseCents + distanceMinCents + always);
-
   const inflated = roundDiv(
     route.distanceMeters * (BPS + tariff.rangeAssumptions.distanceUncertaintyBps),
     BPS,
   );
-  const distanceMaxCents = distanceCostCents(tariff, inflated);
-  const waiting = waitingMaxCents(tariff, route.durationSeconds);
-  const maxCents = Math.max(minCents, baseCents + distanceMaxCents + always + waiting);
-
-  return {
-    minCents,
-    maxCents,
-    currency: 'EUR',
-    breakdown: {
-      baseCents,
-      distanceMinCents,
-      distanceMaxCents,
-      alwaysSurchargesCents: always,
-      waitingMaxCents: waiting,
-      minimumFareCents: floor,
-    },
+  const breakdown: FareBreakdown = {
+    baseCents,
+    distanceMinCents: distanceCostCents(tariff, route.distanceMeters),
+    distanceMaxCents: distanceCostCents(tariff, inflated),
+    alwaysSurchargesCents: always,
+    waitingMaxCents: waitingMaxCents(tariff, route.durationSeconds),
+    minimumFareCents: floor,
   };
+  const { minCents, maxCents } = fareRangeFromBreakdown(breakdown);
+
+  return { minCents, maxCents, currency: 'EUR', breakdown };
 }
 
 export { resolveCity } from './city-resolver';

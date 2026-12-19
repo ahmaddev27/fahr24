@@ -7,6 +7,7 @@ import {
   ErrorEnvelope,
   Fare,
   FareBreakdown,
+  fareRangeFromBreakdown,
   PriceKind,
   Quote,
   QuoteSource,
@@ -207,5 +208,19 @@ describe('FareBreakdown', () => {
   });
   it('still parses a quote without a breakdown', () => {
     expect(Quote.safeParse({ ...quote, tariff }).success).toBe(true);
+  });
+
+  describe('fareRangeFromBreakdown', () => {
+    it('adds the parts for min and max', () => {
+      expect(fareRangeFromBreakdown(breakdown)).toEqual({ minCents: 1450, maxCents: 1670 });
+    });
+    it('lifts min and max to the minimum fare', () => {
+      const r = fareRangeFromBreakdown({ ...breakdown, minimumFareCents: 2000 });
+      expect(r).toEqual({ minCents: 2000, maxCents: 2000 });
+    });
+    it('gives max equal to min when distance min equals max and nothing waits', () => {
+      const flat = { ...breakdown, distanceMaxCents: 1000, waitingMaxCents: 0 };
+      expect(fareRangeFromBreakdown(flat)).toEqual({ minCents: 1450, maxCents: 1450 });
+    });
   });
 });

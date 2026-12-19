@@ -53,6 +53,21 @@ export const FareBreakdown = z.object({
 });
 export type FareBreakdown = z.infer<typeof FareBreakdown>;
 
+/**
+ * The one definition of the taxi range formula, shared by the calculator and by clients that
+ * check a breakdown against the fare it came with.
+ *   min = max(minimumFare, base + distanceMin + always)
+ *   max = max(min, minimumFare, base + distanceMax + always + waitingMax)
+ */
+export function fareRangeFromBreakdown(b: FareBreakdown): { minCents: number; maxCents: number } {
+  const minCents = Math.max(
+    b.minimumFareCents,
+    b.baseCents + b.distanceMinCents + b.alwaysSurchargesCents,
+  );
+  const upper = b.baseCents + b.distanceMaxCents + b.alwaysSurchargesCents + b.waitingMaxCents;
+  return { minCents, maxCents: Math.max(minCents, b.minimumFareCents, upper) };
+}
+
 export const TariffReference = z.object({
   versionId: z.string(),
   sourceUrl: urlString,
