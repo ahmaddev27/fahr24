@@ -1,7 +1,7 @@
 import type { Quote } from '@fahr24/contracts';
 import { describe, expect, it } from 'vitest';
 import { createI18n } from '../i18n/i18n';
-import { describeOfferDetail, formatValidFrom, parseQuoteParam } from './offerDetail';
+import { describeOfferDetail, formatValidFrom } from './offerDetail';
 
 const taxi: Quote = {
   quoteId: 'taxi:berlin-1',
@@ -82,18 +82,7 @@ describe('formatValidFrom', () => {
   });
 });
 
-describe('parseQuoteParam', () => {
-  it('round-trips a valid quote', () => {
-    expect(parseQuoteParam(JSON.stringify(taxi))?.quoteId).toBe('taxi:berlin-1');
-  });
-  it('rejects garbage and invalid shapes', () => {
-    expect(parseQuoteParam('')).toBeNull();
-    expect(parseQuoteParam('{not json')).toBeNull();
-    expect(parseQuoteParam(JSON.stringify({ quoteId: 'x' }))).toBeNull();
-  });
-});
-
-describe('F24-404: external links from a navigation param are https only', () => {
+describe('F24-404: external links in a quote are https only', () => {
   const forged = (bookingUrl: string | null, sourceUrl = 'https://example.org/tarif'): Quote => ({
     ...taxi,
     bookingUrl,

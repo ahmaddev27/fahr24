@@ -4,7 +4,8 @@ import { colors, radius, spacing, typography } from '../theme/tokens';
 import { describeErrorState, retryAction } from './errorState';
 
 export type StateViewProps =
-  { type: 'empty'; message: string } | { type: 'error'; kind: string; onRetry?: () => void };
+  | { type: 'empty'; message: string; action?: { label: string; onPress: () => void } }
+  | { type: 'error'; kind: string; onRetry?: () => void };
 
 /** One screen-level state (empty or error) shared by every screen that loads remote data. */
 export function StateView(props: StateViewProps) {
@@ -13,6 +14,16 @@ export function StateView(props: StateViewProps) {
     return (
       <View style={styles.container}>
         <Text style={styles.message}>{props.message}</Text>
+        {props.action && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={props.action.label}
+            onPress={props.action.onPress}
+            style={styles.button}
+          >
+            <Text style={styles.buttonText}>{props.action.label}</Text>
+          </Pressable>
+        )}
       </View>
     );
   }

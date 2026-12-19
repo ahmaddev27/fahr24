@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { getApiClient, type CompareState } from '../src/api/client';
 import { useLocale } from '../src/i18n/LocaleProvider';
+import { rememberCompare } from '../src/search/offerStore';
 import { describeQuote, hasDemoData, type QuoteView } from '../src/search/presentation';
 import { QuoteActions } from '../src/search/QuoteActions';
 import { describeRoute, type RouteView, type TripParams } from '../src/search/routeSummary';
@@ -43,7 +44,11 @@ function useCompare(params: Record<string, string | string[] | undefined>): {
     setState({ status: 'loading' });
     void getApiClient()
       .compare(validated.request)
-      .then((result) => !cancelled && setState(result));
+      .then((result) => {
+        if (cancelled) return;
+        if (result.status === 'success') rememberCompare(result.response);
+        setState(result);
+      });
     return () => {
       cancelled = true;
     };
@@ -159,7 +164,10 @@ export default function ResultsScreen() {
             view={describeQuote(item, locale, i18n)}
             actions={<QuoteActions quote={item} trip={trip} />}
             onPress={() =>
-              router.push({ pathname: '/offer', params: { quote: JSON.stringify(item) } })
+              router.push({
+                pathname: '/offer',
+                params: { id: item.quoteId, requestId: state.response.requestId },
+              })
             }
           />
         )}
