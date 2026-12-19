@@ -42,7 +42,7 @@ const en = createI18n('en');
 describe('describeOfferDetail', () => {
   it('shows min, max, factors, disclaimer and tariff provenance for a taxi range', () => {
     const view = describeOfferDetail(taxi, 'en', en);
-    expect(view.fare).toEqual({ min: '€18.50', max: '€24.00' });
+    expect(view.price).toBe('€18.50 – €24.00');
     expect(view.includedFactors.length).toBeGreaterThan(0);
     expect(view.excludedFactors.length).toBeGreaterThan(0);
     expect(view.disclaimer).toBe('The meter decides the final fare.');
@@ -57,7 +57,8 @@ describe('describeOfferDetail', () => {
 
   it('never shows a fare range for a null-fare app-launch option', () => {
     const view = describeOfferDetail(launch, 'en', en);
-    expect(view.fare).toBeNull();
+    expect(view).not.toHaveProperty('fare');
+    expect(view.price).toBe('No price');
     expect(view.includedFactors).toEqual([]);
     expect(view.excludedFactors).toEqual([]);
     expect(view.explanation).toMatch(/provider app/i);

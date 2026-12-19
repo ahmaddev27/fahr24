@@ -118,10 +118,15 @@ function Footer({ trip }: { trip: TripParams }) {
         <Link
           accessibilityRole="link"
           accessibilityLabel={t('favorites.saveFromResults')}
+          accessibilityHint={t('detail.favoriteHint')}
           href={{ pathname: '/favorite-save', params: { ...trip } }}
           style={styles.favoriteButton}
         >
-          <Text style={styles.favoriteGlyph} accessibilityElementsHidden>
+          <Text
+            style={styles.favoriteGlyph}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          >
             ☆
           </Text>
         </Link>
@@ -230,6 +235,7 @@ const styles = StyleSheet.create({
   copyText: { fontSize: typography.body, fontWeight: '800', color: colors.onPrimary },
   favoriteButton: {
     ...touch.target,
+    minWidth: touch.minSize,
     textAlign: 'center',
     textAlignVertical: 'center',
     lineHeight: 44,

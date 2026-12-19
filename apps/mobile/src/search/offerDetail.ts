@@ -1,7 +1,7 @@
 import type { Quote } from '@fahr24/contracts';
 import type { I18n } from 'i18n-js';
 import type { Locale } from '../i18n/messages';
-import { formatEuroCents, formatFare, formatRetrievedAt, productSubtitle } from './presentation';
+import { formatFare, formatRetrievedAt, productSubtitle } from './presentation';
 import { providerDisplayName } from './providerNames';
 import { safeExternalUrl } from './safeExternalUrl';
 
@@ -11,7 +11,6 @@ export interface OfferDetailView {
   product: string;
   /** Price line for the header: the range, or the 'no price' text. Never 0 €. */
   price: string;
-  fare: { min: string; max: string } | null;
   fareKind: string | null;
   includedFactors: string[];
   excludedFactors: string[];
@@ -40,14 +39,6 @@ function factorList(i18n: I18n, key: string): string[] {
   return Array.isArray(value) ? (value as string[]) : [];
 }
 
-function fareSection(quote: Quote, locale: Locale) {
-  if (!quote.fare) return null;
-  return {
-    min: formatEuroCents(quote.fare.minAmountCents, locale),
-    max: formatEuroCents(quote.fare.maxAmountCents, locale),
-  };
-}
-
 export function describeOfferDetail(quote: Quote, locale: Locale, i18n: I18n): OfferDetailView {
   const isRange = quote.fare?.kind === 'RANGE';
   const provider = providerDisplayName(quote.providerId);
@@ -56,7 +47,6 @@ export function describeOfferDetail(quote: Quote, locale: Locale, i18n: I18n): O
     subtitle: productSubtitle(provider, quote.productName),
     product: quote.productName,
     price: formatFare(quote.fare, locale) ?? i18n.t('results.noPrice'),
-    fare: fareSection(quote, locale),
     fareKind: quote.fare ? i18n.t(`results.kind.${quote.fare.kind}`) : null,
     includedFactors: isRange ? factorList(i18n, 'detail.included') : [],
     excludedFactors: isRange ? factorList(i18n, 'detail.excluded') : [],

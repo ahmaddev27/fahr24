@@ -242,8 +242,6 @@ export const messages = {
     },
     detail: {
       title: 'Angebot',
-      fareMin: 'Von',
-      fareMax: 'Bis',
       includedTitle: 'Im Preis enthalten',
       excludedTitle: 'Nicht enthalten',
       included: ['Grundpreis', 'Streckenpreis nach Tarifstufen', 'Wartezeit'],
@@ -258,6 +256,7 @@ export const messages = {
       sourceLink: 'Offizielle Tarifquelle öffnen',
       validFrom: 'Gültig ab',
       validTo: 'Gültig bis',
+      favoriteHint: 'Öffnet das Formular zum Speichern der Strecke als Favorit',
       openProvider: 'Beim Anbieter öffnen',
       invalid: 'Dieses Angebot ist nicht mehr verfügbar. Bitte starte eine neue Suche.',
       backToSearch: 'Zur Suche',
@@ -570,8 +569,6 @@ export const messages = {
     },
     detail: {
       title: 'Offer',
-      fareMin: 'From',
-      fareMax: 'To',
       includedTitle: 'Included in the range',
       excludedTitle: 'Not included',
       included: ['Base fare', 'Distance charge by tariff tier', 'Waiting time'],
@@ -582,6 +579,7 @@ export const messages = {
       sourceLink: 'Open official tariff source',
       validFrom: 'Valid from',
       validTo: 'Valid until',
+      favoriteHint: 'Opens the form to save this route as a favorite',
       openProvider: 'Open with provider',
       invalid: 'This offer is no longer available. Please start a new search.',
       backToSearch: 'Back to search',

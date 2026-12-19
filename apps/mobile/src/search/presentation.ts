@@ -87,7 +87,7 @@ function quoteAccessibilityLabel(
 ): string {
   return [
     view.provider,
-    view.product,
+    view.subtitle,
     view.price,
     view.kind,
     etaMissing ? t('results.quote.etaNone') : t('results.quote.eta', { eta: view.eta }),

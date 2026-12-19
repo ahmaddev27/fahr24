@@ -18,5 +18,7 @@ describe('parseTripParams', () => {
     expect(hasTripCoordinates(parseTripParams({}))).toBe(false);
     const full = { pickupLat: '1', pickupLng: '2', destLat: '3', destLng: '4' };
     expect(hasTripCoordinates(parseTripParams(full))).toBe(true);
+    expect(hasTripCoordinates(parseTripParams({ ...full, destLng: '' }))).toBe(false);
+    expect(hasTripCoordinates(parseTripParams({ ...full, pickupLat: undefined }))).toBe(false);
   });
 });

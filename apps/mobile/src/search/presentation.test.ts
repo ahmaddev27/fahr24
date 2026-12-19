@@ -140,6 +140,27 @@ describe('describeQuote provider display name', () => {
   });
 });
 
+describe('describeQuote accessibilityLabel provider and product', () => {
+  const de = createI18n('de');
+  it('speaks a product that repeats the provider name only once', () => {
+    const label = describeQuote(
+      { ...quote, providerId: 'taxi', productName: 'Taxi' },
+      'de',
+      de,
+    ).accessibilityLabel;
+    expect(label.startsWith('Taxi, ')).toBe(true);
+    expect(label.startsWith('Taxi, Taxi')).toBe(false);
+  });
+  it('speaks a distinct product after the provider', () => {
+    const label = describeQuote(
+      { ...quote, providerId: 'taxi', productName: 'Großraumtaxi' },
+      'de',
+      de,
+    ).accessibilityLabel;
+    expect(label.startsWith('Taxi, Großraumtaxi, ')).toBe(true);
+  });
+});
+
 describe('describeQuote accessibilityLabel', () => {
   it('groups provider, product, price, ETA, availability and provenance in one label', () => {
     const view = describeQuote(quote, 'en', createI18n('en'));
