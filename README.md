@@ -72,7 +72,7 @@ Environment: copy the variables from [`.env.example`](.env.example). The API val
 
 _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (GitHub issues `F24-###`) against the 63-task MVP plan in [docs/planning/tasks.csv](docs/planning/tasks.csv). "Done" counts only work merged to `main`; "In review" counts open PRs that close the task when merged. Every merge is gated by CI (lint, typecheck, test against PostgreSQL) on `main`._
 
-**Overall MVP: 38 / 63 tasks merged (~60%); 45 / 63 (~71%) once the open PRs below are merged.** The foundation (M0) and Accounts & Favorites (M3) are done. M2 is complete in review: the official Berlin and München tariffs wait for both founders. M1's remaining code is in review; what is left there needs the Uber developer app and real devices. M4 has started with the security review; the business track has not.
+**Overall MVP: 39 / 63 tasks merged (~62%); 45 / 63 (~71%) once the open PRs below are merged.** The foundation (M0) and Accounts & Favorites (M3) are done. M2 is complete in review: the official Berlin and München tariffs wait for both founders. M1's remaining code is in review; what is left there needs the Uber developer app and real devices. M4 has started with the security review; the business track has not.
 
 | Milestone               |   Done | In review |  Total | Progress (merged) | Gated on                                        |
 | ----------------------- | -----: | --------: | -----: | ----------------- | ----------------------------------------------- |
@@ -81,33 +81,31 @@ _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (Git
 | M2 Taxi Fare Engine     |      7 |         3 |     10 | 🟡 70%            | tariff review by both founders                  |
 | M3 Accounts & Favorites |      9 |         0 |      9 | 🟢 100%           | —                                               |
 | M4 QA & Beta            |      0 |         0 |      7 | ⚪ 0%             | security decisions, store accounts, devices     |
-| Gate: Live Providers    |      1 |         1 |      3 | 🟠 ~33%           | partnership outreach                            |
+| Gate: Live Providers    |      2 |         0 |      3 | 🟡 ~67%           | partnership outreach                            |
 | Business Track          |      0 |         0 |      6 | ⚪ 0%             | founder/legal                                   |
-| **Total**               | **38** |     **7** | **63** | **~60%**          |                                                 |
+| **Total**               | **39** |     **6** | **63** | **~62%**          |                                                 |
 
 ### In review (open PRs)
 
-Several PRs are stacked, so the merge order matters. #118 to #123 reference their tasks without closing them: a human still runs the device checks or completes the drafts.
+Merged on 2026-12-19: #106 (F24-G02 Live Provider Gate checklist) and #109 (security checklist and review report, 2 High findings fixed). Several PRs are stacked, so the merge order matters. #118 to #123 reference their tasks without closing them: a human still runs the device checks or completes the drafts.
 
-| PR   | Task             | What it does                                                                                                                         | Waiting on                                    |
-| ---- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| #106 | F24-G02          | Live Provider Gate checklist with sign-off fields                                                                                    | merge                                         |
-| #109 | F24-404          | Security checklist and 2026-12-18 review report; fixes 2 High findings (rate limit on the paid Google route calls, https-only links) | merge (base of the stack below)               |
-| #111 | F24-404          | Fixes 5 Low findings (413 for large bodies, deleted users on `/v1/me`, Google call timeout, Android backup off, https-only API URL)  | merge after #109                              |
-| #112 | F24-404 (F-11)   | Security headers on every API response                                                                                               | merge after #111                              |
-| #115 | F24-404 (F-07)   | vitest 4 upgrade; dev dependency audit from 19 findings to 2 moderate                                                                | merge after #111                              |
-| #114 | F24-105, F24-111 | Uber universal link with the route pre-filled, behind `FAHR24_ENABLE_UBER_DEEPLINK` (off by default); link contract tests            | merge after #111; turning it on needs F24-104 |
-| #113 | F24-110          | Empty, error, timeout and offline states with retry; no raw error text                                                               | merge after #111                              |
-| #116 | F24-109          | Route card (distance, duration), provider cards opening app then store, copy addresses                                               | merge after #113                              |
-| #123 | F24-406          | Home screen copy no longer promises pickup times (honest claims)                                                                     | merge                                         |
-| #118 | F24-014          | Vertical-slice walkthrough checklist and a supported way to start the API locally                                                    | merge; then the walkthrough on devices        |
-| #119 | F24-112          | Device-matrix protocol and empty results tables for Uber, Bolt and FREENOW links                                                     | merge; then the founders fill it on devices   |
-| #120 | F24-407          | Beta feedback issue form (with a privacy warning) and tester guide                                                                   | merge; channel for non-GitHub testers         |
-| #121 | F24-B05          | Draft GDPR processing register and processor/DPA list, built from the code (draft)                                                   | founders and a lawyer complete the TBDs       |
-| #122 | F24-406          | Draft store listing (de, en) with a claims checklist mapped to the code (draft)                                                      | founders: category, rating, URLs, final copy  |
-| #107 | F24-204          | Official München tariff (since 2026-07-01, plus the prior version), golden cases, tariff seeding                                     | review by both founders (draft)               |
-| #108 | F24-203          | Official Berlin tariff (in force since 2022-12-20), golden cases                                                                     | review by both founders (draft), after #107   |
-| #110 | F24-210          | Tariff maintenance runbook and two-founder review checklist                                                                          | after #107 and #108                           |
+| PR   | Task             | What it does                                                                                                                        | Waiting on                                    |
+| ---- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| #111 | F24-404          | Fixes 5 Low findings (413 for large bodies, deleted users on `/v1/me`, Google call timeout, Android backup off, https-only API URL) | merge (base of the stack below)               |
+| #112 | F24-404 (F-11)   | Security headers on every API response                                                                                              | merge after #111                              |
+| #115 | F24-404 (F-07)   | vitest 4 upgrade; dev dependency audit from 19 findings to 2 moderate                                                               | merge after #111                              |
+| #114 | F24-105, F24-111 | Uber universal link with the route pre-filled, behind `FAHR24_ENABLE_UBER_DEEPLINK` (off by default); link contract tests           | merge after #111; turning it on needs F24-104 |
+| #113 | F24-110          | Empty, error, timeout and offline states with retry; no raw error text                                                              | merge after #111                              |
+| #116 | F24-109          | Route card (distance, duration), provider cards opening app then store, copy addresses                                              | merge after #113                              |
+| #123 | F24-406          | Home screen copy no longer promises pickup times (honest claims)                                                                    | merge                                         |
+| #118 | F24-014          | Vertical-slice walkthrough checklist and a supported way to start the API locally                                                   | merge; then the walkthrough on devices        |
+| #119 | F24-112          | Device-matrix protocol and empty results tables for Uber, Bolt and FREENOW links                                                    | merge; then the founders fill it on devices   |
+| #120 | F24-407          | Beta feedback issue form (with a privacy warning) and tester guide                                                                  | merge; channel for non-GitHub testers         |
+| #121 | F24-B05          | Draft GDPR processing register and processor/DPA list, built from the code (draft)                                                  | founders and a lawyer complete the TBDs       |
+| #122 | F24-406          | Draft store listing (de, en) with a claims checklist mapped to the code (draft)                                                     | founders: category, rating, URLs, final copy  |
+| #107 | F24-204          | Official München tariff (since 2026-07-01, plus the prior version), golden cases, tariff seeding                                    | review by both founders (draft)               |
+| #108 | F24-203          | Official Berlin tariff (in force since 2022-12-20), golden cases                                                                    | review by both founders (draft), after #107   |
+| #110 | F24-210          | Tariff maintenance runbook and two-founder review checklist                                                                         | after #107 and #108                           |
 
 ### What works today (on `main`)
 
@@ -125,7 +123,7 @@ Several PRs are stacked, so the merge order matters. #118 to #123 reference thei
 
 - **Uber developer app** (F24-104) → provides `UBER_CLIENT_ID` to turn on the Uber link (#114); then the device matrix (F24-112).
 - **Tariff review** — both founders check #107 (München) and #108 (Berlin) against the official texts, including the judgment calls listed in each PR (range assumptions, excluded fixed fares). A human browser check of the consolidated Berlin ordinance on gesetze.berlin.de is still open.
-- **Security decisions** from the 2026-12-18 security review (`docs/security/2026-12-18-review.md`, in #109): how a quote reaches the offer screen (F-03), hosting and `trust proxy` (F-04, needs an ADR), the Apple/Google sign-in nonce (F-05).
+- **Security decisions** from the [2026-12-18 security review](docs/security/2026-12-18-review.md): how a quote reaches the offer screen (F-03), hosting and `trust proxy` (F-04, needs an ADR), the Apple/Google sign-in nonce (F-05).
 - **Business track** — domain, DPMA trademark, Google Cloud + restricted Maps keys, Apple/Google developer accounts, GDPR register, business model.
 - **M4** — legal package, error monitoring (needs the Sentry DPA), store and beta pipelines (store accounts), device test matrix, and the end-to-end simulator sign-off.
 
