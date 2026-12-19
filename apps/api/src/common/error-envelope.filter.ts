@@ -15,7 +15,13 @@ const DEFAULT_CODES: Record<number, string> = {
   401: 'UNAUTHORIZED',
   403: 'FORBIDDEN',
   404: 'NOT_FOUND',
+  413: 'PAYLOAD_TOO_LARGE',
   429: 'RATE_LIMITED',
+};
+
+const CLIENT_ERROR_MESSAGES: Record<number, string> = {
+  400: 'Malformed request body',
+  413: 'Request body too large',
 };
 
 interface ErrorBody {
@@ -28,11 +34,23 @@ function describe(exception: HttpException): ErrorEnvelope['error'] {
   const status = exception.getStatus();
   const body = exception.getResponse();
   const parsed: ErrorBody = typeof body === 'object' && body !== null ? body : {};
+  // Our own 400s always carry a code; a code-less one is a body-parser failure whose text can quote the body.
+  if (status === 400 && typeof parsed.code !== 'string')
+    return { code: 'BAD_REQUEST', message: CLIENT_ERROR_MESSAGES[400]! };
   return {
     code: typeof parsed.code === 'string' ? parsed.code : (DEFAULT_CODES[status] ?? 'HTTP_ERROR'),
     message: typeof parsed.message === 'string' ? parsed.message : exception.message,
     ...(parsed.details === undefined ? {} : { details: parsed.details }),
   };
+}
+
+/** body-parser errors are plain Errors carrying a 4xx `status`; anything else is a server fault. */
+function clientErrorStatus(exception: unknown): number | undefined {
+  if (exception instanceof HttpException || typeof exception !== 'object' || exception === null)
+    return undefined;
+  const status = (exception as { status?: unknown }).status;
+  const known = typeof status === 'number' && status in CLIENT_ERROR_MESSAGES;
+  return known ? status : undefined;
 }
 
 @Catch()
@@ -43,11 +61,16 @@ export class ErrorEnvelopeFilter implements ExceptionFilter {
     const res = host.switchToHttp().getResponse<Response>();
     const requestId = randomUUID();
     const isHttp = exception instanceof HttpException;
-    const status = isHttp ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
+    const clientStatus = clientErrorStatus(exception);
+    const status = isHttp
+      ? exception.getStatus()
+      : (clientStatus ?? HttpStatus.INTERNAL_SERVER_ERROR);
     const error = isHttp
       ? describe(exception)
-      : { code: 'INTERNAL_ERROR', message: 'Internal server error' };
-    if (!isHttp)
+      : clientStatus
+        ? { code: DEFAULT_CODES[clientStatus]!, message: CLIENT_ERROR_MESSAGES[clientStatus]! }
+        : { code: 'INTERNAL_ERROR', message: 'Internal server error' };
+    if (!isHttp && !clientStatus)
       this.logger.error(
         'Unhandled error requestId=' + requestId + ' type=' + (exception as Error)?.name,
       );
