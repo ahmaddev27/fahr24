@@ -21,7 +21,9 @@ COPY apps/api/prisma.config.ts apps/api/
 RUN pnpm install --frozen-lockfile --filter "@fahr24/api..."
 COPY apps/api apps/api
 COPY packages packages
-RUN pnpm --filter @fahr24/api build
+# Generate again with tsconfig.json in place: Prisma picks the import file extension of the
+# generated client from it, and the postinstall run above had no tsconfig yet.
+RUN pnpm --filter @fahr24/api db:generate && pnpm --filter @fahr24/api build
 
 # --- migrate: same toolchain, only used for `prisma migrate deploy` --------------------
 FROM build AS migrate
