@@ -23,13 +23,17 @@ export NODE_ENV=development
 export PORT=3000
 export FAHR24_ENABLE_DEMO_PROVIDER=true
 # DATABASE_URL, GOOGLE_MAPS_API_KEY, AUTH_JWT_SECRET are optional for this walkthrough.
+# Optional: HOST=127.0.0.1 binds to this machine only (default: all interfaces, needed for a physical device).
+pnpm dev:api
 ```
+
+Check it is up: `curl http://localhost:3000/health` returns `{"status":"ok",...}`.
 
 - Without `GOOGLE_MAPS_API_KEY` the API uses a deterministic in-memory maps gateway, so address search returns fake but stable results and no Google key is needed.
 - A database is optional. Without `DATABASE_URL`, search and compare work; favorites and tariffs that need persistence may not.
-- Binding: the API listens on the port from `PORT` (default 3000).
+- Binding: the API listens on `PORT` (default 3000) on all interfaces, or only on `HOST` when set.
 
-Start command: `apps/api/package.json` has no `start` or `dev` script at the time of writing (only `lint`, `typecheck`, `test` and `db:*`), and `apps/api/src/main.ts` is the entry point. `tsx` (esbuild) does not emit the decorator metadata that NestJS DI needs; the tests use SWC for that reason. So there is no verified one-line start command yet. Before running this checklist, confirm with a developer how to start the API (or add a `start`/`dev` script using SWC in a separate issue). Record the command you used in the results table below.
+Start command: `pnpm dev:api` (alias for `pnpm --filter @fahr24/api dev`). It runs `node --import ./scripts/register.mjs src/main.ts` from source; a small SWC-based Node loader (`apps/api/scripts/ts-loader.mjs`) compiles the TypeScript with decorator metadata, which NestJS DI needs and `tsx` does not emit. No build step. Leave it running in its own terminal.
 
 Check that the API is up (the route is `POST /v1/quotes/compare`; `GET /health` is the health route):
 
