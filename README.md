@@ -87,7 +87,7 @@ _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (Git
 
 ### In review (open PRs)
 
-Merged on 2026-12-19: #106 (F24-G02 Live Provider Gate checklist) and #109 (security checklist and review report, 2 High findings fixed). Several PRs are stacked, so the merge order matters. #118 to #123 reference their tasks without closing them: a human still runs the device checks or completes the drafts.
+Merged on 2026-12-19: #106 (F24-G02 Live Provider Gate checklist) and #109 (security checklist and review report, 2 High findings fixed). Several PRs are stacked, so the merge order matters. #118 to #124 reference their tasks without closing them: a human still runs the device checks or completes the drafts.
 
 | PR   | Task             | What it does                                                                                                                        | Waiting on                                    |
 | ---- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
@@ -103,6 +103,7 @@ Merged on 2026-12-19: #106 (F24-G02 Live Provider Gate checklist) and #109 (secu
 | #120 | F24-407          | Beta feedback issue form (with a privacy warning) and tester guide                                                                  | merge; channel for non-GitHub testers         |
 | #121 | F24-B05          | Draft GDPR processing register and processor/DPA list, built from the code (draft)                                                  | founders and a lawyer complete the TBDs       |
 | #122 | F24-406          | Draft store listing (de, en) with a claims checklist mapped to the code (draft)                                                     | founders: category, rating, URLs, final copy  |
+| #124 | F24-403          | EAS Build profiles (Android APK and iOS simulator previews, store builds with automatic build numbers), ADR-0011, owner runbook     | owner: Expo account, `eas init`, first build  |
 | #107 | F24-204          | Official München tariff (since 2026-07-01, plus the prior version), golden cases, tariff seeding                                    | review by both founders (draft)               |
 | #108 | F24-203          | Official Berlin tariff (in force since 2022-12-20), golden cases                                                                    | review by both founders (draft), after #107   |
 | #110 | F24-210          | Tariff maintenance runbook and two-founder review checklist                                                                         | after #107 and #108                           |
