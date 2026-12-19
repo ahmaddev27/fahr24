@@ -70,27 +70,45 @@ Environment: copy the variables from [`.env.example`](.env.example). The API val
 
 ## Project status & progress
 
-_Last updated: 2026-12-16. Progress tracks completed **F24 planning tasks** (GitHub issues `F24-###`) against the 63-task MVP plan in [docs/planning/tasks.csv](docs/planning/tasks.csv). This section is the live progress surface; every merge is gated by CI (lint, typecheck, test against PostgreSQL) on `main`._
+_Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (GitHub issues `F24-###`) against the 63-task MVP plan in [docs/planning/tasks.csv](docs/planning/tasks.csv). "Done" counts only work merged to `main`; "In review" counts open PRs that close the task when merged. Every merge is gated by CI (lint, typecheck, test against PostgreSQL) on `main`._
 
-**Overall MVP: 38 / 63 tasks complete (~60%).** The foundation (M0) and the full Accounts & Favorites milestone (M3) are done. M1 and M2 are well advanced but partly held on founder/business decisions (the Uber developer app and the official taxi tariff numbers). M4 (QA & beta) and the business track have not started.
+**Overall MVP: 38 / 63 tasks merged (~60%); 45 / 63 (~71%) once the open PRs below are merged.** The foundation (M0) and Accounts & Favorites (M3) are done. M2 is complete in review: the official Berlin and München tariffs wait for both founders. M1's remaining code is in review; what is left there needs the Uber developer app and real devices. M4 has started with the security review; the business track has not.
 
-| Milestone               |   Done |  Total | Progress | Gated on                          |
-| ----------------------- | -----: | -----: | -------- | --------------------------------- |
-| M0 Foundation           |     13 |     14 | 🟢 ~93%  | simulator sign-off (F24-014)      |
-| M1 Route & Deep Links   |      8 |     14 | 🟡 ~57%  | Uber developer app (founder)      |
-| M2 Taxi Fare Engine     |      7 |     10 | 🟡 70%   | Berlin/München tariffs (founders) |
-| M3 Accounts & Favorites |      9 |      9 | 🟢 100%  | —                                 |
-| M4 QA & Beta            |      0 |      7 | ⚪ 0%    | store accounts, devices           |
-| Gate: Live Providers    |      1 |      3 | 🟠 ~33%  | partnership outreach              |
-| Business Track          |      0 |      6 | ⚪ 0%    | founder/legal                     |
-| **Total**               | **38** | **63** | **~60%** |                                   |
+| Milestone               |   Done | In review |  Total | Progress (merged) | Gated on                                        |
+| ----------------------- | -----: | --------: | -----: | ----------------- | ----------------------------------------------- |
+| M0 Foundation           |     13 |         0 |     14 | 🟢 ~93%           | simulator sign-off (F24-014)                    |
+| M1 Route & Deep Links   |      8 |         3 |     14 | 🟡 ~57%           | Uber developer app (F24-104), devices (F24-112) |
+| M2 Taxi Fare Engine     |      7 |         3 |     10 | 🟡 70%            | tariff review by both founders                  |
+| M3 Accounts & Favorites |      9 |         0 |      9 | 🟢 100%           | —                                               |
+| M4 QA & Beta            |      0 |         0 |      7 | ⚪ 0%             | security decisions, store accounts, devices     |
+| Gate: Live Providers    |      1 |         1 |      3 | 🟠 ~33%           | partnership outreach                            |
+| Business Track          |      0 |         0 |      6 | ⚪ 0%             | founder/legal                                   |
+| **Total**               | **38** |     **7** | **63** | **~60%**          |                                                 |
 
-### What works today
+### In review (open PRs)
+
+Several PRs are stacked, so the merge order matters.
+
+| PR   | Task             | What it does                                                                                                                         | Waiting on                                    |
+| ---- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| #106 | F24-G02          | Live Provider Gate checklist with sign-off fields                                                                                    | merge                                         |
+| #109 | F24-404          | Security checklist and 2026-12-18 review report; fixes 2 High findings (rate limit on the paid Google route calls, https-only links) | merge (base of the stack below)               |
+| #111 | F24-404          | Fixes 5 Low findings (413 for large bodies, deleted users on `/v1/me`, Google call timeout, Android backup off, https-only API URL)  | merge after #109                              |
+| #112 | F24-404 (F-11)   | Security headers on every API response                                                                                               | merge after #111                              |
+| #115 | F24-404 (F-07)   | vitest 4 upgrade; dev dependency audit from 19 findings to 2 moderate                                                                | merge after #111                              |
+| #114 | F24-105, F24-111 | Uber universal link with the route pre-filled, behind `FAHR24_ENABLE_UBER_DEEPLINK` (off by default); link contract tests            | merge after #111; turning it on needs F24-104 |
+| #113 | F24-110          | Empty, error, timeout and offline states with retry; no raw error text                                                               | merge after #111                              |
+| #116 | F24-109          | Route card (distance, duration), provider cards opening app then store, copy addresses                                               | merge after #113                              |
+| #107 | F24-204          | Official München tariff (since 2026-07-01, plus the prior version), golden cases, tariff seeding                                     | review by both founders (draft)               |
+| #108 | F24-203          | Official Berlin tariff (in force since 2022-12-20), golden cases                                                                     | review by both founders (draft), after #107   |
+| #110 | F24-210          | Tariff maintenance runbook and two-founder review checklist                                                                          | after #107 and #108                           |
+
+### What works today (on `main`)
 
 - **Comparison core** — `POST /v1/quotes/compare` fans out to providers, merges and sorts by price or pickup ETA; every quote carries `source` and `retrievedAt`; missing values sort last and are never fabricated.
 - **Maps (server-side)** — a Google Maps gateway: Places autocomplete/details proxy with rate limiting and session tokens, and Routes distance/duration with a TTL cache. Keys never leave the server.
-- **Taxi fare engine** — versioned, immutable tariffs in PostgreSQL, a pure fare calculator returning a min–max range, and Berlin/München city resolution from coarse boundaries. Real tariff numbers are a founder decision (held).
-- **App-launch providers** — Uber, Bolt and FREENOW open in their own app with the trip pre-filled; no live price (no partnership yet).
+- **Taxi fare engine** — versioned, immutable tariffs in PostgreSQL, a pure fare calculator returning a min–max range, and Berlin/München city resolution from coarse boundaries. The official tariff numbers are in review (#107, #108); until they are merged, no real taxi estimate is shown.
+- **App-launch providers** — Bolt and FREENOW open their own app or website, or the store page. There is no trip pre-fill (neither offers Fahr24 a documented pre-fill link) and no live price. The Uber link with the route pre-filled is in review (#114).
 - **Accounts (own auth)** — Apple and Google sign-in verified via JWKS, a self-issued Fahr24 JWT, and an `AuthGuard` that rejects guests and revoked (deleted) accounts. No auth vendor; no passwords stored.
 - **Favorites** — Home / Work / Saved, owned per user (IDOR-safe) with quick-fill into search.
 - **GDPR** — consent and audit logging, data export, and account deletion with cascading erasure.
@@ -99,10 +117,11 @@ _Last updated: 2026-12-16. Progress tracks completed **F24 planning tasks** (Git
 
 ### Held for founder / business decisions
 
-- **Uber developer app** (F24-104) → unblocks the M1 route card and deep-link flow (F24-105/109–112).
-- **Official Berlin & München taxi tariffs** (F24-203/204 — official source URLs + both founders) → activates real taxi estimates (F24-210).
+- **Uber developer app** (F24-104) → provides `UBER_CLIENT_ID` to turn on the Uber link (#114); then the device matrix (F24-112).
+- **Tariff review** — both founders check #107 (München) and #108 (Berlin) against the official texts, including the judgment calls listed in each PR (range assumptions, excluded fixed fares). A human browser check of the consolidated Berlin ordinance on gesetze.berlin.de is still open.
+- **Security decisions** from the 2026-12-18 security review (`docs/security/2026-12-18-review.md`, in #109): how a quote reaches the offer screen (F-03), hosting and `trust proxy` (F-04, needs an ADR), the Apple/Google sign-in nonce (F-05).
 - **Business track** — domain, DPMA trademark, Google Cloud + restricted Maps keys, Apple/Google developer accounts, GDPR register, business model.
-- **M4** — legal package, error monitoring, store/beta pipelines, device test matrix, and the end-to-end simulator sign-off.
+- **M4** — legal package, error monitoring (needs the Sentry DPA), store and beta pipelines (store accounts), device test matrix, and the end-to-end simulator sign-off.
 
 ### Verification
 
