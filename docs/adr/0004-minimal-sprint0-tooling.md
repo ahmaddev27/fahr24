@@ -14,3 +14,5 @@ Sprint 0 uses pnpm workspaces, TypeScript strict, ESLint, Prettier, Vitest and G
 
 - Sprint 0 ends with a running vertical slice instead of a half-configured toolchain.
 - Each deferred tool is introduced in the phase that has a concrete need, with its own task.
+
+Update 2026-12-19: EAS was pulled forward by [ADR-0011](0011-eas-build.md). The rest of this ADR is unchanged.
