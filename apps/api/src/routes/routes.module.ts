@@ -28,5 +28,6 @@ export const DEFAULT_ROUTE_CACHE_TTL_SECONDS = 60;
       inject: [APP_CONFIG],
     },
   ],
+  exports: [RouteEstimateService],
 })
 export class RoutesModule {}

@@ -45,6 +45,16 @@ function build(city: string | null, tariffs: TaxiTariffVersion[], m = maps()) {
 }
 
 describe('TaxiTariffProvider', () => {
+  it('uses the route handed in by the orchestrator and never calls maps again', async () => {
+    const { provider, m } = build('testville', [synthetic]);
+    const [quote] = await provider.quote({
+      ...input,
+      route: { distanceMeters: 7000, durationSeconds: 1000 },
+    });
+    expect(m.estimateRoute).not.toHaveBeenCalled();
+    expect(quote?.tripDurationSeconds).toBe(1000);
+  });
+
   it('returns a TAXI_TARIFF RANGE quote with the tariff reference', async () => {
     const { provider } = build('testville', [synthetic]);
     const [quote] = await provider.quote(input);

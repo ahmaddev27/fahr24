@@ -1,4 +1,4 @@
-import type { Coordinates, Quote } from '@fahr24/contracts';
+import type { Coordinates, Quote, RouteSummary } from '@fahr24/contracts';
 
 export type ProviderId = 'uber' | 'bolt' | 'freenow' | 'taxi' | 'demo';
 
@@ -12,6 +12,8 @@ export interface ProviderCapabilities {
 export interface QuoteInput {
   pickup: Coordinates;
   destination: Coordinates;
+  /** Route the orchestrator already estimated, so providers never ask the maps gateway again. */
+  route?: RouteSummary;
 }
 
 export interface QuoteProvider {

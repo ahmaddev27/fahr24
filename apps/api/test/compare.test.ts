@@ -7,6 +7,7 @@ import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import { configureApp } from '../src/app.factory';
 import { AppModule } from '../src/app.module';
+import { RouteEstimateService } from '../src/routes/route-estimate.service';
 import { PROVIDER_REGISTRY, PROVIDER_TIMEOUT_MS } from '../src/quotes/quotes.tokens';
 
 const body = { pickup: { lat: 52.52, lng: 13.405 }, destination: { lat: 52.5, lng: 13.3 } };
@@ -46,6 +47,7 @@ describe('POST /v1/quotes/compare', () => {
     env: Record<string, string>,
     providers?: QuoteProvider[],
     timeoutMs?: number,
+    failRoute = false,
   ) {
     let builder = Test.createTestingModule({ imports: [AppModule.register(env)] });
     if (providers) {
@@ -54,6 +56,13 @@ describe('POST /v1/quotes/compare', () => {
         providers.map((p) => p.id),
       );
       builder = builder.overrideProvider(PROVIDER_REGISTRY).useValue(registry);
+    }
+    if (failRoute) {
+      builder = builder.overrideProvider(RouteEstimateService).useValue({
+        estimate: async () => {
+          throw new Error('route down');
+        },
+      });
     }
     if (timeoutMs) builder = builder.overrideProvider(PROVIDER_TIMEOUT_MS).useValue(timeoutMs);
     app = configureApp((await builder.compile()).createNestApplication());
@@ -77,6 +86,36 @@ describe('POST /v1/quotes/compare', () => {
     }
     const etas = parsed.options.filter((q) => q.source === 'DEMO').map((q) => q.pickupEtaMinutes);
     expect(etas).toEqual([4, 7, null]);
+  });
+
+  it('returns the route once, from the cached estimate, and hands it to providers', async () => {
+    const seen: unknown[] = [];
+    const spy = fakeProvider(async (input) => {
+      seen.push(input.route);
+      return [fakeQuote('a', 900, 3)];
+    });
+    const http = await boot({ NODE_ENV: 'test' }, [spy]);
+    const res = await http.post('/v1/quotes/compare').send(body).expect(200);
+    const parsed = CompareResponse.parse(res.body);
+    expect(parsed.route).toEqual(seen[0]);
+    expect(parsed.route).toEqual({
+      distanceMeters: expect.any(Number),
+      durationSeconds: expect.any(Number),
+    });
+  });
+
+  it('still answers with options when the route is unavailable', async () => {
+    const seen: unknown[] = [];
+    const spy = fakeProvider(async (input) => {
+      seen.push(input.route);
+      return [fakeQuote('a', 900, 3)];
+    });
+    const http = await boot({ NODE_ENV: 'test' }, [spy], undefined, true);
+    const res = await http.post('/v1/quotes/compare').send(body).expect(200);
+    const parsed = CompareResponse.parse(res.body);
+    expect(parsed.route).toBeNull();
+    expect(seen).toEqual([undefined]);
+    expect(parsed.options).toHaveLength(1);
   });
 
   it('defaults to price sorting', async () => {

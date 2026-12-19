@@ -144,6 +144,23 @@ export const messages = {
       retrievedAtLabel: 'Abgerufen',
       demoBanner:
         'DEMO: Diese Daten sind synthetisch und stellen keine echten Preise oder Wartezeiten dar.',
+      route: {
+        title: 'Strecke',
+        distance: 'Entfernung',
+        duration: 'Fahrzeit',
+        accessibility: 'Strecke: %{distance}, Fahrzeit %{duration}',
+      },
+      action: {
+        open: 'In der App öffnen',
+        openLabel: 'Anbieter %{provider} öffnen',
+        copy: 'Adressen kopieren',
+        copyLabel: 'Abhol- und Zielort in die Zwischenablage kopieren',
+        copied: 'Kopiert',
+        copyFailed: 'Kopieren nicht möglich',
+        openFailed: 'Der Anbieter konnte nicht geöffnet werden.',
+        noPrice: 'Kein Preis von Fahr24. Der Preis steht in der App des Anbieters.',
+      },
+      copy: { pickup: 'Abholung', destination: 'Ziel' },
       kind: { FIXED: 'Festpreis', ESTIMATE: 'Schätzung', RANGE: 'Preisspanne' },
       availability: {
         AVAILABLE: 'Verfügbar',
@@ -376,6 +393,23 @@ export const messages = {
       retrievedAtLabel: 'Retrieved',
       demoBanner:
         'DEMO: this data is synthetic and does not represent real prices or pickup times.',
+      route: {
+        title: 'Route',
+        distance: 'Distance',
+        duration: 'Duration',
+        accessibility: 'Route: %{distance}, duration %{duration}',
+      },
+      action: {
+        open: 'Open in app',
+        openLabel: 'Open %{provider}',
+        copy: 'Copy addresses',
+        copyLabel: 'Copy pickup and destination to the clipboard',
+        copied: 'Copied',
+        copyFailed: 'Could not copy',
+        openFailed: 'Could not open the provider.',
+        noPrice: 'No price from Fahr24. The price is shown in the provider app.',
+      },
+      copy: { pickup: 'Pickup', destination: 'Destination' },
       kind: { FIXED: 'Fixed price', ESTIMATE: 'Estimate', RANGE: 'Price range' },
       availability: {
         AVAILABLE: 'Available',

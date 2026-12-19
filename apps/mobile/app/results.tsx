@@ -1,9 +1,11 @@
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { getApiClient, type CompareState } from '../src/api/client';
 import { useLocale } from '../src/i18n/LocaleProvider';
 import { describeQuote, hasDemoData, type QuoteView } from '../src/search/presentation';
+import { QuoteActions } from '../src/search/QuoteActions';
+import { describeRoute, type RouteView, type TripParams } from '../src/search/routeSummary';
 import { initialSort, sortOptions, toggleSort, type SortBy } from '../src/search/sorting';
 import { validateSearch } from '../src/search/validation';
 import { StateView } from '../src/states/StateView';
@@ -49,9 +51,23 @@ function useCompare(params: Record<string, string | string[] | undefined>): {
   return { state, retry: () => setAttempt((n) => n + 1) };
 }
 
-function tripParams(params: Record<string, string | string[] | undefined>): Record<string, string> {
-  return Object.fromEntries(
-    ['pickupLat', 'pickupLng', 'destLat', 'destLng'].map((key) => [key, param(params[key])]),
+function tripParams(params: Record<string, string | string[] | undefined>): TripParams {
+  return {
+    pickupLat: param(params.pickupLat),
+    pickupLng: param(params.pickupLng),
+    destLat: param(params.destLat),
+    destLng: param(params.destLng),
+  };
+}
+
+function RouteCard({ view }: { view: RouteView }) {
+  const { t } = useLocale();
+  return (
+    <View accessible accessibilityLabel={view.accessibilityLabel} style={styles.routeCard}>
+      <Text style={styles.provider}>{t('results.route.title')}</Text>
+      <Row label={t('results.route.distance')} value={view.distance} />
+      <Row label={t('results.route.duration')} value={view.duration} />
+    </View>
   );
 }
 
@@ -64,10 +80,11 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function QuoteCard({ view, onPress }: { view: QuoteView; onPress: () => void }) {
+function QuoteCard({ view, onPress, actions }: { view: QuoteView; onPress: () => void; actions: ReactNode }) {
   const { t } = useLocale();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.card}>
+    <View style={styles.card}>
+      <Pressable accessibilityRole="button" onPress={onPress} style={styles.cardBody}>
       <Text style={styles.provider}>{view.provider}</Text>
       <Text style={styles.product}>{view.product}</Text>
       <Text style={styles.price}>{view.price}</Text>
@@ -76,7 +93,9 @@ function QuoteCard({ view, onPress }: { view: QuoteView; onPress: () => void }) 
       <Text style={styles.row}>{view.availability}</Text>
       <Row label={t('results.sourceLabel')} value={view.source} />
       <Row label={t('results.retrievedAtLabel')} value={view.retrievedAt} />
-    </Pressable>
+      </Pressable>
+      {actions}
+    </View>
   );
 }
 
@@ -106,7 +125,9 @@ export default function ResultsScreen() {
   }
   if (state.status === 'empty') return <StateView type="empty" message={t('results.empty')} />;
 
-  const { options } = state.response;
+  const { options, route } = state.response;
+  const routeView = describeRoute(route, locale, i18n);
+  const trip = tripParams(params);
   return (
     <View style={styles.container}>
       {hasDemoData(options) && (
@@ -116,11 +137,12 @@ export default function ResultsScreen() {
       )}
       <SortToggle sortBy={sortBy} onToggle={() => setSortBy(toggleSort)} />
       <Link
-        href={{ pathname: '/favorite-save', params: tripParams(params) }}
+        href={{ pathname: '/favorite-save', params: { ...trip } }}
         style={styles.saveLink}
       >
         {t('favorites.saveFromResults')}
       </Link>
+      {routeView !== null && <RouteCard view={routeView} />}
       <FlatList
         data={sortOptions(options, sortBy)}
         keyExtractor={(quote) => quote.quoteId}
@@ -128,6 +150,7 @@ export default function ResultsScreen() {
         renderItem={({ item }) => (
           <QuoteCard
             view={describeQuote(item, locale, i18n)}
+            actions={<QuoteActions quote={item} trip={trip} />}
             onPress={() =>
               router.push({ pathname: '/offer', params: { quote: JSON.stringify(item) } })
             }
@@ -159,6 +182,16 @@ const styles = StyleSheet.create({
     fontSize: typography.body,
     fontWeight: '700',
   },
+  routeCard: {
+    margin: spacing.md,
+    marginBottom: 0,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -167,6 +200,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.xs,
   },
+  cardBody: { gap: spacing.xs },
   provider: { fontSize: typography.body, fontWeight: '700', color: colors.text },
   product: { fontSize: typography.caption, color: colors.textMuted },
   price: { fontSize: typography.title, fontWeight: '700', color: colors.text },

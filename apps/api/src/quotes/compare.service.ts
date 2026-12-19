@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { sortQuotes } from '@fahr24/comparison-engine';
-import type { CompareRequest, CompareResponse, Quote } from '@fahr24/contracts';
+import type { CompareRequest, CompareResponse, Quote, RouteSummary } from '@fahr24/contracts';
 import type { ProviderRegistry, QuoteInput, QuoteProvider } from '@fahr24/provider-sdk';
 import { Metrics } from '../metrics/metrics.service';
+import { RouteEstimateService } from '../routes/route-estimate.service';
 import { PROVIDER_REGISTRY, PROVIDER_TIMEOUT_MS } from './quotes.tokens';
 
 interface ProviderOutcome {
@@ -21,12 +22,18 @@ export class CompareService {
     @Inject(PROVIDER_REGISTRY) private readonly registry: ProviderRegistry,
     @Inject(PROVIDER_TIMEOUT_MS) private readonly timeoutMs: number,
     private readonly metrics: Metrics,
+    private readonly routes: RouteEstimateService,
   ) {}
 
   async compare(request: CompareRequest): Promise<CompareResponse> {
     const startedAt = Date.now();
     this.metrics.increment('compare_requests_total');
-    const input: QuoteInput = { pickup: request.pickup, destination: request.destination };
+    const route = await this.estimateRoute(request);
+    const input: QuoteInput = {
+      pickup: request.pickup,
+      destination: request.destination,
+      ...(route ? { route } : {}),
+    };
     const outcomes = await Promise.all(this.registry.list().map((p) => this.collect(p, input)));
     const quotes = outcomes.flatMap((o) => o.quotes);
     this.metrics.observeLatency('compare_latency_ms', Date.now() - startedAt);
@@ -35,7 +42,22 @@ export class CompareService {
       retrievedAt: new Date().toISOString(),
       options: sortQuotes(quotes, request.sortBy ?? DEFAULT_SORT),
       warnings: outcomes.flatMap((o) => (o.warning ? [o.warning] : [])),
+      route,
     };
+  }
+
+  /** One cached estimate per search, shared with providers. A failure only drops the route card. */
+  private async estimateRoute(request: CompareRequest): Promise<RouteSummary | null> {
+    try {
+      const { distanceMeters, durationSeconds } = await this.routes.estimate({
+        origin: request.pickup,
+        destination: request.destination,
+      });
+      return { distanceMeters, durationSeconds };
+    } catch (err) {
+      this.logger.warn('route unavailable type=' + (err as Error)?.name);
+      return null;
+    }
   }
 
   /** A failing or slow provider yields a warning, never an error. Only provider id and error type are logged. */
