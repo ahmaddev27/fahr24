@@ -12,6 +12,7 @@ import {
   ACCESS_TOKEN_SERVICE,
   AUTH_GATEWAY,
   AUTH_RATE_LIMITER,
+  SOCIAL_NONCE_STORE,
   SOCIAL_TOKEN_VERIFIER,
   USER_REPOSITORY,
 } from './auth.tokens';
@@ -19,7 +20,9 @@ import type { AuthGateway } from './auth.types';
 import { GuestAuthGateway } from './guest-auth.gateway';
 import { JwksSocialTokenVerifier } from './jwks-social-token-verifier';
 import { JwtAuthGateway } from './jwt-auth.gateway';
+import { PrismaSocialNonceStore } from './prisma-social-nonce.store';
 import { PrismaUserRepository } from './prisma-user.repository';
+import { DisabledSocialNonceStore, type SocialNonceStore } from './social-nonce.store';
 
 export function buildAccessTokenService(env: Env): AccessTokenService | null {
   return env.AUTH_JWT_SECRET
@@ -37,6 +40,12 @@ export function buildUserRepository(env: Env): PrismaUserRepository | null {
   return env.DATABASE_URL ? new PrismaUserRepository(createPrismaClient(env.DATABASE_URL)) : null;
 }
 
+export function buildSocialNonceStore(env: Env): SocialNonceStore {
+  return env.DATABASE_URL
+    ? new PrismaSocialNonceStore(createPrismaClient(env.DATABASE_URL))
+    : new DisabledSocialNonceStore();
+}
+
 export function buildAuthLimiter(): FixedWindowRateLimiter {
   return new FixedWindowRateLimiter({ maxRequests: 20, windowMs: 60_000 });
 }
@@ -52,10 +61,14 @@ export function buildAuthLimiter(): FixedWindowRateLimiter {
     { provide: USER_REPOSITORY, useFactory: buildUserRepository, inject: [APP_CONFIG] },
     {
       provide: SOCIAL_TOKEN_VERIFIER,
-      useFactory: (env: Env) =>
-        new JwksSocialTokenVerifier({ apple: env.APPLE_CLIENT_IDS, google: env.GOOGLE_CLIENT_IDS }),
-      inject: [APP_CONFIG],
+      useFactory: (env: Env, nonces: SocialNonceStore) =>
+        new JwksSocialTokenVerifier(
+          { apple: env.APPLE_CLIENT_IDS, google: env.GOOGLE_CLIENT_IDS },
+          nonces,
+        ),
+      inject: [APP_CONFIG, SOCIAL_NONCE_STORE],
     },
+    { provide: SOCIAL_NONCE_STORE, useFactory: buildSocialNonceStore, inject: [APP_CONFIG] },
     { provide: AUTH_RATE_LIMITER, useFactory: buildAuthLimiter },
   ],
   exports: [AUTH_GATEWAY, USER_REPOSITORY, AuthGuard],

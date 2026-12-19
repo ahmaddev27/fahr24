@@ -41,6 +41,7 @@ const ENV = {
   GOOGLE_CLIENT_IDS: 'g-client-1',
   FAHR24_ENABLE_MOCK_OAUTH: 'true',
 };
+const NONCE = 'n'.repeat(40);
 const EMAIL_A = 'alice.private@example.com';
 const EMAIL_B = 'bob.private@example.com';
 const ADDRESS = 'Alexanderplatz 1, Berlin';
@@ -92,10 +93,15 @@ describe('security suite', () => {
   let bobId = '';
   const tokens = new AccessTokenService(SECRET, 600);
   const bearer = async (userId: string) => 'Bearer ' + (await tokens.issue(userId)).accessToken;
-  const verifier = new FakeSocialTokenVerifier().accept('google', 'valid-google-token-aaaaaaaa', {
-    subject: 'g-1',
-    email: EMAIL_A,
-  });
+  const verifier = new FakeSocialTokenVerifier().accept(
+    'google',
+    'valid-google-token-aaaaaaaa',
+    NONCE,
+    {
+      subject: 'g-1',
+      email: EMAIL_A,
+    },
+  );
 
   async function boot(
     extra: { limiter?: FixedWindowRateLimiter; env?: Record<string, string> } = {},
@@ -505,7 +511,7 @@ describe('security suite', () => {
       http
         .post(`/v1/auth/${provider}`)
         .set(headers)
-        .send({ idToken: 'forged-token-forged-token-1234' });
+        .send({ idToken: 'forged-token-forged-token-1234', nonce: NONCE });
 
     it('allows 20 attempts per minute by default and answers 429 on the 21st', async () => {
       for (let i = 0; i < 20; i++) expect((await badLogin()).status).toBe(401);
@@ -570,10 +576,15 @@ describe('security suite', () => {
     it('a successful login still consumes budget (no free probing of valid tokens)', async () => {
       await app.close();
       await boot({ limiter: new FixedWindowRateLimiter({ maxRequests: 1, windowMs: 60_000 }) });
-      await http.post('/v1/auth/google').send({ idToken: 'valid-google-token-aaaaaaaa' });
+      await http
+        .post('/v1/auth/google')
+        .send({ idToken: 'valid-google-token-aaaaaaaa', nonce: NONCE });
       expect(
-        (await http.post('/v1/auth/google').send({ idToken: 'valid-google-token-aaaaaaaa' }))
-          .status,
+        (
+          await http
+            .post('/v1/auth/google')
+            .send({ idToken: 'valid-google-token-aaaaaaaa', nonce: NONCE })
+        ).status,
       ).toBe(429);
     });
   });
@@ -827,8 +838,12 @@ describe('security suite', () => {
     });
 
     it('failed and rate-limited logins log neither the id token nor the email', async () => {
-      await http.post('/v1/auth/google').send({ idToken: 'valid-google-token-aaaaaaaa' });
-      await http.post('/v1/auth/google').send({ idToken: 'forged-token-forged-token-1234' });
+      await http
+        .post('/v1/auth/google')
+        .send({ idToken: 'valid-google-token-aaaaaaaa', nonce: NONCE });
+      await http
+        .post('/v1/auth/google')
+        .send({ idToken: 'forged-token-forged-token-1234', nonce: NONCE });
       for (const leak of [
         'valid-google-token-aaaaaaaa',
         'forged-token-forged-token-1234',

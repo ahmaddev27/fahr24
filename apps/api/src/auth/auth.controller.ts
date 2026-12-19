@@ -19,14 +19,14 @@ export class AuthController {
   @HttpCode(200)
   @UseGuards(AuthRateLimitGuard)
   apple(@Body() body: SocialLoginDto): Promise<AuthTokenResponse> {
-    return this.auth.loginWithSocial('apple', body.idToken);
+    return this.auth.loginWithSocial('apple', body.idToken, body.nonce);
   }
 
   @Post('auth/google')
   @HttpCode(200)
   @UseGuards(AuthRateLimitGuard)
   google(@Body() body: SocialLoginDto): Promise<AuthTokenResponse> {
-    return this.auth.loginWithSocial('google', body.idToken);
+    return this.auth.loginWithSocial('google', body.idToken, body.nonce);
   }
 
   /** Principals carry only kind and user id, so nothing secret can leak here. */

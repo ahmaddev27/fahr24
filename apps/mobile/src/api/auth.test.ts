@@ -29,20 +29,28 @@ describe('auth client', () => {
   it('posts the idToken to the provider endpoint and parses the token', async () => {
     const { client, fetchImpl } = setup(jsonResponse(tokenBody));
     const idToken = 'x'.repeat(30);
-    const result = await client.login('apple', { idToken });
+    const nonce = 'n'.repeat(64);
+    const result = await client.login('apple', { idToken, nonce });
     expect(result).toEqual({ status: 'success', token: tokenBody });
     expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.test/v1/auth/apple');
-    expect((fetchImpl.mock.calls[0]?.[1] as RequestInit).body).toBe(JSON.stringify({ idToken }));
+    expect((fetchImpl.mock.calls[0]?.[1] as RequestInit).body).toBe(
+      JSON.stringify({ idToken, nonce }),
+    );
     expect(headersOf(fetchImpl).authorization).toBeUndefined();
   });
 
   it('maps a rejected login and a malformed body to error kinds', async () => {
     expect(
-      (await setup(jsonResponse({}, 401)).client.login('google', { idToken: 'y'.repeat(30) }))
-        .status,
+      (
+        await setup(jsonResponse({}, 401)).client.login('google', {
+          idToken: 'y'.repeat(30),
+          nonce: 'n'.repeat(64),
+        })
+      ).status,
     ).toBe('error');
     const bad = await setup(jsonResponse({ nope: true })).client.login('google', {
       idToken: 'y'.repeat(30),
+      nonce: 'n'.repeat(64),
     });
     expect(bad).toEqual({ status: 'error', kind: 'invalidResponse' });
   });

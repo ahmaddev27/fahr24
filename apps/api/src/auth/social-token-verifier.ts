@@ -7,7 +7,7 @@ export interface VerifiedIdentity {
   readonly email?: string;
 }
 
-/** Thrown for any token that fails signature, issuer, audience or expiry checks. Carries no token data. */
+/** Thrown for any token that fails signature, issuer, audience, expiry or nonce checks (missing, wrong or reused). Carries no token data. */
 export class InvalidSocialTokenError extends Error {
   constructor() {
     super('Invalid social identity token');
@@ -15,7 +15,10 @@ export class InvalidSocialTokenError extends Error {
   }
 }
 
-/** Port: verifies a provider identity token. Real adapter uses public JWKS; tests use an in-memory fake. */
+/**
+ * Port: verifies a provider identity token bound to the app's raw single-use nonce.
+ * Real adapter uses public JWKS; tests use an in-memory fake.
+ */
 export interface SocialTokenVerifier {
-  verify(provider: AuthProviderId, idToken: string): Promise<VerifiedIdentity>;
+  verify(provider: AuthProviderId, idToken: string, nonce: string): Promise<VerifiedIdentity>;
 }
