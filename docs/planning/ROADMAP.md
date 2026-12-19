@@ -17,7 +17,7 @@ Two-week sprints from January. Sprint 0 is one week before the holiday break (as
 | 2 Taxi Fare Engine       | M2        | 2027-01-19 to 2027-01-30         | Official Berlin and München tariffs, fare range estimate, offer detail, sorting                                          | Golden tests pass for both cities; every estimate shows source and validity; two-person tariff review done                       |
 | 3 Accounts and Favorites | M3        | 2027-02-02 to 2027-02-13         | Optional Fahr24 account, favorites, GDPR export and delete, connection manager skeleton with real providers disabled     | Guest still default; IDOR and PKCE tests pass; delete removes all user data                                                      |
 | 4 QA and Beta            | M4        | 2027-02-16 to 2027-02-27         | Monitoring, E2E, security and legal review, TestFlight and Play internal beta                                            | Beta installed by external testers; no claim of live prices anywhere; legal package reviewed                                     |
-| Gate Live Providers      | none      | when a provider's terms allow it | Enable a live quote adapter                                                                                              | All six gate criteria signed off (see PRP section 11)                                                                            |
+| Gate Live Providers      | none      | when a provider's terms allow it | Enable a live quote adapter                                                                                              | All six gate criteria signed off (see PRP section 11 and the [Live Provider Gate checklist](LIVE_PROVIDER_GATE.md))              |
 | Business Track           | none      | parallel from 2026-12-16         | Domain, trademark, cloud billing, store accounts, GDPR register, business model                                          | Each item recorded under `docs/business` or `docs/legal`                                                                         |
 
 ### Critical path
@@ -75,7 +75,7 @@ F24-401 Sentry · 402 Maestro E2E · 403 EAS and beta channels · 404 security r
 
 ### Gate Live Providers (3)
 
-F24-G01 partnership outreach · G02 gate checklist · G03 adapter interface
+F24-G01 partnership outreach · G02 [gate checklist](LIVE_PROVIDER_GATE.md) · G03 adapter interface
 
 ### Business Track (6)
 

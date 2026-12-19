@@ -69,6 +69,9 @@ export const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   FAHR24_ENABLE_DEMO_PROVIDER: z.string().optional(),
   FAHR24_ENABLED_PROVIDERS: csvProviders,
+  // Uber deep link (F24-105): off unless exactly "true". client_id is optional until the Uber app exists.
+  FAHR24_ENABLE_UBER_DEEPLINK: z.string().optional(),
+  UBER_CLIENT_ID: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
   FAHR24_CITY_PROVIDERS: jsonCityProviders,
   GOOGLE_MAPS_API_KEY: z.string().optional(),
   // Optional until a runtime consumer (F24-203+) needs it; the API boots without a database.

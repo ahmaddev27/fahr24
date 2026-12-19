@@ -49,6 +49,25 @@ describe('api skeleton', () => {
     expect(res.headers['x-powered-by']).toBeUndefined();
   });
 
+  it('sets security headers on success and error responses', async () => {
+    const expected = {
+      'x-content-type-options': 'nosniff',
+      'x-frame-options': 'DENY',
+      'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
+      'referrer-policy': 'no-referrer',
+      'cache-control': 'no-store',
+    };
+    const ok = await request(app.getHttpServer()).get('/health').expect(200);
+    const bad = await request(app.getHttpServer()).post('/echo').send({}).expect(400);
+    const missing = await request(app.getHttpServer()).get('/nope').expect(404);
+    for (const res of [ok, bad, missing]) expect(res.headers).toMatchObject(expected);
+  });
+
+  it('does not send HSTS (depends on where TLS terminates, F-04)', async () => {
+    const res = await request(app.getHttpServer()).get('/health');
+    expect(res.headers['strict-transport-security']).toBeUndefined();
+  });
+
   it('GET /health returns 200 JSON', async () => {
     const res = await request(app.getHttpServer()).get('/health').expect(200);
     expect(res.headers['content-type']).toMatch(/json/);
