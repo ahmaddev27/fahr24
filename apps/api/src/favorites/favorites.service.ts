@@ -40,7 +40,7 @@ export class FavoritesService {
     if ((await repo.countByOwner(userId)) >= this.maxPerUser) throw limitReached();
     const created = await this.mapConflict(() => repo.create(userId, input));
     if ((await repo.countByOwner(userId)) > this.maxPerUser) {
-      await repo.deleteOwned(userId, created.id);
+      await rollbackInsert(repo, userId, created.id);
       throw limitReached();
     }
     return created;
@@ -72,6 +72,19 @@ export class FavoritesService {
         message: 'HOME and WORK can only be saved once',
       });
     }
+  }
+}
+
+/** One retry: the over-cap row must not stay behind. A second failure propagates as a 500. */
+async function rollbackInsert(
+  repo: FavoritesRepository,
+  userId: string,
+  id: string,
+): Promise<void> {
+  try {
+    await repo.deleteOwned(userId, id);
+  } catch {
+    await repo.deleteOwned(userId, id);
   }
 }
 
