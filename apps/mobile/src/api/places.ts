@@ -15,6 +15,7 @@ import {
   type ApiClientOptions,
   type ApiErrorKind,
 } from './client';
+import { kindForStatus } from './httpStatus';
 
 export type AutocompleteResult =
   | { status: 'success'; predictions: PlacePredictionDto[] }
@@ -35,7 +36,7 @@ const failure = (kind: ApiErrorKind): Failure => ({ status: 'error', kind });
 
 /** Maps an HTTP failure to a category without reading or retaining the body. */
 function httpFailure(status: number): Failure {
-  return failure(status === 400 ? 'validation' : 'server');
+  return failure(kindForStatus(status));
 }
 
 async function interpretAutocomplete(response: Response): Promise<AutocompleteResult> {

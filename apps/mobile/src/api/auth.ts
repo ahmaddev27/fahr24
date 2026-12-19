@@ -14,6 +14,7 @@ import {
   type ApiClientOptions,
   type ApiErrorKind,
 } from './client';
+import { kindForStatus, UNAUTHORIZED_KINDS } from './httpStatus';
 
 export type AuthErrorKind = ApiErrorKind | 'unauthorized';
 
@@ -32,8 +33,7 @@ const failure = (kind: AuthErrorKind): AuthFailure => ({ status: 'error', kind }
 
 /** Maps an HTTP failure to a category without reading or retaining the body. */
 function httpFailure(status: number): AuthFailure {
-  if (status === 401 || status === 403) return failure('unauthorized');
-  return failure(status === 400 ? 'validation' : 'server');
+  return failure(kindForStatus(status, UNAUTHORIZED_KINDS));
 }
 
 async function parseWith<T>(

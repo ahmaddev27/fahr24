@@ -55,6 +55,20 @@ describe('auth client', () => {
     expect(bad).toEqual({ status: 'error', kind: 'invalidResponse' });
   });
 
+  it.each([
+    [401, 'unauthorized'],
+    [403, 'unauthorized'],
+    [400, 'validation'],
+    [429, 'rateLimited'],
+    [500, 'server'],
+  ])('maps HTTP %i on login to %s', async (status, kind) => {
+    const result = await setup(jsonResponse({}, status)).client.login('google', {
+      idToken: 'y'.repeat(30),
+      nonce: 'n'.repeat(64),
+    });
+    expect(result).toEqual({ status: 'error', kind });
+  });
+
   it('attaches the Bearer token to /v1/me when signed in', async () => {
     const { client, fetchImpl } = setup(
       jsonResponse({ kind: 'authenticated', userId: 'u1' }),
