@@ -87,6 +87,26 @@ describe('describeQuote', () => {
   });
 });
 
+describe('describeQuote accessibilityLabel', () => {
+  it('groups provider, product, price, ETA, availability and provenance in one label', () => {
+    const view = describeQuote(quote, 'en', createI18n('en'));
+    expect(view.accessibilityLabel).toBe(
+      'demo-taxi, Taxi, €12.50, Estimate, Pickup in 4 min, Available, source DEMO, retrieved 2026-12-15 10:30 UTC',
+    );
+  });
+
+  it('says no price, never invents one, and keeps UNKNOWN availability unknown', () => {
+    const view = describeQuote(
+      { ...quote, fare: null, pickupEtaMinutes: null, availability: 'UNKNOWN' },
+      'de',
+      createI18n('de'),
+    );
+    expect(view.accessibilityLabel).toContain('Kein Preis');
+    expect(view.accessibilityLabel).toContain('Verfügbarkeit unbekannt');
+    expect(view.accessibilityLabel).not.toMatch(/€/);
+  });
+});
+
 describe('hasDemoData', () => {
   it('is true when any option is DEMO', () => {
     expect(hasDemoData([{ source: 'TAXI_TARIFF' }, { source: 'DEMO' }])).toBe(true);

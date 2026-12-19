@@ -38,13 +38,15 @@ export interface QuoteView {
   availability: string;
   source: string;
   retrievedAt: string;
+  /** One spoken summary of the whole card instead of many text fragments. */
+  accessibilityLabel: string;
 }
 
 export function describeQuote(quote: Quote, locale: Locale, i18n: I18n): QuoteView {
   const t = (key: string, options?: Record<string, unknown>) => i18n.t(key, options);
   const price = formatFare(quote.fare, locale);
   const kindKey = kindLabelKey(quote);
-  return {
+  const view = {
     key: quote.quoteId,
     provider: quote.providerId,
     product: quote.productName,
@@ -58,4 +60,29 @@ export function describeQuote(quote: Quote, locale: Locale, i18n: I18n): QuoteVi
     source: t(`results.source.${quote.source}`),
     retrievedAt: formatRetrievedAt(quote.retrievedAt),
   };
+  return {
+    ...view,
+    accessibilityLabel: quoteAccessibilityLabel(view, quote.pickupEtaMinutes === null, t),
+  };
+}
+
+type Translate = (key: string, options?: Record<string, unknown>) => string;
+
+function quoteAccessibilityLabel(
+  view: Omit<QuoteView, 'accessibilityLabel'>,
+  etaMissing: boolean,
+  t: Translate,
+): string {
+  return [
+    view.provider,
+    view.product,
+    view.price,
+    view.kind,
+    etaMissing ? t('results.quote.etaNone') : t('results.quote.eta', { eta: view.eta }),
+    view.availability,
+    t('results.quote.source', { source: view.source }),
+    t('results.quote.retrieved', { at: view.retrievedAt }),
+  ]
+    .filter((part): part is string => part !== null)
+    .join(', ');
 }

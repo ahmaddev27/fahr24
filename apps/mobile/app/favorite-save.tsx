@@ -2,10 +2,11 @@ import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { FavoriteLabel } from '@fahr24/contracts';
+import { liveRegion, useAnnounce } from '../src/a11y/announce';
 import { useLocale } from '../src/i18n/LocaleProvider';
 import { parseFillParams, type FillTarget } from '../src/favorites/fillParams';
 import { useFavorites } from '../src/favorites/useFavorites';
-import { colors, radius, spacing, typography } from '../src/theme/tokens';
+import { colors, radius, spacing, typography, touch } from '../src/theme/tokens';
 
 const LABELS: FavoriteLabel[] = ['HOME', 'WORK', 'SAVED'];
 const TARGETS: FillTarget[] = ['pickup', 'destination'];
@@ -24,6 +25,7 @@ function Choice({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={text}
       accessibilityState={{ selected }}
       onPress={onPress}
       style={[styles.option, selected && styles.optionActive]}
@@ -44,11 +46,14 @@ export default function SaveFavoriteScreen() {
   const [name, setName] = useState('');
   const [message, setMessage] = useState<string | null>(null);
 
+  const [saveAttempts, setSaveAttempts] = useState(0);
+  useAnnounce(message, saveAttempts);
+
   if (state.status === 'guest') {
     return (
       <View style={styles.container}>
         <Text style={styles.body}>{t('favorites.guest')}</Text>
-        <Link href="/sign-in" style={styles.link}>
+        <Link accessibilityRole="link" href="/sign-in" style={styles.link}>
           {t('favorites.signIn')}
         </Link>
       </View>
@@ -68,7 +73,10 @@ export default function SaveFavoriteScreen() {
     if (!chosen) return;
     const outcome = await controller.save({ label, displayName: name.trim(), coordinates: chosen });
     if (outcome.status === 'saved') router.back();
-    else if (outcome.status === 'error') setMessage(t(`favorites.errors.${outcome.kind}`));
+    else if (outcome.status === 'error') {
+      setMessage(t(`favorites.errors.${outcome.kind}`));
+      setSaveAttempts((n) => n + 1);
+    }
   };
 
   return (
@@ -95,7 +103,9 @@ export default function SaveFavoriteScreen() {
           />
         ))}
       </View>
-      <Text style={styles.label}>{t('favorites.save.name')}</Text>
+      <Text style={styles.label} importantForAccessibility="no" accessibilityElementsHidden>
+        {t('favorites.save.name')}
+      </Text>
       <TextInput
         accessibilityLabel={t('favorites.save.name')}
         value={name}
@@ -104,12 +114,14 @@ export default function SaveFavoriteScreen() {
         style={styles.input}
       />
       {message && (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <Text accessibilityRole="alert" {...liveRegion} style={styles.error}>
           {message}
         </Text>
       )}
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={t('favorites.save.submit')}
+        accessibilityState={{ disabled: !canSave }}
         disabled={!canSave}
         onPress={() => void save()}
         style={[styles.submit, !canSave && styles.disabled]}
@@ -125,9 +137,10 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.sm },
   body: { fontSize: typography.body, color: colors.text },
   label: { fontSize: typography.caption, color: colors.textMuted },
-  link: { fontSize: typography.body, color: colors.text, fontWeight: '600' },
+  link: { ...touch.link, fontSize: typography.body, color: colors.text, fontWeight: '600' },
   error: { fontSize: typography.caption, color: colors.error },
   input: {
+    ...touch.target,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.sm,
@@ -136,6 +149,7 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   option: {
+    ...touch.target,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,
@@ -146,6 +160,7 @@ const styles = StyleSheet.create({
   optionActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   optionText: { fontSize: typography.body, color: colors.text },
   submit: {
+    ...touch.target,
     backgroundColor: colors.primary,
     borderRadius: radius.md,
     padding: spacing.md,

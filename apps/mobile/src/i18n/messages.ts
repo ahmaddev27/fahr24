@@ -113,6 +113,7 @@ export const messages = {
       hint: 'Adresse suchen und auswählen, oder Koordinaten manuell eingeben.',
       address: {
         label: 'Adresse',
+        loading: 'Adressvorschläge werden geladen',
         placeholder: 'Adresse eingeben',
         empty: 'Keine Adressen gefunden.',
         selected: 'Adresse übernommen. Koordinaten unten ausgefüllt.',
@@ -122,6 +123,7 @@ export const messages = {
         rationale:
           'Dein Standort wird nur einmalig als Abholort genutzt. Du kannst auch eine Adresse eingeben.',
         granted: 'Aktueller Standort als Abholort übernommen.',
+        requesting: 'Standort wird ermittelt',
         denied:
           'Standortzugriff nicht erlaubt. Gib die Adresse einfach oben ein, die Suche funktioniert auch ohne Standort.',
         error: 'Standort konnte nicht ermittelt werden. Bitte die Adresse eingeben.',
@@ -131,6 +133,7 @@ export const messages = {
       pickup: 'Abholort',
       destination: 'Ziel',
       lat: 'Breitengrad',
+      fieldLabel: '%{section}: %{field}',
       lng: 'Längengrad',
       sortBy: 'Sortieren nach',
       sortPrice: 'Preis',
@@ -144,6 +147,15 @@ export const messages = {
       empty: 'Keine Angebote gefunden.',
       back: 'Neue Suche',
       noPrice: 'Kein Preis',
+      count: { one: '%{count} Angebot gefunden', other: '%{count} Angebote gefunden' },
+      quote: {
+        hint: 'Öffnet die Angebotsdetails',
+        eta: 'Abholung in %{eta}',
+        etaNone: 'Abholzeit nicht verfügbar',
+        source: 'Quelle %{source}',
+        retrieved: 'abgerufen %{at}',
+      },
+      sortHint: 'Wechselt die Sortierung',
       etaUnavailable: 'Nicht verfügbar',
       etaMinutes: { one: '%{count} Min.', other: '%{count} Min.' },
       pickupEta: 'Abholzeit',
@@ -220,6 +232,8 @@ export const messages = {
       loading: 'Konten werden geladen …',
       retry: 'Erneut versuchen',
       connect: 'Verbinden',
+      connectLabel: '%{provider} verbinden',
+      disconnectLabel: '%{provider} trennen',
       disconnect: 'Trennen',
       connected: 'Verbunden',
       providers: {
@@ -246,6 +260,8 @@ export const messages = {
       useFavorite: 'Favorit verwenden',
       saveFromResults: 'Als Favorit speichern',
       remove: 'Entfernen',
+      removeLabel: 'Favorit %{name} entfernen',
+      pickLabel: '%{label}: %{name}, als Adresse übernehmen',
       labels: { HOME: 'Zuhause', WORK: 'Arbeit', SAVED: 'Gespeichert' },
       save: {
         title: 'Favorit speichern',
@@ -379,6 +395,7 @@ export const messages = {
       hint: 'Search and pick an address, or enter coordinates manually.',
       address: {
         label: 'Address',
+        loading: 'Loading address suggestions',
         placeholder: 'Enter an address',
         empty: 'No addresses found.',
         selected: 'Address selected. Coordinates filled in below.',
@@ -387,6 +404,7 @@ export const messages = {
         use: 'Use my current location',
         rationale: 'Your location is used once, as the pickup point. You can also type an address.',
         granted: 'Current location set as pickup.',
+        requesting: 'Finding your location',
         denied:
           'Location access was not allowed. Just type the address above; search works without location.',
         error: 'Could not determine your location. Please type the address.',
@@ -396,6 +414,7 @@ export const messages = {
       pickup: 'Pickup',
       destination: 'Destination',
       lat: 'Latitude',
+      fieldLabel: '%{section}: %{field}',
       lng: 'Longitude',
       sortBy: 'Sort by',
       sortPrice: 'Price',
@@ -409,6 +428,15 @@ export const messages = {
       empty: 'No options found.',
       back: 'New search',
       noPrice: 'No price',
+      count: { one: '%{count} offer found', other: '%{count} offers found' },
+      quote: {
+        hint: 'Opens the offer details',
+        eta: 'Pickup in %{eta}',
+        etaNone: 'Pickup time not available',
+        source: 'source %{source}',
+        retrieved: 'retrieved %{at}',
+      },
+      sortHint: 'Changes the sort order',
       etaUnavailable: 'Not available',
       etaMinutes: { one: '%{count} min', other: '%{count} min' },
       pickupEta: 'Pickup time',
@@ -481,6 +509,8 @@ export const messages = {
       loading: 'Loading accounts ...',
       retry: 'Try again',
       connect: 'Connect',
+      connectLabel: 'Connect %{provider}',
+      disconnectLabel: 'Disconnect %{provider}',
       disconnect: 'Disconnect',
       connected: 'Connected',
       providers: {
@@ -507,6 +537,8 @@ export const messages = {
       useFavorite: 'Use a favorite',
       saveFromResults: 'Save as favorite',
       remove: 'Remove',
+      removeLabel: 'Remove favorite %{name}',
+      pickLabel: '%{label}: %{name}, use as address',
       labels: { HOME: 'Home', WORK: 'Work', SAVED: 'Saved' },
       save: {
         title: 'Save favorite',

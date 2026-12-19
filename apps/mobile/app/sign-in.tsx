@@ -2,18 +2,29 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../src/auth/AuthProvider';
+import { liveRegion, useAnnounce } from '../src/a11y/announce';
 import { isAppleSignInAvailable } from '../src/auth/expoSocialSignIn';
 import type { SocialProvider } from '../src/auth/ports';
 import { useLocale } from '../src/i18n/LocaleProvider';
 import { InlineError } from '../src/states/StateView';
-import { colors, radius, spacing, typography } from '../src/theme/tokens';
+import { colors, radius, spacing, typography, touch } from '../src/theme/tokens';
 
-function SignInButton({ provider, disabled }: { provider: SocialProvider; disabled: boolean }) {
+function SignInButton({
+  provider,
+  disabled,
+  busy,
+}: {
+  provider: SocialProvider;
+  disabled: boolean;
+  busy: boolean;
+}) {
   const { t } = useLocale();
   const { controller } = useAuth();
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={t(`auth.${provider}`)}
+      accessibilityState={{ disabled, busy }}
       disabled={disabled}
       onPress={() => void controller.signIn(provider)}
       style={[styles.button, disabled && styles.disabled]}
@@ -35,12 +46,13 @@ export default function SignInScreen() {
     if (state.status === 'signedIn') router.replace('/account');
   }, [state.status, router]);
   const busy = state.status === 'signingIn';
+  useAnnounce(busy ? t('auth.signingIn') : null);
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} {...liveRegion}>
       <Text style={styles.body}>{t('auth.signInIntro')}</Text>
-      {appleAvailable && <SignInButton provider="apple" disabled={busy} />}
-      <SignInButton provider="google" disabled={busy} />
+      {appleAvailable && <SignInButton provider="apple" disabled={busy} busy={busy} />}
+      <SignInButton provider="google" disabled={busy} busy={busy} />
       {busy && <ActivityIndicator accessibilityLabel={t('auth.signingIn')} />}
       {state.status === 'error' && <InlineError kind={state.kind} />}
     </View>
@@ -51,6 +63,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, padding: spacing.lg, gap: spacing.md },
   body: { fontSize: typography.body, color: colors.textMuted },
   button: {
+    ...touch.target,
     paddingVertical: spacing.md,
     borderRadius: radius.md,
     backgroundColor: colors.surface,

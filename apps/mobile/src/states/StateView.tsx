@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { liveRegion, useAnnounce } from '../a11y/announce';
 import { useLocale } from '../i18n/LocaleProvider';
-import { colors, radius, spacing, typography } from '../theme/tokens';
+import { colors, radius, spacing, typography, touch } from '../theme/tokens';
 import { describeErrorState, retryAction } from './errorState';
 
 export type StateViewProps =
@@ -10,10 +11,15 @@ export type StateViewProps =
 /** One screen-level state (empty or error) shared by every screen that loads remote data. */
 export function StateView(props: StateViewProps) {
   const { t } = useLocale();
+  useAnnounce(
+    props.type === 'error' ? t(`states.${describeErrorState(props.kind).variant}.message`) : null,
+  );
   if (props.type === 'empty') {
     return (
       <View style={styles.container}>
-        <Text style={styles.message}>{props.message}</Text>
+        <Text {...liveRegion} style={styles.message}>
+          {props.message}
+        </Text>
         {props.action && (
           <Pressable
             accessibilityRole="button"
@@ -30,9 +36,13 @@ export function StateView(props: StateViewProps) {
   const { variant } = describeErrorState(props.kind);
   const retry = retryAction(props.kind, props.onRetry);
   return (
-    <View style={styles.container} accessible accessibilityRole="alert">
-      <Text style={styles.title}>{t(`states.${variant}.title`)}</Text>
-      <Text style={styles.message}>{t(`states.${variant}.message`)}</Text>
+    <View style={styles.container}>
+      <View accessible accessibilityRole="alert" {...liveRegion} style={styles.text}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {t(`states.${variant}.title`)}
+        </Text>
+        <Text style={styles.message}>{t(`states.${variant}.message`)}</Text>
+      </View>
       {retry && (
         <Pressable
           accessibilityRole="button"
@@ -54,13 +64,16 @@ export function InlineError({ kind, onRetry }: { kind: string; onRetry?: () => v
   const { variant } = describeErrorState(kind);
   const retry = retryAction(kind, onRetry);
   return (
-    <View accessible accessibilityRole="alert" style={styles.inline}>
-      <Text style={styles.inlineText}>{t(`states.${variant}.message`)}</Text>
+    <View style={styles.inline}>
+      <Text accessibilityRole="alert" {...liveRegion} style={styles.inlineText}>
+        {t(`states.${variant}.message`)}
+      </Text>
       {retry && (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('states.retry')}
           onPress={retry}
+          style={styles.inlineButton}
         >
           <Text style={styles.inlineRetry}>{t('states.retry')}</Text>
         </Pressable>
@@ -74,6 +87,7 @@ const styles = StyleSheet.create({
   title: { fontSize: typography.title, fontWeight: '700', color: colors.text },
   message: { fontSize: typography.body, color: colors.textMuted },
   button: {
+    ...touch.target,
     alignSelf: 'flex-start',
     backgroundColor: colors.primary,
     borderRadius: radius.md,
@@ -81,6 +95,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   buttonText: { fontSize: typography.body, fontWeight: '600', color: colors.onPrimary },
+  inlineButton: { ...touch.target },
+  text: { gap: spacing.md },
   inline: { gap: spacing.xs },
   inlineText: { fontSize: typography.caption, color: colors.error },
   inlineRetry: { fontSize: typography.caption, fontWeight: '700', color: colors.text },

@@ -1,6 +1,7 @@
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { liveRegion, useAnnounce } from '../src/a11y/announce';
 import { getApiClient, type CompareState } from '../src/api/client';
 import { useLocale } from '../src/i18n/LocaleProvider';
 import { rememberCompare } from '../src/search/offerStore';
@@ -10,7 +11,7 @@ import { describeRoute, type RouteView, type TripParams } from '../src/search/ro
 import { initialSort, sortOptions, toggleSort, type SortBy } from '../src/search/sorting';
 import { validateSearch } from '../src/search/validation';
 import { StateView } from '../src/states/StateView';
-import { colors, radius, spacing, typography } from '../src/theme/tokens';
+import { colors, radius, spacing, typography, touch } from '../src/theme/tokens';
 
 function param(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? '';
@@ -99,15 +100,23 @@ function QuoteCard({
   const { t } = useLocale();
   return (
     <View style={styles.card}>
-      <Pressable accessibilityRole="button" onPress={onPress} style={styles.cardBody}>
-        <Text style={styles.provider}>{view.provider}</Text>
-        <Text style={styles.product}>{view.product}</Text>
-        <Text style={styles.price}>{view.price}</Text>
-        {view.kind !== null && <Text style={styles.row}>{view.kind}</Text>}
-        <Row label={t('results.pickupEta')} value={view.eta} />
-        <Text style={styles.row}>{view.availability}</Text>
-        <Row label={t('results.sourceLabel')} value={view.source} />
-        <Row label={t('results.retrievedAtLabel')} value={view.retrievedAt} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={view.accessibilityLabel}
+        accessibilityHint={t('results.quote.hint')}
+        onPress={onPress}
+        style={styles.cardBody}
+      >
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Text style={styles.provider}>{view.provider}</Text>
+          <Text style={styles.product}>{view.product}</Text>
+          <Text style={styles.price}>{view.price}</Text>
+          {view.kind !== null && <Text style={styles.row}>{view.kind}</Text>}
+          <Row label={t('results.pickupEta')} value={view.eta} />
+          <Text style={styles.row}>{view.availability}</Text>
+          <Row label={t('results.sourceLabel')} value={view.source} />
+          <Row label={t('results.retrievedAtLabel')} value={view.retrievedAt} />
+        </View>
       </Pressable>
       {actions}
     </View>
@@ -117,7 +126,13 @@ function QuoteCard({
 function SortToggle({ sortBy, onToggle }: { sortBy: SortBy; onToggle: () => void }) {
   const { t } = useLocale();
   return (
-    <Pressable accessibilityRole="button" onPress={onToggle} style={styles.sortToggle}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${t('results.sort.label')}: ${t(`results.sort.${sortBy}`)}`}
+      accessibilityHint={t('results.sortHint')}
+      onPress={onToggle}
+      style={styles.sortToggle}
+    >
       <Text style={styles.row}>
         {t('results.sort.label')}: {t(`results.sort.${sortBy}`)}
       </Text>
@@ -131,9 +146,23 @@ export default function ResultsScreen() {
   const router = useRouter();
   const { state, retry } = useCompare(params);
   const [sortBy, setSortBy] = useState<SortBy>(() => initialSort(param(params.sortBy)));
+  const resultCount = state.status === 'success' ? state.response.options.length : null;
+  useAnnounce(
+    state.status === 'loading'
+      ? t('results.loading')
+      : resultCount !== null
+        ? t('results.count', { count: resultCount })
+        : null,
+  );
 
   if (state.status === 'loading') {
-    return <ActivityIndicator style={styles.center} accessibilityLabel={t('results.loading')} />;
+    return (
+      <ActivityIndicator
+        style={styles.center}
+        accessibilityLabel={t('results.loading')}
+        {...liveRegion}
+      />
+    );
   }
   if (state.status === 'error') {
     return <StateView type="error" kind={state.kind} onRetry={retry} />;
@@ -151,10 +180,17 @@ export default function ResultsScreen() {
         </Text>
       )}
       <SortToggle sortBy={sortBy} onToggle={() => setSortBy(toggleSort)} />
-      <Link href={{ pathname: '/favorite-save', params: { ...trip } }} style={styles.saveLink}>
+      <Link
+        accessibilityRole="link"
+        href={{ pathname: '/favorite-save', params: { ...trip } }}
+        style={styles.saveLink}
+      >
         {t('favorites.saveFromResults')}
       </Link>
       {routeView !== null && <RouteCard view={routeView} />}
+      <Text {...liveRegion} style={styles.count}>
+        {t('results.count', { count: options.length })}
+      </Text>
       <FlatList
         data={sortOptions(options, sortBy)}
         keyExtractor={(quote) => quote.quoteId}
@@ -182,14 +218,20 @@ const styles = StyleSheet.create({
   list: { padding: spacing.md, gap: spacing.md },
   message: { padding: spacing.lg, fontSize: typography.body, color: colors.textMuted },
   saveLink: {
-    padding: spacing.md,
+    ...touch.link,
+    paddingHorizontal: spacing.md,
     fontSize: typography.caption,
     fontWeight: '600',
     color: colors.text,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  sortToggle: { padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  sortToggle: {
+    ...touch.target,
+    padding: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
   demoBanner: {
     backgroundColor: colors.warningBackground,
     color: colors.text,
@@ -215,7 +257,13 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.xs,
   },
-  cardBody: { gap: spacing.xs },
+  cardBody: { gap: spacing.xs, ...touch.target },
+  count: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    fontSize: typography.caption,
+    color: colors.textMuted,
+  },
   provider: { fontSize: typography.body, fontWeight: '700', color: colors.text },
   product: { fontSize: typography.caption, color: colors.textMuted },
   price: { fontSize: typography.title, fontWeight: '700', color: colors.text },

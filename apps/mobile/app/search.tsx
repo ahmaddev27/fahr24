@@ -2,6 +2,7 @@ import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Coordinates } from '@fahr24/contracts';
+import { liveRegion, useAnnounce } from '../src/a11y/announce';
 import { AddressAutocompleteField } from '../src/places/AddressAutocompleteField';
 import type { SelectedPlace } from '../src/places/autocompleteController';
 import { CurrentLocationButton } from '../src/location/CurrentLocationButton';
@@ -15,23 +16,27 @@ import {
   type SearchInput,
   type SortBy,
 } from '../src/search/validation';
-import { colors, radius, spacing, typography } from '../src/theme/tokens';
+import { colors, radius, spacing, typography, touch } from '../src/theme/tokens';
 
 const EMPTY: SearchInput = { pickupLat: '', pickupLng: '', destLat: '', destLng: '' };
 
 interface CoordinateFieldProps {
   label: string;
+  accessibilityLabel: string;
   value: string;
   invalid: boolean;
   onChangeText: (text: string) => void;
 }
 
-function CoordinateField({ label, value, invalid, onChangeText }: CoordinateFieldProps) {
+function CoordinateField(props: CoordinateFieldProps) {
+  const { label, accessibilityLabel, value, invalid, onChangeText } = props;
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label} importantForAccessibility="no" accessibilityElementsHidden>
+        {label}
+      </Text>
       <TextInput
-        accessibilityLabel={label}
+        accessibilityLabel={accessibilityLabel}
         keyboardType="numbers-and-punctuation"
         value={value}
         onChangeText={onChangeText}
@@ -110,8 +115,13 @@ export default function SearchScreen() {
     [input.pickupLat, input.pickupLng, input.destLat, input.destLng],
   );
 
+  useAnnounce(sameAddress ? t('search.sameAddress') : null);
+  const [submitCount, setSubmitCount] = useState(0);
+  useAnnounce(invalid.length > 0 ? t('search.invalid') : null, submitCount);
+
   const submit = () => {
     const result = validateSearch(input);
+    setSubmitCount((n) => n + 1);
     setInvalid(result.ok ? [] : result.invalid);
     if (!result.ok) return;
     const { pickup, destination, sortBy } = result.request;
@@ -129,9 +139,10 @@ export default function SearchScreen() {
     });
   };
 
-  const field = (name: SearchField, label: string) => (
+  const field = (name: SearchField, label: string, section: string) => (
     <CoordinateField
       label={label}
+      accessibilityLabel={t('search.fieldLabel', { section, field: label })}
       value={input[name]}
       invalid={invalid.includes(name)}
       onChangeText={set(name)}
@@ -141,40 +152,58 @@ export default function SearchScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.hint}>{t('search.hint')}</Text>
-      <Text style={styles.section}>{t('search.pickup')}</Text>
+      <Text accessibilityRole="header" style={styles.section}>
+        {t('search.pickup')}
+      </Text>
       <AddressAutocompleteField
         label={t('search.address.label')}
+        accessibilityLabel={t('search.fieldLabel', {
+          section: t('search.pickup'),
+          field: t('search.address.label'),
+        })}
         onSelect={setPlace('pickupLat', 'pickupLng')}
         onClear={clearPlace('pickupLat', 'pickupLng')}
         prefill={prefill.pickup ?? null}
       />
-      <Link href={{ pathname: '/favorites', params: { target: 'pickup' } }} style={styles.link}>
+      <Link
+        accessibilityRole="link"
+        href={{ pathname: '/favorites', params: { target: 'pickup' } }}
+        style={styles.link}
+      >
         {t('favorites.useFavorite')}
       </Link>
       <CurrentLocationButton onLocation={setCurrentLocation} />
-      {field('pickupLat', t('search.lat'))}
-      {field('pickupLng', t('search.lng'))}
-      <Text style={styles.section}>{t('search.destination')}</Text>
+      {field('pickupLat', t('search.lat'), t('search.pickup'))}
+      {field('pickupLng', t('search.lng'), t('search.pickup'))}
+      <Text accessibilityRole="header" style={styles.section}>
+        {t('search.destination')}
+      </Text>
       <AddressAutocompleteField
         label={t('search.address.label')}
+        accessibilityLabel={t('search.fieldLabel', {
+          section: t('search.destination'),
+          field: t('search.address.label'),
+        })}
         onSelect={setPlace('destLat', 'destLng')}
         onClear={clearPlace('destLat', 'destLng')}
         prefill={prefill.destination ?? null}
       />
       <Link
+        accessibilityRole="link"
         href={{ pathname: '/favorites', params: { target: 'destination' } }}
         style={styles.link}
       >
         {t('favorites.useFavorite')}
       </Link>
-      {field('destLat', t('search.lat'))}
-      {field('destLng', t('search.lng'))}
+      {field('destLat', t('search.lat'), t('search.destination'))}
+      {field('destLng', t('search.lng'), t('search.destination'))}
       <Text style={styles.label}>{t('search.sortBy')}</Text>
       <View style={styles.row}>
         {(['price', 'pickupEta'] as const).map((value) => (
           <Pressable
             key={value}
             accessibilityRole="button"
+            accessibilityLabel={t(value === 'price' ? 'search.sortPrice' : 'search.sortEta')}
             accessibilityState={{ selected: input.sortBy === value }}
             onPress={() => setSort(value)}
             style={[styles.option, input.sortBy === value && styles.optionActive]}
@@ -185,9 +214,22 @@ export default function SearchScreen() {
           </Pressable>
         ))}
       </View>
-      {sameAddress && <Text style={styles.warning}>{t('search.sameAddress')}</Text>}
-      {invalid.length > 0 && <Text style={styles.error}>{t('search.invalid')}</Text>}
-      <Pressable accessibilityRole="button" onPress={submit} style={styles.submit}>
+      {sameAddress && (
+        <Text accessibilityRole="alert" {...liveRegion} style={styles.warning}>
+          {t('search.sameAddress')}
+        </Text>
+      )}
+      {invalid.length > 0 && (
+        <Text accessibilityRole="alert" {...liveRegion} style={styles.error}>
+          {t('search.invalid')}
+        </Text>
+      )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('search.submit')}
+        onPress={submit}
+        style={styles.submit}
+      >
         <Text style={styles.submitText}>{t('search.submit')}</Text>
       </Pressable>
     </ScrollView>
@@ -196,7 +238,7 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: spacing.lg, gap: spacing.md },
-  link: { fontSize: typography.caption, color: colors.text, fontWeight: '600' },
+  link: { ...touch.link, fontSize: typography.caption, color: colors.text, fontWeight: '600' },
   hint: { fontSize: typography.caption, color: colors.textMuted },
   section: { fontSize: typography.body, fontWeight: '700', color: colors.text },
   field: { gap: spacing.xs },
@@ -212,6 +254,7 @@ const styles = StyleSheet.create({
   inputInvalid: { borderColor: colors.error },
   row: { flexDirection: 'row', gap: spacing.sm },
   option: {
+    ...touch.target,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,
@@ -224,6 +267,7 @@ const styles = StyleSheet.create({
   warning: { fontSize: typography.caption, color: colors.error },
   error: { fontSize: typography.caption, color: colors.error },
   submit: {
+    ...touch.target,
     backgroundColor: colors.primary,
     borderRadius: radius.md,
     padding: spacing.md,

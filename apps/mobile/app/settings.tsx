@@ -2,18 +2,21 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { getApiBaseUrl } from '../src/config/env';
 import { LOCALES } from '../src/i18n/messages';
 import { useLocale } from '../src/i18n/LocaleProvider';
-import { colors, radius, spacing, typography } from '../src/theme/tokens';
+import { colors, radius, spacing, typography, touch } from '../src/theme/tokens';
 
 export default function SettingsScreen() {
   const { t, locale, setLocale } = useLocale();
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{t('settings.language')}</Text>
+      <Text accessibilityRole="header" style={styles.label}>
+        {t('settings.language')}
+      </Text>
       <View style={styles.row}>
         {LOCALES.map((code) => (
           <Pressable
             key={code}
             accessibilityRole="button"
+            accessibilityLabel={t(`languages.${code}`)}
             accessibilityState={{ selected: code === locale }}
             onPress={() => setLocale(code)}
             style={[styles.option, code === locale && styles.optionActive]}
@@ -33,6 +36,7 @@ const styles = StyleSheet.create({
   label: { fontSize: typography.caption, color: colors.textMuted },
   row: { flexDirection: 'row', gap: spacing.sm },
   option: {
+    ...touch.target,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,

@@ -2,8 +2,9 @@ import type { Quote } from '@fahr24/contracts';
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { liveRegion, useAnnounce } from '../a11y/announce';
 import { useLocale } from '../i18n/LocaleProvider';
-import { colors, radius, spacing, typography } from '../theme/tokens';
+import { colors, radius, spacing, typography, touch } from '../theme/tokens';
 import { launchPlan, openFirstAvailable, type LaunchPlatform } from './providerLaunch';
 import { tripClipboardText, type TripParams } from './routeSummary';
 
@@ -38,19 +39,25 @@ function ActionButton({
 export function QuoteActions({ quote, trip }: { quote: Quote; trip: TripParams }) {
   const { t, i18n } = useLocale();
   const [feedback, setFeedback] = useState<Feedback>(null);
+  const [event, setEvent] = useState(0);
+  useAnnounce(feedback === null ? null : t(`results.action.${feedback}`), event);
+  const report = (next: Feedback) => {
+    setFeedback(next);
+    setEvent((n) => n + 1);
+  };
   const plan = launchPlan(quote, currentPlatform());
   if (plan.length === 0) return null;
 
   const open = async () => {
     const opened = await openFirstAvailable(plan, (url) => Linking.openURL(url));
-    setFeedback(opened ? null : 'openFailed');
+    report(opened ? null : 'openFailed');
   };
   const copy = async () => {
     try {
       await Clipboard.setStringAsync(tripClipboardText(trip, i18n));
-      setFeedback('copied');
+      report('copied');
     } catch {
-      setFeedback('copyFailed');
+      report('copyFailed');
     }
   };
 
@@ -70,7 +77,7 @@ export function QuoteActions({ quote, trip }: { quote: Quote; trip: TripParams }
         />
       </View>
       {feedback !== null && (
-        <Text accessibilityRole="alert" style={styles.note}>
+        <Text accessibilityRole="alert" {...liveRegion} style={styles.note}>
           {t(`results.action.${feedback}`)}
         </Text>
       )}
@@ -82,12 +89,13 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.xs, marginTop: spacing.xs },
   buttons: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   button: {
+    ...touch.target,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
   },
-  buttonText: { fontSize: typography.caption, fontWeight: '600', color: colors.primary },
+  buttonText: { fontSize: typography.caption, fontWeight: '600', color: colors.link },
   note: { fontSize: typography.caption, color: colors.textMuted },
 });
