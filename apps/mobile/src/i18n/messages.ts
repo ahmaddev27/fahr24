@@ -250,6 +250,21 @@ export const messages = {
         'Maut und Gebühren',
         'Trinkgeld',
       ],
+      excludedWithBreakdown: [
+        'Weitere Zuschläge (z. B. Gepäck, Zusatzpersonen, Nacht)',
+        'Maut und Gebühren',
+        'Trinkgeld',
+      ],
+      breakdownTitle: 'So setzt sich die Spanne zusammen',
+      breakdown: {
+        row: '%{label}: %{amount}',
+        base: 'Grundpreis',
+        distance: 'Strecke',
+        surcharges: 'Feste Zuschläge',
+        waiting: 'Wartezeit',
+        upTo: 'bis %{amount}',
+        minimumFare: 'Mindestfahrpreis gilt',
+      },
       noFareExplanation:
         'Der Preis wird in der App des Anbieters angezeigt. Fahr24 nennt hier keinen Preis und keine Wartezeit.',
       tariffTitle: 'Tarifquelle',
@@ -573,6 +588,21 @@ export const messages = {
       excludedTitle: 'Not included',
       included: ['Base fare', 'Distance charge by tariff tier', 'Waiting time'],
       excluded: ['Surcharges (e.g. luggage, extra passengers, night)', 'Tolls and fees', 'Tip'],
+      excludedWithBreakdown: [
+        'Other surcharges (e.g. luggage, extra passengers, night)',
+        'Tolls and fees',
+        'Tip',
+      ],
+      breakdownTitle: 'How the range is made up',
+      breakdown: {
+        row: '%{label}: %{amount}',
+        base: 'Base fare',
+        distance: 'Distance',
+        surcharges: 'Fixed surcharges',
+        waiting: 'Waiting time',
+        upTo: 'up to %{amount}',
+        minimumFare: 'Minimum fare applies',
+      },
       noFareExplanation:
         'The price is shown in the provider app. Fahr24 does not state a price or pickup time here.',
       tariffTitle: 'Tariff source',

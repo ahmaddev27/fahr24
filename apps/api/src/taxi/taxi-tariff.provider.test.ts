@@ -82,9 +82,43 @@ describe('TaxiTariffProvider', () => {
       sourceUrl: 'https://example.invalid/synthetic-tariff',
       validFrom: '2026-01-01',
       validTo: null,
+      breakdown: expect.any(Object),
     });
+    const b = quote!.tariff!.breakdown!;
+    expect(b.distanceMaxCents).toBeGreaterThanOrEqual(b.distanceMinCents);
     expect(quote!.pickupEtaMinutes).toBeNull();
     expect(quote!.tripDurationSeconds).toBe(900);
+  });
+
+  it('carries a breakdown that reconciles with the fare range', async () => {
+    const { provider } = build('testville', [synthetic]);
+    const [quote] = await provider.quote({
+      ...input,
+      route: { distanceMeters: 20000, durationSeconds: 1800 },
+    });
+    const b = Quote.parse(quote).tariff!.breakdown!;
+    const min = Math.max(
+      b.minimumFareCents,
+      b.baseCents + b.distanceMinCents + b.alwaysSurchargesCents,
+    );
+    const max = Math.max(
+      min,
+      b.baseCents + b.distanceMaxCents + b.alwaysSurchargesCents + b.waitingMaxCents,
+    );
+    expect(b.minimumFareCents).toBe(300);
+    expect(quote!.fare).toMatchObject({ minAmountCents: min, maxAmountCents: max });
+  });
+
+  it('reconciles when the minimum fare applies', async () => {
+    const { provider } = build('testville', [synthetic]);
+    const [quote] = await provider.quote({
+      ...input,
+      route: { distanceMeters: 100, durationSeconds: 30 },
+    });
+    const b = quote!.tariff!.breakdown!;
+    expect(b.baseCents + b.distanceMinCents + b.alwaysSurchargesCents).toBeLessThan(300);
+    expect(quote!.fare).toMatchObject({ minAmountCents: 300 });
+    expect(quote!.fare!.maxAmountCents).toBeGreaterThanOrEqual(300);
   });
 
   it('is silent when the city has no tariff, without calling maps', async () => {

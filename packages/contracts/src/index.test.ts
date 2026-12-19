@@ -6,6 +6,8 @@ import {
   Coordinates,
   ErrorEnvelope,
   Fare,
+  FareBreakdown,
+  fareRangeFromBreakdown,
   PriceKind,
   Quote,
   QuoteSource,
@@ -174,5 +176,51 @@ describe('ErrorEnvelope', () => {
   it('rejects missing requestId and missing message', () => {
     expect(ErrorEnvelope.safeParse({ error: { code: 'X', message: 'm' } }).success).toBe(false);
     expect(ErrorEnvelope.safeParse({ error: { code: 'X' }, requestId: 'r' }).success).toBe(false);
+  });
+});
+
+describe('FareBreakdown', () => {
+  const breakdown = {
+    baseCents: 400,
+    distanceMinCents: 1000,
+    distanceMaxCents: 1100,
+    alwaysSurchargesCents: 50,
+    waitingMaxCents: 120,
+    minimumFareCents: 800,
+  };
+  const tariff = {
+    versionId: 'v1',
+    sourceUrl: 'https://example.org/tarif',
+    validFrom: '2026-04-01',
+    validTo: null,
+  };
+
+  it('parses a valid breakdown on a quote tariff', () => {
+    expect(FareBreakdown.safeParse(breakdown).success).toBe(true);
+    const parsed = Quote.safeParse({ ...quote, tariff: { ...tariff, breakdown } });
+    expect(parsed.success && parsed.data.tariff?.breakdown).toEqual(breakdown);
+  });
+  it('rejects a negative value', () => {
+    expect(FareBreakdown.safeParse({ ...breakdown, baseCents: -1 }).success).toBe(false);
+  });
+  it('rejects a fractional value', () => {
+    expect(FareBreakdown.safeParse({ ...breakdown, waitingMaxCents: 1.5 }).success).toBe(false);
+  });
+  it('still parses a quote without a breakdown', () => {
+    expect(Quote.safeParse({ ...quote, tariff }).success).toBe(true);
+  });
+
+  describe('fareRangeFromBreakdown', () => {
+    it('adds the parts for min and max', () => {
+      expect(fareRangeFromBreakdown(breakdown)).toEqual({ minCents: 1450, maxCents: 1670 });
+    });
+    it('lifts min and max to the minimum fare', () => {
+      const r = fareRangeFromBreakdown({ ...breakdown, minimumFareCents: 2000 });
+      expect(r).toEqual({ minCents: 2000, maxCents: 2000 });
+    });
+    it('gives max equal to min when distance min equals max and nothing waits', () => {
+      const flat = { ...breakdown, distanceMaxCents: 1000, waitingMaxCents: 0 };
+      expect(fareRangeFromBreakdown(flat)).toEqual({ minCents: 1450, maxCents: 1450 });
+    });
   });
 });

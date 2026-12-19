@@ -3,7 +3,11 @@ import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { liveRegion } from '../src/a11y/announce';
 import { useLocale } from '../src/i18n/LocaleProvider';
-import { describeOfferDetail, type OfferDetailView } from '../src/search/offerDetail';
+import {
+  describeOfferDetail,
+  type BreakdownRow,
+  type OfferDetailView,
+} from '../src/search/offerDetail';
 import { resolveOffer } from '../src/search/offerParam';
 import { hasTripCoordinates, parseTripParams, type TripParams } from '../src/search/routeSummary';
 import { useTripCopy, type ActionFeedback } from '../src/search/useTripCopy';
@@ -35,6 +39,22 @@ function FactorList({ title, items }: { title: string; items: string[] }) {
             •
           </Text>
           <Text style={[styles.row, styles.bulletText]}>{item}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function BreakdownList({ title, rows }: { title: string; rows: BreakdownRow[] }) {
+  return (
+    <View style={styles.section}>
+      <Text accessibilityRole="header" style={styles.heading}>
+        {title}
+      </Text>
+      {rows.map((item) => (
+        <View key={item.label} accessible accessibilityLabel={item.text} style={styles.amountRow}>
+          <Text style={[styles.row, styles.bulletText]}>{item.label}</Text>
+          <Text style={styles.fieldValue}>{item.amount}</Text>
         </View>
       ))}
     </View>
@@ -171,7 +191,11 @@ export default function OfferScreen() {
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.container}>
         <Header view={view} />
-        <FactorList title={t('detail.includedTitle')} items={view.includedFactors} />
+        {view.breakdown !== null ? (
+          <BreakdownList title={t('detail.breakdownTitle')} rows={view.breakdown} />
+        ) : (
+          <FactorList title={t('detail.includedTitle')} items={view.includedFactors} />
+        )}
         <FactorList title={t('detail.excludedTitle')} items={view.excludedFactors} />
         {view.disclaimer !== null && <Text style={styles.muted}>{view.disclaimer}</Text>}
         <TariffSource view={view} />
@@ -213,6 +237,7 @@ const styles = StyleSheet.create({
   fieldValue: { fontSize: typography.caption, fontWeight: '600', color: colors.text },
   bullet: { flexDirection: 'row', gap: spacing.sm },
   bulletText: { flex: 1 },
+  amountRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   link: {
     ...touch.link,
     fontSize: typography.body,

@@ -68,6 +68,7 @@ export class TaxiTariffProvider implements QuoteProvider {
         sourceUrl: tariff.sourceUrl,
         validFrom: tariff.validFrom,
         validTo: tariff.validUntil ?? null,
+        breakdown: range.breakdown,
       },
     };
   }
