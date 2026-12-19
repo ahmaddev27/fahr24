@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import {
   createAppLaunchProviders,
   createDemoProviderIfEnabled,
+  createUberDeepLinkProviderIfEnabled,
   createProviderRegistry,
   type QuoteProvider,
 } from '@fahr24/provider-sdk';
@@ -19,7 +20,7 @@ import {
   PROVIDER_TIMEOUT_MS,
 } from './quotes.tokens';
 
-/** Demo provider follows its own gate (flag on and NODE_ENV not production); real providers follow FeatureFlagsService. */
+/** Demo and Uber deep link each follow their own flag; bolt and freenow follow FeatureFlagsService. */
 export function buildRegistry(env: Env, taxi?: QuoteProvider) {
   const providers: QuoteProvider[] = [];
   const demo = createDemoProviderIfEnabled(env);
@@ -27,6 +28,8 @@ export function buildRegistry(env: Env, taxi?: QuoteProvider) {
   const flags = new FeatureFlagsService(env);
   if (taxi) providers.push(taxi);
   providers.push(...createAppLaunchProviders().filter((p) => flags.isProviderEnabled(p.id)));
+  const uber = createUberDeepLinkProviderIfEnabled(env);
+  if (uber) providers.push(uber);
   return createProviderRegistry(
     providers,
     providers.map((p) => p.id),
