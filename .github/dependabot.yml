@@ -8,6 +8,11 @@ updates:
     commit-message:
       prefix: chore(deps)
     groups:
+      # All @nestjs/* packages must share one major version, so a major upgrade
+      # arrives as one PR instead of one broken PR per package (#151, #152).
+      nestjs-major:
+        patterns: ['@nestjs/*']
+        update-types: [major]
       production-minor-patch:
         dependency-type: production
         update-types: [minor, patch]
