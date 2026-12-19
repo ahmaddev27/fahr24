@@ -4,7 +4,8 @@ import { getApiBaseUrl } from '../config/env';
 export const DEFAULT_TIMEOUT_MS = 15_000;
 
 /** User-facing failure categories; each maps to an i18n message. Carries no request or response content. */
-export type ApiErrorKind = 'network' | 'timeout' | 'validation' | 'server' | 'invalidResponse';
+export type ApiErrorKind =
+  'network' | 'timeout' | 'validation' | 'rateLimited' | 'server' | 'invalidResponse';
 
 export type CompareResult =
   | { status: 'success'; response: CompareResponse }
@@ -54,6 +55,7 @@ async function interpret(response: Response): Promise<CompareResult> {
       ? failure('validation')
       : failure('invalidResponse');
   }
+  if (response.status === 429) return failure('rateLimited');
   if (!response.ok) return failure('server');
   const parsed = CompareResponse.safeParse(body);
   if (!parsed.success) return failure('invalidResponse');

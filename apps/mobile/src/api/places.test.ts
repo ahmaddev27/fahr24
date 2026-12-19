@@ -50,7 +50,7 @@ describe('places client', () => {
 
   it.each([
     [400, 'validation'],
-    [429, 'server'],
+    [429, 'rateLimited'],
     [502, 'server'],
   ])('maps HTTP %i to %s', async (status, kind) => {
     const fetchImpl = vi.fn().mockResolvedValue(json(status, { error: 'x' }));

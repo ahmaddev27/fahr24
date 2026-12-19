@@ -60,6 +60,7 @@ describe('connections client', () => {
     [403, 'unauthorized'],
     [409, 'providerUnavailable'],
     [400, 'validation'],
+    [429, 'rateLimited'],
     [500, 'server'],
   ])('maps HTTP %i to %s', async (status, kind) => {
     const fetchImpl = vi.fn().mockResolvedValue(json(status, { code: 'X' }));

@@ -9,6 +9,7 @@ import {
   type ApiClientOptions,
   type ApiErrorKind,
 } from './client';
+import { kindForStatus, UNAUTHORIZED_KINDS } from './httpStatus';
 
 export type FavoritesErrorKind =
   | ApiErrorKind
@@ -33,20 +34,17 @@ export interface FavoritesClient {
 
 const failure = (kind: FavoritesErrorKind): FavoritesFailure => ({ status: 'error', kind });
 
-const STATUS_KINDS: Record<number, FavoritesErrorKind> = {
-  400: 'validation',
-  401: 'unauthorized',
-  403: 'unauthorized',
+const STATUS_KINDS = {
+  ...UNAUTHORIZED_KINDS,
   404: 'notFound',
   409: 'labelTaken',
   422: 'limitReached',
-  429: 'rateLimited',
   503: 'disabled',
-};
+} as const;
 
 /** Maps an HTTP failure to a category without reading or retaining the body. */
 function httpFailure(status: number): FavoritesFailure {
-  return failure(STATUS_KINDS[status] ?? 'server');
+  return failure(kindForStatus(status, STATUS_KINDS));
 }
 
 async function parseWith<T>(

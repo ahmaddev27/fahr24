@@ -74,6 +74,11 @@ describe('api client compare', () => {
     expect(result).toEqual({ status: 'error', kind: 'server' });
   });
 
+  it('maps HTTP 429 to rateLimited', async () => {
+    const result = await clientWith((async () => json(429, {})) as never).compare(request);
+    expect(result).toEqual({ status: 'error', kind: 'rateLimited' });
+  });
+
   it('maps a malformed 200 body to invalidResponse', async () => {
     const result = await clientWith((async () => json(200, { options: 'x' })) as never).compare(
       request,

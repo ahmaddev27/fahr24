@@ -15,6 +15,7 @@ import {
   type ApiClientOptions,
   type ApiErrorKind,
 } from './client';
+import { kindForStatus, UNAUTHORIZED_KINDS } from './httpStatus';
 
 export type ConnectionsErrorKind = ApiErrorKind | 'unauthorized' | 'providerUnavailable';
 
@@ -34,11 +35,11 @@ export interface ConnectionsClient {
 
 const failure = (kind: ConnectionsErrorKind): ConnectionsFailure => ({ status: 'error', kind });
 
+const STATUS_KINDS = { ...UNAUTHORIZED_KINDS, 409: 'providerUnavailable' } as const;
+
 /** Maps an HTTP failure to a category without reading or retaining the body. */
 function httpFailure(status: number): ConnectionsFailure {
-  if (status === 401 || status === 403) return failure('unauthorized');
-  if (status === 409) return failure('providerUnavailable');
-  return failure(status === 400 ? 'validation' : 'server');
+  return failure(kindForStatus(status, STATUS_KINDS));
 }
 
 async function parseWith<T>(
