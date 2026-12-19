@@ -63,3 +63,34 @@ jobs:
 
       - name: Test
         run: pnpm -r test
+
+  image:
+    name: API image build and smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build runtime image
+        run: docker build -t fahr24-api:ci .
+
+      - name: Build migration image
+        run: docker build --target migrate -t fahr24-api-migrate:ci .
+
+      - name: Smoke test (liveness, readiness without a reachable database)
+        run: |
+          # Throwaway values; nothing here is a real credential. The image is never pushed.
+          docker run -d --name api -p 3000:3000 \
+            -e DATABASE_URL=postgresql://u:p@127.0.0.1:1/x fahr24-api:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:3000/health && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3000/health
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/health/ready)" = "503"
+          test "$(docker exec api id -u)" != "0"
+          docker stop api
+
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs api || true
