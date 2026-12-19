@@ -5,6 +5,7 @@ import { useLocale } from '../src/i18n/LocaleProvider';
 import { isFillTarget, toFillParams, type FillTarget } from '../src/favorites/fillParams';
 import { quickFill } from '../src/favorites/favoritesController';
 import { useFavorites } from '../src/favorites/useFavorites';
+import { InlineError, StateView } from '../src/states/StateView';
 import { colors, radius, spacing, typography } from '../src/theme/tokens';
 
 function targetParam(value: string | string[] | undefined): FillTarget {
@@ -57,11 +58,7 @@ export default function FavoritesScreen() {
     return <ActivityIndicator style={styles.center} accessibilityLabel={t('favorites.loading')} />;
   }
   if (state.status === 'error') {
-    return (
-      <Text accessibilityRole="alert" style={styles.message}>
-        {t(`favorites.errors.${state.kind}`)}
-      </Text>
-    );
+    return <StateView type="error" kind={state.kind} onRetry={() => void controller.load()} />;
   }
 
   const fill = (favorite: Favorite) =>
@@ -71,16 +68,12 @@ export default function FavoritesScreen() {
     });
   return (
     <View style={styles.container}>
-      {state.error && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {t(`favorites.errors.${state.error}`)}
-        </Text>
-      )}
+      {state.error && <InlineError kind={state.error} />}
       <FlatList
         data={state.favorites}
         keyExtractor={(favorite) => favorite.id}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={<Text style={styles.message}>{t('favorites.empty')}</Text>}
+        ListEmptyComponent={<StateView type="empty" message={t('favorites.empty')} />}
         renderItem={({ item }) => (
           <FavoriteRow
             favorite={item}

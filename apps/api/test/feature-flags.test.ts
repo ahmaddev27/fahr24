@@ -88,3 +88,42 @@ describe('buildRegistry with flags', () => {
     ).toEqual(['demo']);
   });
 });
+
+describe('buildRegistry with the Uber deep link flag', () => {
+  const quoteInput = {
+    pickup: { lat: 52.52, lng: 13.405 },
+    destination: { lat: 52.5, lng: 13.45 },
+  };
+
+  it('is off by default: the registry is unchanged', () => {
+    expect(ids({})).toEqual(['bolt', 'freenow']);
+    expect(ids({ FAHR24_ENABLE_UBER_DEEPLINK: 'false', UBER_CLIENT_ID: 'x' })).toEqual([
+      'bolt',
+      'freenow',
+    ]);
+  });
+
+  it('registers uber when on, independent of FAHR24_ENABLED_PROVIDERS', () => {
+    expect(ids({ FAHR24_ENABLE_UBER_DEEPLINK: 'true' })).toEqual(['bolt', 'freenow', 'uber']);
+    expect(ids({ FAHR24_ENABLE_UBER_DEEPLINK: 'true', FAHR24_ENABLED_PROVIDERS: '' })).toEqual([
+      'uber',
+    ]);
+  });
+
+  it('treats an empty UBER_CLIENT_ID as unset and omits client_id', async () => {
+    const env = validateEnv({ ...base, FAHR24_ENABLE_UBER_DEEPLINK: 'true', UBER_CLIENT_ID: '' });
+    const [q] = await buildRegistry(env).get('uber')!.quote(quoteInput);
+    expect(q!.source).toBe('DEEP_LINK');
+    expect(q!.bookingUrl).not.toContain('client_id');
+  });
+
+  it('passes UBER_CLIENT_ID into the link', async () => {
+    const env = validateEnv({
+      ...base,
+      FAHR24_ENABLE_UBER_DEEPLINK: 'true',
+      UBER_CLIENT_ID: 'cid',
+    });
+    const [q] = await buildRegistry(env).get('uber')!.quote(quoteInput);
+    expect(q!.bookingUrl).toContain('client_id=cid');
+  });
+});

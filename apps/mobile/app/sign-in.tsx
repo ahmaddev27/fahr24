@@ -5,6 +5,7 @@ import { useAuth } from '../src/auth/AuthProvider';
 import { isAppleSignInAvailable } from '../src/auth/expoSocialSignIn';
 import type { SocialProvider } from '../src/auth/ports';
 import { useLocale } from '../src/i18n/LocaleProvider';
+import { InlineError } from '../src/states/StateView';
 import { colors, radius, spacing, typography } from '../src/theme/tokens';
 
 function SignInButton({ provider, disabled }: { provider: SocialProvider; disabled: boolean }) {
@@ -41,9 +42,7 @@ export default function SignInScreen() {
       {appleAvailable && <SignInButton provider="apple" disabled={busy} />}
       <SignInButton provider="google" disabled={busy} />
       {busy && <ActivityIndicator accessibilityLabel={t('auth.signingIn')} />}
-      {state.status === 'error' && (
-        <Text style={styles.error}>{t(`auth.errors.${state.kind}`)}</Text>
-      )}
+      {state.status === 'error' && <InlineError kind={state.kind} />}
     </View>
   );
 }
