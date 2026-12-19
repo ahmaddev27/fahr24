@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Link, useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { useCallback } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Favorite } from '@fahr24/contracts';
 import { liveRegion, useAnnounce } from '../../src/a11y/announce';
@@ -103,7 +104,13 @@ function HintCard() {
 export default function FavoritesScreen() {
   const { t } = useLocale();
   const router = useRouter();
+  const navigation = useNavigation();
   const target = targetFromParam(useLocalSearchParams().target);
+  // "Aus Favoriten" opens this tab in pickup mode; drop the mode when the tab loses focus so a
+  // later visit from the tab bar fills the destination again.
+  useFocusEffect(
+    useCallback(() => () => navigation.setParams({ target: undefined } as never), [navigation]),
+  );
   const { state, controller } = useFavorites();
   useAnnounce(state.status === 'loading' ? t('favorites.loading') : null);
 
