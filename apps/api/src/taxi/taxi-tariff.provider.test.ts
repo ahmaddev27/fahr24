@@ -55,6 +55,19 @@ describe('TaxiTariffProvider', () => {
     expect(quote?.tripDurationSeconds).toBe(1000);
   });
 
+  it('returns no quote and never calls maps when the orchestrator estimate failed (route null)', async () => {
+    const { provider, m } = build('testville', [synthetic]);
+    const quotes = await provider.quote({ ...input, route: null });
+    expect(quotes).toEqual([]);
+    expect(m.estimateRoute).not.toHaveBeenCalled();
+  });
+
+  it('estimates itself only when no route was provided at all', async () => {
+    const { provider, m } = build('testville', [synthetic]);
+    await provider.quote(input);
+    expect(m.estimateRoute).toHaveBeenCalledTimes(1);
+  });
+
   it('returns a TAXI_TARIFF RANGE quote with the tariff reference', async () => {
     const { provider } = build('testville', [synthetic]);
     const [quote] = await provider.quote(input);

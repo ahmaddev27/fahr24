@@ -33,6 +33,7 @@ export class TaxiTariffProvider implements QuoteProvider {
     const now = this.now();
     const tariff = await this.tariffs.findActive(city, now);
     if (!tariff) return [];
+    if (given === null) return [];
     const route = given ?? (await this.maps.estimateRoute(pickup, destination));
     return [this.toQuote(tariff, route, now)];
   }

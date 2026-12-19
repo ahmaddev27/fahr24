@@ -1,16 +1,40 @@
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
-import { CompareResponse, ErrorEnvelope, type Quote } from '@fahr24/contracts';
+import {
+  CompareResponse,
+  ErrorEnvelope,
+  type Quote,
+  type TaxiTariffVersion,
+} from '@fahr24/contracts';
 import { createProviderRegistry, type QuoteProvider } from '@fahr24/provider-sdk';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import { configureApp } from '../src/app.factory';
 import { AppModule } from '../src/app.module';
+import type { MapsGateway } from '../src/maps/maps.types';
+import { InMemoryTariffGateway } from '../src/taxi/tariff.gateway';
+import { TaxiTariffProvider } from '../src/taxi/taxi-tariff.provider';
 import { RouteEstimateService } from '../src/routes/route-estimate.service';
 import { PROVIDER_REGISTRY, PROVIDER_TIMEOUT_MS } from '../src/quotes/quotes.tokens';
 
 const body = { pickup: { lat: 52.52, lng: 13.405 }, destination: { lat: 52.5, lng: 13.3 } };
+// SYNTHETIC, NON-OFFICIAL data. Not a real tariff.
+const syntheticTariff: TaxiTariffVersion = {
+  id: 'testville-synthetic-v1',
+  city: 'testville',
+  currency: 'EUR',
+  sourceUrl: 'https://example.invalid/synthetic-tariff',
+  retrievedAt: '2026-01-01T00:00:00Z',
+  validFrom: '2026-01-01',
+  validUntil: null,
+  baseFareCents: 100,
+  distanceTiers: [{ uptoMeters: null, centsPerKm: 200 }],
+  waitingCentsPerHour: 3000,
+  minimumFareCents: 300,
+  surcharges: [],
+  rangeAssumptions: { maxWaitingShareBps: 1500, distanceUncertaintyBps: 500 },
+};
 const devEnv = { NODE_ENV: 'development', FAHR24_ENABLE_DEMO_PROVIDER: 'true' };
 
 function fakeQuote(productId: string, cents: number, eta: number): Quote {
@@ -114,8 +138,28 @@ describe('POST /v1/quotes/compare', () => {
     const res = await http.post('/v1/quotes/compare').send(body).expect(200);
     const parsed = CompareResponse.parse(res.body);
     expect(parsed.route).toBeNull();
-    expect(seen).toEqual([undefined]);
+    expect(seen).toEqual([null]);
     expect(parsed.options).toHaveLength(1);
+  });
+
+  it('does not make a second maps call for taxi when the route estimate failed', async () => {
+    let calls = 0;
+    const maps = {
+      estimateRoute: async () => {
+        calls += 1;
+        throw new Error('maps down');
+      },
+    } as unknown as MapsGateway;
+    const taxi = new TaxiTariffProvider(
+      new InMemoryTariffGateway([syntheticTariff]),
+      maps,
+      () => 'testville',
+      () => new Date('2026-06-01T10:00:00Z'),
+    );
+    const http = await boot({ NODE_ENV: 'test' }, [taxi], undefined, true);
+    const res = await http.post('/v1/quotes/compare').send(body).expect(200);
+    expect(CompareResponse.parse(res.body).options).toEqual([]);
+    expect(calls).toBe(0);
   });
 
   it('defaults to price sorting', async () => {

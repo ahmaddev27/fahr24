@@ -32,7 +32,7 @@ export class CompareService {
     const input: QuoteInput = {
       pickup: request.pickup,
       destination: request.destination,
-      ...(route ? { route } : {}),
+      route,
     };
     const outcomes = await Promise.all(this.registry.list().map((p) => this.collect(p, input)));
     const quotes = outcomes.flatMap((o) => o.quotes);
