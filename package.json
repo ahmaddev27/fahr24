@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev:api": "pnpm --filter @fahr24/api dev",
+    "build:api": "pnpm --filter @fahr24/api build",
+    "start:api": "pnpm --filter @fahr24/api start",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",

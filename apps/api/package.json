@@ -7,6 +7,8 @@
   "types": "src/main.ts",
   "scripts": {
     "dev": "node --import ./scripts/register.mjs src/main.ts",
+    "build": "node scripts/build.mjs",
+    "start": "node dist/apps/api/src/main.js",
     "lint": "eslint src test prisma prisma.config.ts",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
