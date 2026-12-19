@@ -62,6 +62,27 @@ function Row(props: {
   );
 }
 
+function NavRows({ last }: { last?: boolean }) {
+  const { t } = useLocale();
+  const router = useRouter();
+  return (
+    <>
+      <Row
+        icon="link-outline"
+        title={t('connections.title')}
+        onPress={() => router.push('/connections')}
+      />
+      <Row
+        icon="settings-outline"
+        title={t('account.settings')}
+        hint={t('account.settingsHint')}
+        onPress={() => router.push('/settings')}
+        last={last}
+      />
+    </>
+  );
+}
+
 function exportCaption(state: ExportState, t: (key: string) => string): string {
   if (state.status === 'busy') return t('account.export.busy');
   if (state.status === 'shared') return t('account.export.done');
@@ -70,7 +91,6 @@ function exportCaption(state: ExportState, t: (key: string) => string): string {
 
 function SignedIn({ userId, error }: { userId: string; error: string | null }) {
   const { t } = useLocale();
-  const router = useRouter();
   const { controller } = useAuth();
   const { state, attempts, start } = useDataExport();
   const key = exportAnnouncementKey(state);
@@ -89,7 +109,9 @@ function SignedIn({ userId, error }: { userId: string; error: string | null }) {
   return (
     <>
       <View style={styles.profile}>
-        <Ionicons name="person-circle-outline" size={40} color={colors.text} />
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Ionicons name="person-circle-outline" size={40} color={colors.text} />
+        </View>
         <View style={styles.rowTexts}>
           <Text style={styles.rowTitle}>{t('auth.signedInAs')}</Text>
           <Text style={styles.rowCaption}>{`${t('auth.userId')}: ${userId}`}</Text>
@@ -97,17 +119,7 @@ function SignedIn({ userId, error }: { userId: string; error: string | null }) {
       </View>
       {error && <InlineError kind={error} />}
       <View style={styles.list}>
-        <Row
-          icon="link-outline"
-          title={t('connections.title')}
-          onPress={() => router.push('/connections')}
-        />
-        <Row
-          icon="settings-outline"
-          title={t('account.settings')}
-          hint={t('account.settingsHint')}
-          onPress={() => router.push('/settings')}
-        />
+        <NavRows />
         <Row
           icon="download-outline"
           title={t('account.export.title')}
@@ -154,6 +166,9 @@ export default function AccountScreen() {
           <Link accessibilityRole="link" href="/sign-in" style={styles.primaryLink}>
             {t('auth.openSignIn')}
           </Link>
+          <View style={styles.list}>
+            <NavRows last />
+          </View>
         </>
       )}
       <Notice />

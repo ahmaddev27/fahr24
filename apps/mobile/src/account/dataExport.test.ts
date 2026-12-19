@@ -45,8 +45,7 @@ describe('exportAnnouncementKey', () => {
     expect(exportAnnouncementKey({ status: 'busy' })).toBe('account.export.busy');
     expect(exportAnnouncementKey({ status: 'shared' })).toBe('account.export.done');
     expect(exportAnnouncementKey({ status: 'dismissed' })).toBeNull();
-    expect(exportAnnouncementKey({ status: 'error', kind: 'server' })).toBe(
-      'account.export.failed',
-    );
+    // The inline error alert announces failures itself; announcing here would say it twice.
+    expect(exportAnnouncementKey({ status: 'error', kind: 'server' })).toBeNull();
   });
 });

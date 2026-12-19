@@ -23,15 +23,13 @@ export async function runDataExport(client: GdprClient, share: ShareText): Promi
   }
 }
 
-/** i18n key for the screen-reader announcement of a state, or null when nothing should be said. */
+/** i18n key for the announcement of a state. Errors are announced by their inline alert instead. */
 export function exportAnnouncementKey(state: ExportState): string | null {
   switch (state.status) {
     case 'busy':
       return 'account.export.busy';
     case 'shared':
       return 'account.export.done';
-    case 'error':
-      return 'account.export.failed';
     default:
       return null;
   }

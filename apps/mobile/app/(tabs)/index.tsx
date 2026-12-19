@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -255,6 +255,13 @@ export default function StartScreen() {
       </View>
       <View style={styles.card}>
         {addressField('pickup', 'pickupLat', 'pickupLng')}
+        <Link
+          accessibilityRole="link"
+          href={{ pathname: '/favorites', params: { target: 'pickup' } }}
+          style={styles.favoritesLink}
+        >
+          {t('search.start.fromFavorites')}
+        </Link>
         <View style={styles.swapRow}>
           <View style={styles.divider} />
           <Pressable
@@ -361,6 +368,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   swapDisabled: { opacity: 0.5 },
+  favoritesLink: {
+    ...touch.link,
+    fontSize: typography.caption,
+    fontWeight: '600',
+    color: colors.link,
+  },
   manualToggle: { ...touch.target, alignSelf: 'flex-start' },
   manualToggleText: { fontSize: typography.caption, fontWeight: '600', color: colors.link },
   group: { gap: spacing.sm },

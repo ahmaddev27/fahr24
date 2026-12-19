@@ -31,7 +31,6 @@ export const messages = {
         caption: 'Profil, Favoriten und Verlauf als JSON teilen',
         busy: 'Daten werden vorbereitet',
         done: 'Export bereit. Du kannst die Daten jetzt teilen oder speichern.',
-        failed: 'Der Export ist fehlgeschlagen.',
       },
       privacy: 'Fahr24 fragt nie nach Passwörtern, Codes oder Zahlungsdaten.',
       legalPending: 'Datenschutzerklärung und Impressum folgen nach der rechtlichen Prüfung.',
@@ -164,6 +163,7 @@ export const messages = {
         intro:
           'Taxi-Preisschätzungen für Berlin und München vergleichen und Fahrdienst-Apps direkt öffnen.',
         swap: 'Abholort und Ziel tauschen',
+        fromFavorites: 'Aus Favoriten',
         favorites: 'Favoriten',
         manualToggle: 'Koordinaten manuell eingeben (Entwicklung)',
         privacy:
@@ -353,7 +353,6 @@ export const messages = {
         caption: 'Share your profile, favorites and history as JSON',
         busy: 'Preparing your data',
         done: 'Export ready. You can now share or save your data.',
-        failed: 'The export failed.',
       },
       privacy: 'Fahr24 never asks for passwords, codes or payment details.',
       legalPending: 'Privacy policy and legal notice follow after legal review.',
@@ -482,6 +481,7 @@ export const messages = {
         title: 'Where to?',
         intro: 'Compare taxi fare estimates for Berlin and Munich and open ride apps directly.',
         swap: 'Swap pickup and destination',
+        fromFavorites: 'From favorites',
         favorites: 'Favorites',
         manualToggle: 'Enter coordinates manually (development)',
         privacy:

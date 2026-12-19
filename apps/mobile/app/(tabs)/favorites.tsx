@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Link, useRouter } from 'expo-router';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Favorite } from '@fahr24/contracts';
 import { liveRegion, useAnnounce } from '../../src/a11y/announce';
-import { toFillParams } from '../../src/favorites/fillParams';
+import { targetFromParam, toFillParams } from '../../src/favorites/fillParams';
 import { quickFill } from '../../src/favorites/favoritesController';
 import { useFavorites } from '../../src/favorites/useFavorites';
 import { useLocale } from '../../src/i18n/LocaleProvider';
@@ -55,7 +55,11 @@ function FavoriteRow({ favorite, onPick, onRemove }: RowProps) {
         onPress={onPick}
         style={styles.pick}
       >
-        <View style={styles.icon} accessibilityElementsHidden importantForAccessibility="no">
+        <View
+          style={styles.icon}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
           <Ionicons name={ICONS[favorite.label]} size={20} color={colors.text} />
         </View>
         <View
@@ -85,7 +89,9 @@ function HintCard() {
   const { t } = useLocale();
   return (
     <View style={styles.hint}>
-      <Ionicons name="add-circle-outline" size={20} color={colors.text} />
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Ionicons name="add-circle-outline" size={20} color={colors.text} />
+      </View>
       <View style={styles.texts}>
         <Text style={styles.hintTitle}>{t('favorites.hint.title')}</Text>
         <Text style={styles.hintBody}>{t('favorites.hint.body')}</Text>
@@ -97,6 +103,7 @@ function HintCard() {
 export default function FavoritesScreen() {
   const { t } = useLocale();
   const router = useRouter();
+  const target = targetFromParam(useLocalSearchParams().target);
   const { state, controller } = useFavorites();
   useAnnounce(state.status === 'loading' ? t('favorites.loading') : null);
 
@@ -120,7 +127,7 @@ export default function FavoritesScreen() {
   const fill = (favorite: Favorite) =>
     router.navigate({
       pathname: '/',
-      params: toFillParams('destination', quickFill(favorite), Date.now()),
+      params: toFillParams(target, quickFill(favorite), Date.now()),
     });
   return (
     <TabScreen>
