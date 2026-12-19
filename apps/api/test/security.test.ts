@@ -129,8 +129,8 @@ describe('security suite', () => {
 
   beforeEach(async () => {
     favorites = new InMemoryFavoritesRepository();
-    gdpr = new InMemoryGdprRepository(favorites);
     connections = new InMemoryConnectionsRepository();
+    gdpr = new InMemoryGdprRepository(favorites, connections);
     provider = new RecordingProvider();
     aliceId = '11111111-1111-4111-8111-111111111111';
     bobId = '22222222-2222-4222-8222-222222222222';

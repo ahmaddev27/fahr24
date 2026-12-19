@@ -40,7 +40,17 @@ describe.skipIf(!url)('PrismaGdprRepository (PostgreSQL)', () => {
       displayName: 'x',
       coordinates: { lat: 52.5, lng: 13.4 },
     });
+    await prisma.connection.createMany({
+      data: [
+        { userId: a, provider: 'UBER' },
+        { userId: a, provider: 'MOCK' },
+        { userId: b, provider: 'BOLT' },
+      ],
+    });
     const data = await repo.exportUserData(a);
+    expect(data?.connections.map((c) => c.provider).sort()).toEqual(['mock', 'uber']);
+    for (const c of data?.connections ?? [])
+      expect(Object.keys(c).sort()).toEqual(['createdAt', 'id', 'provider', 'status']);
     expect(data?.consentEvents.map((c) => c.granted)).toEqual([true, false]);
     expect(data?.favorites).toHaveLength(1);
     expect(data?.auditEvents.map((e) => e.action)).toEqual([
@@ -59,6 +69,7 @@ describe.skipIf(!url)('PrismaGdprRepository (PostgreSQL)', () => {
     expect(await prisma.favorite.count({ where: { userId: a } })).toBe(0);
     expect(await prisma.consentEvent.count({ where: { userId: a } })).toBe(0);
     expect(await prisma.auditEvent.count({ where: { userId: a } })).toBe(0);
+    expect(await prisma.connection.count({ where: { userId: a } })).toBe(0);
     expect(
       await prisma.auditEvent.count({ where: { userId: null, action: 'ACCOUNT_DELETED' } }),
     ).toBe(before + 1);
