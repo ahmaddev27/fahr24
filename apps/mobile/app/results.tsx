@@ -6,14 +6,19 @@ import { useLocale } from '../src/i18n/LocaleProvider';
 import { describeQuote, hasDemoData, type QuoteView } from '../src/search/presentation';
 import { initialSort, sortOptions, toggleSort, type SortBy } from '../src/search/sorting';
 import { validateSearch } from '../src/search/validation';
+import { StateView } from '../src/states/StateView';
 import { colors, radius, spacing, typography } from '../src/theme/tokens';
 
 function param(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? '';
 }
 
-function useCompare(params: Record<string, string | string[] | undefined>): CompareState {
+function useCompare(params: Record<string, string | string[] | undefined>): {
+  state: CompareState;
+  retry: () => void;
+} {
   const [state, setState] = useState<CompareState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
   const sortBy = param(params.sortBy);
   const key = ['pickupLat', 'pickupLng', 'destLat', 'destLng']
     .map((k) => param(params[k]))
@@ -40,8 +45,8 @@ function useCompare(params: Record<string, string | string[] | undefined>): Comp
     return () => {
       cancelled = true;
     };
-  }, [key, sortBy]);
-  return state;
+  }, [key, sortBy, attempt]);
+  return { state, retry: () => setAttempt((n) => n + 1) };
 }
 
 function tripParams(params: Record<string, string | string[] | undefined>): Record<string, string> {
@@ -90,20 +95,16 @@ export default function ResultsScreen() {
   const { t, locale, i18n } = useLocale();
   const params = useLocalSearchParams();
   const router = useRouter();
-  const state = useCompare(params);
+  const { state, retry } = useCompare(params);
   const [sortBy, setSortBy] = useState<SortBy>(() => initialSort(param(params.sortBy)));
 
   if (state.status === 'loading') {
     return <ActivityIndicator style={styles.center} accessibilityLabel={t('results.loading')} />;
   }
   if (state.status === 'error') {
-    return (
-      <Text accessibilityRole="alert" style={styles.message}>
-        {t(`results.errors.${state.kind}`)}
-      </Text>
-    );
+    return <StateView type="error" kind={state.kind} onRetry={retry} />;
   }
-  if (state.status === 'empty') return <Text style={styles.message}>{t('results.empty')}</Text>;
+  if (state.status === 'empty') return <StateView type="empty" message={t('results.empty')} />;
 
   const { options } = state.response;
   return (
