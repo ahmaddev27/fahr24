@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
 import { APP_CONFIG } from '../config/config.module';
 import type { Env } from '../config/env';
-import { createPrismaClient } from '../db/prisma-client';
+import type { PrismaClient } from '../db/prisma-client';
+import { PRISMA_CLIENT } from '../db/prisma.tokens';
 import { FixedWindowRateLimiter } from '../places/rate-limiter';
 import { AccessTokenService } from './access-token.service';
 import { AuthGuard } from './auth.guard';
@@ -36,14 +37,12 @@ export function buildAuthGateway(tokens: AccessTokenService | null): AuthGateway
 }
 
 /** Users need the database; without DATABASE_URL sign-in stays disabled rather than falling back to memory. */
-export function buildUserRepository(env: Env): PrismaUserRepository | null {
-  return env.DATABASE_URL ? new PrismaUserRepository(createPrismaClient(env.DATABASE_URL)) : null;
+export function buildUserRepository(prisma: PrismaClient | null): PrismaUserRepository | null {
+  return prisma ? new PrismaUserRepository(prisma) : null;
 }
 
-export function buildSocialNonceStore(env: Env): SocialNonceStore {
-  return env.DATABASE_URL
-    ? new PrismaSocialNonceStore(createPrismaClient(env.DATABASE_URL))
-    : new DisabledSocialNonceStore();
+export function buildSocialNonceStore(prisma: PrismaClient | null): SocialNonceStore {
+  return prisma ? new PrismaSocialNonceStore(prisma) : new DisabledSocialNonceStore();
 }
 
 export function buildAuthLimiter(): FixedWindowRateLimiter {
@@ -58,7 +57,7 @@ export function buildAuthLimiter(): FixedWindowRateLimiter {
     AuthGuard,
     { provide: ACCESS_TOKEN_SERVICE, useFactory: buildAccessTokenService, inject: [APP_CONFIG] },
     { provide: AUTH_GATEWAY, useFactory: buildAuthGateway, inject: [ACCESS_TOKEN_SERVICE] },
-    { provide: USER_REPOSITORY, useFactory: buildUserRepository, inject: [APP_CONFIG] },
+    { provide: USER_REPOSITORY, useFactory: buildUserRepository, inject: [PRISMA_CLIENT] },
     {
       provide: SOCIAL_TOKEN_VERIFIER,
       useFactory: (env: Env, nonces: SocialNonceStore) =>
@@ -68,7 +67,7 @@ export function buildAuthLimiter(): FixedWindowRateLimiter {
         ),
       inject: [APP_CONFIG, SOCIAL_NONCE_STORE],
     },
-    { provide: SOCIAL_NONCE_STORE, useFactory: buildSocialNonceStore, inject: [APP_CONFIG] },
+    { provide: SOCIAL_NONCE_STORE, useFactory: buildSocialNonceStore, inject: [PRISMA_CLIENT] },
     { provide: AUTH_RATE_LIMITER, useFactory: buildAuthLimiter },
   ],
   exports: [AUTH_GATEWAY, USER_REPOSITORY, AuthGuard],

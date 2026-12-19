@@ -1,17 +1,16 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
-import { APP_CONFIG } from '../config/config.module';
-import type { Env } from '../config/env';
 import { WriteLimitModule } from '../write-limit/write-limit.module';
-import { createPrismaClient } from '../db/prisma-client';
+import type { PrismaClient } from '../db/prisma-client';
+import { PRISMA_CLIENT } from '../db/prisma.tokens';
 import { GdprController } from './gdpr.controller';
 import { GdprService } from './gdpr.service';
 import { GDPR_REPOSITORY } from './gdpr.tokens';
 import { PrismaGdprRepository } from './prisma-gdpr.repository';
 
 /** Needs the database; without DATABASE_URL the routes answer 503 rather than using memory. */
-export function buildGdprRepository(env: Env): PrismaGdprRepository | null {
-  return env.DATABASE_URL ? new PrismaGdprRepository(createPrismaClient(env.DATABASE_URL)) : null;
+export function buildGdprRepository(prisma: PrismaClient | null): PrismaGdprRepository | null {
+  return prisma ? new PrismaGdprRepository(prisma) : null;
 }
 
 @Module({
@@ -19,7 +18,7 @@ export function buildGdprRepository(env: Env): PrismaGdprRepository | null {
   controllers: [GdprController],
   providers: [
     GdprService,
-    { provide: GDPR_REPOSITORY, useFactory: buildGdprRepository, inject: [APP_CONFIG] },
+    { provide: GDPR_REPOSITORY, useFactory: buildGdprRepository, inject: [PRISMA_CLIENT] },
   ],
 })
 export class GdprModule {}
