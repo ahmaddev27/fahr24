@@ -40,11 +40,25 @@ export const Fare = z
   });
 export type Fare = z.infer<typeof Fare>;
 
+const cents = z.number().int().nonnegative();
+
+/** Parts of a taxi estimate, integer EUR cents. Carried as computed; clients never recompute. */
+export const FareBreakdown = z.object({
+  baseCents: cents,
+  distanceMinCents: cents,
+  distanceMaxCents: cents,
+  alwaysSurchargesCents: cents,
+  waitingMaxCents: cents,
+  minimumFareCents: cents,
+});
+export type FareBreakdown = z.infer<typeof FareBreakdown>;
+
 export const TariffReference = z.object({
   versionId: z.string(),
   sourceUrl: urlString,
   validFrom: isoDate,
   validTo: isoDate.nullable(),
+  breakdown: FareBreakdown.optional(),
 });
 export type TariffReference = z.infer<typeof TariffReference>;
 
