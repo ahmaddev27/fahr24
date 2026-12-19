@@ -1,0 +1,23 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Bolt/FREENOW link contract > bolt links are the exact official URLs (snapshot) 1`] = `
+{
+  "openUrl": "https://bolt.eu/en/",
+  "productName": "Bolt",
+  "storeUrls": {
+    "android": "https://play.google.com/store/apps/details?id=ee.mtakso.client",
+    "ios": "https://apps.apple.com/de/app/id675033630",
+  },
+}
+`;
+
+exports[`Bolt/FREENOW link contract > freenow links are the exact official URLs (snapshot) 1`] = `
+{
+  "openUrl": "https://www.free-now.com/de/",
+  "productName": "FREENOW",
+  "storeUrls": {
+    "android": "https://play.google.com/store/apps/details?id=taxi.android.client",
+    "ios": "https://apps.apple.com/de/app/id357852748",
+  },
+}
+`;
