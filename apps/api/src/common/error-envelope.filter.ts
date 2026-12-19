@@ -34,9 +34,11 @@ function describe(exception: HttpException): ErrorEnvelope['error'] {
   const status = exception.getStatus();
   const body = exception.getResponse();
   const parsed: ErrorBody = typeof body === 'object' && body !== null ? body : {};
-  // Our own 400s always carry a code; a code-less one is a body-parser failure whose text can quote the body.
-  if (status === 400 && typeof parsed.code !== 'string')
-    return { code: 'BAD_REQUEST', message: CLIENT_ERROR_MESSAGES[400]! };
+  // Our own errors always carry a code; a code-less 400/413 is a body-parser failure (Nest 12 wraps
+  // it in an HttpException) whose text can quote the body or differ per parser version.
+  const generic = CLIENT_ERROR_MESSAGES[status];
+  if (generic !== undefined && typeof parsed.code !== 'string')
+    return { code: DEFAULT_CODES[status]!, message: generic };
   return {
     code: typeof parsed.code === 'string' ? parsed.code : (DEFAULT_CODES[status] ?? 'HTTP_ERROR'),
     message: typeof parsed.message === 'string' ? parsed.message : exception.message,
