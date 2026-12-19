@@ -7,7 +7,8 @@ export const messages = {
     app: { name: 'Fahr24', tagline: 'Taxi und Mitfahrdienste vergleichen' },
     home: {
       title: 'Willkommen bei Fahr24',
-      intro: 'Vergleiche Preise und Wartezeiten für Berlin und München.',
+      intro:
+        'Taxi-Preisschätzungen für Berlin und München vergleichen und Fahrdienst-Apps direkt öffnen.',
       openSettings: 'Einstellungen',
       openSearch: 'Fahrten vergleichen',
     },
@@ -210,7 +211,7 @@ export const messages = {
     app: { name: 'Fahr24', tagline: 'Compare taxi and ride-hailing options' },
     home: {
       title: 'Welcome to Fahr24',
-      intro: 'Compare prices and pickup times for Berlin and Munich.',
+      intro: 'Compare taxi fare estimates for Berlin and Munich and open ride apps directly.',
       openSettings: 'Settings',
       openSearch: 'Compare rides',
     },
