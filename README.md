@@ -120,7 +120,7 @@ _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (Git
 
 ### Verification
 
-All packages green on `main` (2026-12-19): **656 passing tests** (api 312, mobile 232, provider-sdk 46, contracts 34, fare-calculator 23, comparison-engine 9), plus 15 database-gated tests that run in CI against PostgreSQL.
+All packages green on `main` (2026-12-19): **673 passing tests** (api 316, mobile 244, provider-sdk 46, contracts 35, fare-calculator 23, comparison-engine 9), plus 15 database-gated tests that run in CI against PostgreSQL.
 
 ## Contributing
 
