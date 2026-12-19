@@ -22,12 +22,17 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: '@expo/*'
         update-types: ['version-update:semver-major']
+      # React Native is 0.x: a minor bump (0.88 -> 0.89) is a breaking upgrade tied to
+      # the Expo SDK, and react / react-native-* must match it. These move only with
+      # `expo install --fix` during an SDK upgrade.
       - dependency-name: react-native
-        update-types: ['version-update:semver-major']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: react-native-*
-        update-types: ['version-update:semver-major']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: react
-        update-types: ['version-update:semver-major']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: react-dom
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
   - package-ecosystem: github-actions
     directory: /
     schedule:
