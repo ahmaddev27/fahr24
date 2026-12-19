@@ -55,4 +55,5 @@ Readiness error codes: `DATABASE_UNAVAILABLE` (query failed or exceeded 2 second
 - TLS and reverse proxy; then `trust proxy` (client IPs for the rate limits) and HSTS.
 - Domain and the public API base URL for the mobile app.
 - Secret injection (`DATABASE_URL`, `AUTH_JWT_SECRET`, `GOOGLE_MAPS_API_KEY`) and database backups.
+- Database pool limits: a readiness query that times out keeps its pg pool connection, so a black-holed database can fill the pool. Consider the pool `connectionTimeoutMillis` and a `statement_timeout` once the host is chosen.
 - Log shipping. Logs are redacted by the API; no coordinates, addresses or emails.
