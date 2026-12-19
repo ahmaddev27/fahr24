@@ -70,43 +70,57 @@ Environment: copy the variables from [`.env.example`](.env.example). The API val
 
 ## Project status & progress
 
-_Last updated: 2026-12-16. Progress tracks completed **F24 planning tasks** (GitHub issues `F24-###`) against the 63-task MVP plan in [docs/planning/tasks.csv](docs/planning/tasks.csv). This section is the live progress surface; every merge is gated by CI (lint, typecheck, test against PostgreSQL) on `main`._
+_Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (GitHub issues `F24-###`) against the 63-task MVP plan in [docs/planning/tasks.csv](docs/planning/tasks.csv). "Done" counts only work merged to `main`. Every merge is gated by CI (lint, typecheck, test against PostgreSQL)._
 
-**Overall MVP: 38 / 63 tasks complete (~60%).** The foundation (M0) and the full Accounts & Favorites milestone (M3) are done. M1 and M2 are well advanced but partly held on founder/business decisions (the Uber developer app and the official taxi tariff numbers). M4 (QA & beta) and the business track have not started.
+**Overall MVP: 44 / 63 tasks merged (~70%); 47 / 63 (~75%) once the three tariff PRs are merged.** The foundation (M0), the route and deep-link code (M1) and Accounts & Favorites (M3) are done in code; what is left there needs real devices and the Uber developer app. M2 waits only for the tariff review by both founders. M4 has started: the security review is done and the EAS Build setup is merged.
 
-| Milestone               |   Done |  Total | Progress | Gated on                          |
-| ----------------------- | -----: | -----: | -------- | --------------------------------- |
-| M0 Foundation           |     13 |     14 | 🟢 ~93%  | simulator sign-off (F24-014)      |
-| M1 Route & Deep Links   |      8 |     14 | 🟡 ~57%  | Uber developer app (founder)      |
-| M2 Taxi Fare Engine     |      7 |     10 | 🟡 70%   | Berlin/München tariffs (founders) |
-| M3 Accounts & Favorites |      9 |      9 | 🟢 100%  | —                                 |
-| M4 QA & Beta            |      0 |      7 | ⚪ 0%    | store accounts, devices           |
-| Gate: Live Providers    |      1 |      3 | 🟠 ~33%  | partnership outreach              |
-| Business Track          |      0 |      6 | ⚪ 0%    | founder/legal                     |
-| **Total**               | **38** | **63** | **~60%** |                                   |
+| Milestone               |   Done | In review |  Total | Progress | Gated on                                        |
+| ----------------------- | -----: | --------: | -----: | -------- | ----------------------------------------------- |
+| M0 Foundation           |     13 |         0 |     14 | 🟢 ~93%  | walkthrough on devices (F24-014)                |
+| M1 Route & Deep Links   |     12 |         0 |     14 | 🟢 ~86%  | Uber developer app (F24-104), devices (F24-112) |
+| M2 Taxi Fare Engine     |      7 |         3 |     10 | 🟡 70%   | tariff review by both founders                  |
+| M3 Accounts & Favorites |      9 |         0 |      9 | 🟢 100%  | —                                               |
+| M4 QA & Beta            |      1 |         0 |      7 | 🟠 ~14%  | Expo account, store accounts, legal, devices    |
+| Gate: Live Providers    |      2 |         0 |      3 | 🟡 ~67%  | partnership outreach                            |
+| Business Track          |      0 |         0 |      6 | ⚪ 0%    | founder/legal                                   |
+| **Total**               | **44** |     **3** | **63** | **~70%** |                                                 |
 
-### What works today
+### Open PRs
 
-- **Comparison core** — `POST /v1/quotes/compare` fans out to providers, merges and sorts by price or pickup ETA; every quote carries `source` and `retrievedAt`; missing values sort last and are never fabricated.
-- **Maps (server-side)** — a Google Maps gateway: Places autocomplete/details proxy with rate limiting and session tokens, and Routes distance/duration with a TTL cache. Keys never leave the server.
-- **Taxi fare engine** — versioned, immutable tariffs in PostgreSQL, a pure fare calculator returning a min–max range, and Berlin/München city resolution from coarse boundaries. Real tariff numbers are a founder decision (held).
-- **App-launch providers** — Uber, Bolt and FREENOW open in their own app with the trip pre-filled; no live price (no partnership yet).
-- **Accounts (own auth)** — Apple and Google sign-in verified via JWKS, a self-issued Fahr24 JWT, and an `AuthGuard` that rejects guests and revoked (deleted) accounts. No auth vendor; no passwords stored.
+| PR   | Task    | What it does                                                                                     | Waiting on                                   |
+| ---- | ------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| #107 | F24-204 | Official München tariff (since 2026-07-01, plus the prior version), golden cases, tariff seeding | review by both founders (draft)              |
+| #108 | F24-203 | Official Berlin tariff (in force since 2022-12-20), golden cases                                 | review by both founders (draft), after #107  |
+| #110 | F24-210 | Tariff maintenance runbook and two-founder review checklist                                      | after #107 and #108                          |
+| #121 | F24-B05 | Draft GDPR processing register and processor/DPA list, built from the code (draft)               | founders and a lawyer complete the TBDs      |
+| #122 | F24-406 | Draft store listing (de, en) with a claims checklist mapped to the code (draft)                  | founders: category, rating, URLs, final copy |
+
+### What works today (on `main`)
+
+- **Comparison core** — `POST /v1/quotes/compare` fans out to providers, merges and sorts by price or pickup ETA, and returns the route distance and duration (one Google call per search). Every quote carries `source` and `retrievedAt`; missing values sort last and are never fabricated.
+- **Maps (server-side)** — a Google Maps gateway: Places autocomplete/details proxy and Routes distance/duration with a TTL cache, per-IP rate limits and a 5 s timeout. Keys never leave the server.
+- **Taxi fare engine** — versioned, immutable tariffs in PostgreSQL, a pure fare calculator returning a min–max range, and Berlin/München city resolution. The official tariff numbers are in review (#107, #108); until they are merged, no real taxi estimate is shown.
+- **Provider links** — Bolt and FREENOW open their own app or website, or the store page (no trip pre-fill: neither documents one; no live price). Uber opens with pickup and destination pre-filled through its documented universal link, behind `FAHR24_ENABLE_UBER_DEEPLINK` (off by default; needs the Uber `client_id`, F24-104).
+- **Accounts (own auth)** — Apple and Google sign-in verified via JWKS, a self-issued Fahr24 JWT, and an `AuthGuard` that rejects guests and deleted accounts. No auth vendor; no passwords stored.
 - **Favorites** — Home / Work / Saved, owned per user (IDOR-safe) with quick-fill into search.
 - **GDPR** — consent and audit logging, data export, and account deletion with cascading erasure.
 - **Connection manager** — a compliant OAuth2 + PKCE + CSRF skeleton; a mock provider completes the flow while Uber/Bolt/FREENOW stay disabled with an explanation. No ride-platform credentials are ever collected.
-- **Mobile** — search with address autocomplete and current location, results and offer detail, sign-in / account / delete-account, favorites, and a connected-accounts screen. de/en throughout.
+- **Mobile** — search with address autocomplete and current location; results with a route card, provider cards (open the app, else the store) and "copy addresses"; empty, error, timeout and offline states with retry; offer detail; sign-in, account and delete-account; favorites; connected accounts. de/en throughout.
+- **Security** — the [2026-12-18 review](docs/security/2026-12-18-review.md) is done: both High findings and six Low ones are fixed (https-only external links, rate limits on paid Google calls, security headers, 413 for large bodies, Android backup off, dependency audit down to 2 moderate build-tool findings).
+- **Developer and beta tooling** — `pnpm dev:api` runs the API locally; EAS Build profiles for Android and iOS ([runbook](docs/mobile/eas-build.md), [ADR-0011](docs/adr/0011-eas-build.md)); a [walkthrough checklist](docs/planning/VERTICAL_SLICE_CHECKLIST.md), a [device matrix](docs/research/device-matrix-provider-links.md) and a beta feedback form with a [tester guide](docs/beta/TESTER_GUIDE.md).
 
 ### Held for founder / business decisions
 
-- **Uber developer app** (F24-104) → unblocks the M1 route card and deep-link flow (F24-105/109–112).
-- **Official Berlin & München taxi tariffs** (F24-203/204 — official source URLs + both founders) → activates real taxi estimates (F24-210).
-- **Business track** — domain, DPMA trademark, Google Cloud + restricted Maps keys, Apple/Google developer accounts, GDPR register, business model.
-- **M4** — legal package, error monitoring, store/beta pipelines, device test matrix, and the end-to-end simulator sign-off.
+- **Expo account** (F24-403) → `eas login` and `eas init` by the owner, EAS environment variables, then the first Android preview build ([runbook](docs/mobile/eas-build.md)).
+- **Devices** → the walkthrough (F24-014) and the device matrix (F24-112), which also answers whether Uber needs `client_id`.
+- **Uber developer app** (F24-104) → provides `UBER_CLIENT_ID` to turn on the Uber link.
+- **Tariff review** — both founders check #107 (München) and #108 (Berlin) against the official texts, including the judgment calls listed in each PR. A human browser check of the consolidated Berlin ordinance on gesetze.berlin.de is still open.
+- **Security decisions** — F-03, F-04 (hosting and `trust proxy`, needs an ADR), F-05, F-14 and F-15, tracked in #125.
+- **Business and M4** — domain, DPMA trademark, Google Cloud + restricted Maps keys, Apple/Google developer accounts, GDPR register (draft #121), store listing (draft #122), legal package, error monitoring (needs the Sentry DPA), business model, channel for beta testers without GitHub.
 
 ### Verification
 
-All packages green on `main`: **512 passing tests** (mobile 168, api 252, contracts 32, provider-sdk 28, fare-calculator 23, comparison-engine 9), plus 12 database-gated tests that run in CI against PostgreSQL. `expo export` bundles the mobile app. No secrets, Google Maps keys or ride-platform credentials are stored anywhere in the repo.
+All packages green on `main` (2026-12-19): **603 passing tests** (api 279, mobile 213, provider-sdk 46, contracts 33, fare-calculator 23, comparison-engine 9), plus 12 database-gated tests that run in CI against PostgreSQL.
 
 ## Contributing
 

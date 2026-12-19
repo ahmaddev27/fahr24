@@ -4,7 +4,7 @@
 
 Design basis: [`docs/superpowers/specs/2026-12-15-fahr24-mvp-design.md`](../superpowers/specs/2026-12-15-fahr24-mvp-design.md). Decisions: [`docs/adr`](../adr/README.md).
 
-> **Live progress** (updated 2026-12-16): 38/63 tasks ≈ 60% — M0 13/14, M1 8/14, M2 7/10, **M3 9/9 complete**, M4 0/7, Gate 1/3, Business 0/6. The live progress table and what-works-today list live in the [root README status section](../../README.md#project-status--progress); GitHub issue state is authoritative. Auth approach decided as **own self-hosted auth** (not a vendor) per [ADR-0009](../adr/0009-auth-provider-supabase-vs-auth0.md).
+> **Live progress** (updated 2026-12-19): 44/63 tasks merged ≈ 70%, 47/63 ≈ 75% with the tariff PRs — M0 13/14, M1 12/14, M2 7/10 (+3 in review), **M3 9/9 complete**, M4 1/7, Gate 2/3, Business 0/6. The live progress table and what-works-today list live in the [root README status section](../../README.md#project-status--progress); GitHub issue state is authoritative. Auth approach decided as **own self-hosted auth** (not a vendor) per [ADR-0009](../adr/0009-auth-provider-supabase-vs-auth0.md).
 
 ## 1. Phases and milestones
 
