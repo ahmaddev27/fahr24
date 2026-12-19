@@ -53,4 +53,12 @@ describe.skipIf(!url)('PrismaFavoritesRepository (PostgreSQL)', () => {
     await repo.create(a, { ...place, label: 'SAVED' });
     await repo.create(a, { ...place, label: 'SAVED' });
   });
+
+  it('counts only the owner rows', async () => {
+    const [beforeA, beforeB] = [await repo.countByOwner(a), await repo.countByOwner(b)];
+    await repo.create(a, { ...place, label: 'SAVED' });
+    expect(await repo.countByOwner(a)).toBe(beforeA + 1);
+    expect(await repo.countByOwner(b)).toBe(beforeB);
+    expect(await repo.countByOwner('no-such-user')).toBe(0);
+  });
 });

@@ -1,12 +1,13 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
 import type { AuthorizeResponse, Connection, ConnectionsListResponse } from '@fahr24/contracts';
 import { AuthGuard, AuthUserId } from '../auth/auth.guard';
+import { UserWriteRateLimitGuard } from '../write-limit/user-write-rate-limit.guard';
 import { AuthorizeRequestDto, CallbackRequestDto } from './connections.dto';
 import { ConnectionsService } from './connections.service';
 
 /** Thin: the owner comes only from the verified token. Never log bodies: they carry the OAuth code and state. */
 @Controller('v1/connections')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, UserWriteRateLimitGuard)
 export class ConnectionsController {
   constructor(private readonly connections: ConnectionsService) {}
 

@@ -6,7 +6,8 @@ import { AuthModule } from '../auth/auth.module';
 import { FavoritesController } from './favorites.controller';
 import { PrismaFavoritesRepository } from './prisma-favorites.repository';
 import { FavoritesService } from './favorites.service';
-import { FAVORITES_REPOSITORY } from './favorites.tokens';
+import { WriteLimitModule } from '../write-limit/write-limit.module';
+import { FAVORITES_MAX_PER_USER, FAVORITES_REPOSITORY } from './favorites.tokens';
 
 /** Favorites need the database; without DATABASE_URL the routes answer 503 rather than using memory. */
 export function buildFavoritesRepository(env: Env): PrismaFavoritesRepository | null {
@@ -16,11 +17,16 @@ export function buildFavoritesRepository(env: Env): PrismaFavoritesRepository | 
 }
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, WriteLimitModule],
   controllers: [FavoritesController],
   providers: [
     FavoritesService,
     { provide: FAVORITES_REPOSITORY, useFactory: buildFavoritesRepository, inject: [APP_CONFIG] },
+    {
+      provide: FAVORITES_MAX_PER_USER,
+      useFactory: (env: Env) => env.FAVORITES_MAX_PER_USER,
+      inject: [APP_CONFIG],
+    },
   ],
 })
 export class FavoritesModule {}

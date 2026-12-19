@@ -12,7 +12,7 @@ import type { AuthGateway } from './auth.types';
 import type { UserRepository } from './user.repository';
 
 const BEARER = /^Bearer\s+(\S+)$/i;
-type AuthedRequest = Request & { authUserId?: string };
+export type AuthedRequest = Request & { authUserId?: string };
 
 /**
  * Rejects guests with 401 so protected routes never silently degrade to anonymous access.

@@ -87,6 +87,16 @@ export const EnvSchema = z.object({
     emptyToUndefined,
     z.coerce.number().int().min(1).optional(),
   ),
+  // Abuse limits for signed-in users (F-14). Writes share one per-user budget; the cap is per user.
+  FAVORITES_MAX_PER_USER: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).max(1000).default(50),
+  ),
+  WRITE_RATE_LIMIT_MAX: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).default(60)),
+  WRITE_RATE_LIMIT_WINDOW_SECONDS: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).default(60),
+  ),
   // Own auth (ADR-0009). All optional: without AUTH_JWT_SECRET every caller stays a guest.
   AUTH_JWT_SECRET: optionalSecret,
   AUTH_JWT_TTL_SECONDS: z.preprocess(
