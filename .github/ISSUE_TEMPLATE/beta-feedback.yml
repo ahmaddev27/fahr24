@@ -1,7 +1,7 @@
 name: Beta feedback
 description: Report a problem or give feedback about the Fahr24 beta app
 title: '[Beta] '
-labels: ['beta-feedback']
+labels: ['phase:4-beta']
 body:
   - type: markdown
     attributes:

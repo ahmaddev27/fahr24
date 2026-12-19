@@ -45,4 +45,4 @@ TestFlight has built-in feedback: take a screenshot in the app, or open the app'
 
 ## What happens next
 
-We read every report. Issues with the `beta-feedback` label are triaged by the team. You may get follow-up questions in the issue.
+We read every report. Issues with the `phase:4-beta` label are triaged by the team. You may get follow-up questions in the issue.
