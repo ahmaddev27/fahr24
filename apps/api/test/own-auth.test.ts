@@ -196,6 +196,16 @@ describe('own auth endpoints', () => {
     expect(ErrorEnvelope.parse(res.body).error.code).toBe('RATE_LIMITED');
   });
 
+  it('a verifier infrastructure failure is a generic 500, not 401 INVALID_TOKEN', async () => {
+    vi.spyOn(verifier, 'verify').mockRejectedValueOnce(new Error('db down'));
+    const http = await boot();
+    const res = await http
+      .post('/v1/auth/apple')
+      .send({ idToken: APPLE_TOKEN, nonce: NONCE })
+      .expect(500);
+    expect(ErrorEnvelope.parse(res.body).error.code).not.toBe('INVALID_TOKEN');
+  });
+
   it('never logs tokens, the secret or the email', async () => {
     const out: string[] = [];
     const spies = [process.stdout, process.stderr].map((s) =>
@@ -404,6 +414,29 @@ describe('JwksSocialTokenVerifier (offline, injected keys)', () => {
         verifier.verify(provider, await bound({}, issuer), NONCE),
       ).resolves.toMatchObject({ provider });
     });
+  });
+
+  it('lets a nonce store outage propagate instead of mapping it to an invalid token', async () => {
+    const { publicKey, privateKey } = await generateKeyPair('RS256');
+    const outage = new Error('connection refused');
+    const failingStore = {
+      consume: async (): Promise<boolean> => {
+        throw outage;
+      },
+    };
+    const verifier = new JwksSocialTokenVerifier(
+      { apple: ['com.fahr24.app'], google: ['g1'] },
+      failingStore,
+      { apple: async () => publicKey, google: async () => publicKey },
+    );
+    const token = await new SignJWT({ nonce: hashNonce(NONCE) })
+      .setProtectedHeader({ alg: 'RS256' })
+      .setIssuer(APPLE.iss)
+      .setAudience(APPLE.aud)
+      .setSubject('sub-1')
+      .setExpirationTime('5m')
+      .sign(privateKey);
+    await expect(verifier.verify('apple', token, NONCE)).rejects.toBe(outage);
   });
 
   it('keeps a consumed nonce no longer than the token lives', async () => {

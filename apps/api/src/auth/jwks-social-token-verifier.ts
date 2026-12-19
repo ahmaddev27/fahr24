@@ -58,15 +58,25 @@ export class JwksSocialTokenVerifier implements SocialTokenVerifier {
   ): Promise<VerifiedIdentity> {
     const audience = [...this.clientIds[provider]];
     if (audience.length === 0) throw new InvalidSocialTokenError();
+    const payload = await this.verifyToken(provider, idToken, audience);
+    const identity = this.toIdentity(provider, payload);
+    // Outside the token try/catch: a store outage must surface as a 5xx, not as a bad token.
+    await this.consumeNonce(payload, nonce);
+    return identity;
+  }
+
+  private async verifyToken(
+    provider: AuthProviderId,
+    idToken: string,
+    audience: string[],
+  ): Promise<JWTPayload> {
     try {
       const { payload } = await jwtVerify(idToken, this.keys[provider], {
         issuer: ISSUERS[provider],
         audience,
         algorithms: ['RS256'],
       });
-      const identity = this.toIdentity(provider, payload);
-      await this.consumeNonce(payload, nonce);
-      return identity;
+      return payload;
     } catch {
       throw new InvalidSocialTokenError();
     }
