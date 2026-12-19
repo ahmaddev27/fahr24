@@ -136,6 +136,14 @@ All packages green on `main`: **512 passing tests** (mobile 168, api 252, contra
 
 One issue, one branch, one PR. Conventional Commits. Run lint, typecheck and tests before opening a PR. Phases, milestones and working agreements: [docs/planning/ROADMAP.md](docs/planning/ROADMAP.md). The task sheet is [docs/planning/tasks.csv](docs/planning/tasks.csv).
 
+## API (local)
+
+```bash
+NODE_ENV=development FAHR24_ENABLE_DEMO_PROVIDER=true pnpm dev:api   # http://localhost:3000/health
+```
+
+Runs `apps/api/src/main.ts` from source through a small SWC loader (`apps/api/scripts/ts-loader.mjs`), because NestJS DI needs decorator metadata that `tsx` does not emit. No build step. Set `HOST=127.0.0.1` to bind to this machine only. Without `DATABASE_URL` the API still boots; search and compare work.
+
 ## Mobile
 
 ```bash

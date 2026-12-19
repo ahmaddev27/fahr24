@@ -51,6 +51,7 @@ export class AutocompleteController {
   private token: string | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private sequence = 0;
+  private failedSelection: PlacePredictionDto | null = null;
   private readonly listeners = new Set<() => void>();
   private readonly debounceMs: number;
   private readonly createToken: () => string;
@@ -93,6 +94,7 @@ export class AutocompleteController {
     });
     if (run !== this.sequence) return;
     if (result.status === 'error') {
+      this.failedSelection = prediction;
       this.update({ ...this.state, resolving: false, status: 'error', errorKind: result.kind });
       return;
     }
@@ -100,6 +102,16 @@ export class AutocompleteController {
     this.token = null; // session ends with a successful details call
     this.update({ ...INITIAL, query: prediction.description, selected });
     this.options.onSelect?.(selected);
+  }
+
+  /** Repeats whatever failed last (the details call or the search); a no-op without an error. */
+  async retry(): Promise<void> {
+    if (this.state.status !== 'error') return;
+    if (this.failedSelection) return this.select(this.failedSelection);
+    this.cancelPending();
+    const run = this.sequence;
+    this.update({ ...this.state, status: 'loading', errorKind: null });
+    await this.search(this.state.query, run);
   }
 
   /** Shows an already-resolved place (e.g. a favorite) without a Places session or onSelect callback. */
@@ -132,6 +144,7 @@ export class AutocompleteController {
   private cancelPending(): void {
     clearTimeout(this.timer);
     this.sequence += 1;
+    this.failedSelection = null;
   }
 
   private update(next: AutocompleteState): void {

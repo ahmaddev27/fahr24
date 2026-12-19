@@ -141,6 +141,15 @@ describe('CompareResponse', () => {
   it('accepts valid', () => {
     expect(CompareResponse.safeParse(res).success).toBe(true);
   });
+  it('accepts an optional route summary and rejects a malformed one', () => {
+    const route = { distanceMeters: 8200, durationSeconds: 1260 };
+    expect(CompareResponse.safeParse({ ...res, route }).success).toBe(true);
+    expect(CompareResponse.safeParse({ ...res, route: null }).success).toBe(true);
+    expect(
+      CompareResponse.safeParse({ ...res, route: { distanceMeters: -1, durationSeconds: 1 } })
+        .success,
+    ).toBe(false);
+  });
   it('rejects non-ISO date, invalid option, missing warnings', () => {
     expect(CompareResponse.safeParse({ ...res, retrievedAt: 'now' }).success).toBe(false);
     expect(

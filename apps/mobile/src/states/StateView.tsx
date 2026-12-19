@@ -1,0 +1,76 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useLocale } from '../i18n/LocaleProvider';
+import { colors, radius, spacing, typography } from '../theme/tokens';
+import { describeErrorState, retryAction } from './errorState';
+
+export type StateViewProps =
+  { type: 'empty'; message: string } | { type: 'error'; kind: string; onRetry?: () => void };
+
+/** One screen-level state (empty or error) shared by every screen that loads remote data. */
+export function StateView(props: StateViewProps) {
+  const { t } = useLocale();
+  if (props.type === 'empty') {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.message}>{props.message}</Text>
+      </View>
+    );
+  }
+  const { variant } = describeErrorState(props.kind);
+  const retry = retryAction(props.kind, props.onRetry);
+  return (
+    <View style={styles.container} accessible accessibilityRole="alert">
+      <Text style={styles.title}>{t(`states.${variant}.title`)}</Text>
+      <Text style={styles.message}>{t(`states.${variant}.message`)}</Text>
+      {retry && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('states.retry')}
+          accessibilityHint={t('states.retryHint')}
+          onPress={retry}
+          style={styles.button}
+        >
+          <Text style={styles.buttonText}>{t('states.retry')}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+/** Compact variant for inline fields; same mapping, no raw text. */
+export function InlineError({ kind, onRetry }: { kind: string; onRetry?: () => void }) {
+  const { t } = useLocale();
+  const { variant } = describeErrorState(kind);
+  const retry = retryAction(kind, onRetry);
+  return (
+    <View accessible accessibilityRole="alert" style={styles.inline}>
+      <Text style={styles.inlineText}>{t(`states.${variant}.message`)}</Text>
+      {retry && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('states.retry')}
+          onPress={retry}
+        >
+          <Text style={styles.inlineRetry}>{t('states.retry')}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: spacing.lg, gap: spacing.md, justifyContent: 'center' },
+  title: { fontSize: typography.title, fontWeight: '700', color: colors.text },
+  message: { fontSize: typography.body, color: colors.textMuted },
+  button: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+  },
+  buttonText: { fontSize: typography.body, fontWeight: '600', color: colors.onPrimary },
+  inline: { gap: spacing.xs },
+  inlineText: { fontSize: typography.caption, color: colors.error },
+  inlineRetry: { fontSize: typography.caption, fontWeight: '700', color: colors.text },
+});

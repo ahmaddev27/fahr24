@@ -7,6 +7,13 @@ export const RouteEstimateRequest = z.object({
 });
 export type RouteEstimateRequest = z.infer<typeof RouteEstimateRequest>;
 
+/** Distance and duration of the searched trip, as shown on the mobile route card. */
+export const RouteSummary = z.object({
+  distanceMeters: z.number().int().nonnegative(),
+  durationSeconds: z.number().int().nonnegative(),
+});
+export type RouteSummary = z.infer<typeof RouteSummary>;
+
 export const RouteEstimateSource = z.enum(['GOOGLE_MAPS', 'IN_MEMORY']);
 export type RouteEstimateSource = z.infer<typeof RouteEstimateSource>;
 

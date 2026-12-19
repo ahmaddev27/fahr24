@@ -14,3 +14,9 @@ export {
   DisabledAuthorizedApiProvider,
 } from './authorized-api-provider';
 export type { AuthorizedApiCapabilities, AuthorizedApiProvider } from './authorized-api-provider';
+export {
+  UberDeepLinkProvider,
+  buildUberDeepLink,
+  createUberDeepLinkProviderIfEnabled,
+} from './uber-deep-link-provider';
+export type { UberDeepLinkEnv, UberDeepLinkOptions } from './uber-deep-link-provider';

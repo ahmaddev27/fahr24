@@ -1,0 +1,84 @@
+name: Beta feedback
+description: Report a problem or give feedback about the Fahr24 beta app
+title: '[Beta] '
+labels: ['phase:4-beta']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing Fahr24.
+
+        **Privacy warning. Do NOT include any of the following in this issue, in screenshots or in attachments:**
+        - home or other real addresses, or coordinates
+        - email addresses or names of other people
+        - passwords, codes (OTP), cookies or tokens of any ride platform (Uber, Bolt, FREENOW) or of any other account
+        - payment data (card numbers, IBAN, PayPal, receipts)
+
+        Use public landmarks (for example "Brandenburger Tor to Alexanderplatz") instead. Crop or blur screenshots. Fahr24 never asks you for ride-platform passwords or codes.
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Version and build from the TestFlight or Play beta page, or Settings in the app.
+      placeholder: '0.1.0 (12)'
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - iOS
+        - Android
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version
+      placeholder: 'iOS 18.2 or Android 15'
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: 'iPhone 15, Pixel 8, Samsung Galaxy S23'
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe what you saw. Do not paste addresses, coordinates or emails.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the app
+        2. ...
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag images here. Check that they show no addresses, coordinates, emails, ride-platform data or payment data. Crop or blur first.
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy-check
+    attributes:
+      label: Privacy check
+      options:
+        - label: I did not include addresses, coordinates, emails, ride-platform passwords or codes, or payment data.
+          required: true

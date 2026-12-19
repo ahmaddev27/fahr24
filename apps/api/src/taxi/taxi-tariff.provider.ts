@@ -27,13 +27,14 @@ export class TaxiTariffProvider implements QuoteProvider {
     return { liveQuotes: false, pickupEta: false, fareEstimate: true, deepLink: false };
   }
 
-  async quote({ pickup, destination }: QuoteInput): Promise<Quote[]> {
+  async quote({ pickup, destination, route: given }: QuoteInput): Promise<Quote[]> {
     const city = this.cityOf(pickup);
     if (!city) return [];
     const now = this.now();
     const tariff = await this.tariffs.findActive(city, now);
     if (!tariff) return [];
-    const route = await this.maps.estimateRoute(pickup, destination);
+    if (given === null) return [];
+    const route = given ?? (await this.maps.estimateRoute(pickup, destination));
     return [this.toQuote(tariff, route, now)];
   }
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { getPlacesClient, type PlacesClient } from '../api/places';
 import { useLocale } from '../i18n/LocaleProvider';
+import { InlineError } from '../states/StateView';
 import { colors, radius, spacing, typography } from '../theme/tokens';
 import { AutocompleteController, type SelectedPlace } from './autocompleteController';
 
@@ -53,7 +54,7 @@ export function AddressAutocompleteField({
       {(state.status === 'loading' || state.resolving) && <ActivityIndicator />}
       {state.status === 'empty' && <Text style={styles.muted}>{t('search.address.empty')}</Text>}
       {state.status === 'error' && (
-        <Text style={styles.error}>{t(`results.errors.${state.errorKind ?? 'server'}`)}</Text>
+        <InlineError kind={state.errorKind ?? 'server'} onRetry={() => void controller.retry()} />
       )}
       {state.selected && <Text style={styles.muted}>{t('search.address.selected')}</Text>}
       {state.predictions.map((prediction) => (

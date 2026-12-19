@@ -198,3 +198,45 @@ describe('generateSessionToken', () => {
     expect(generateSessionToken()).not.toBe(a);
   });
 });
+
+describe('retry', () => {
+  it('re-runs a failed autocomplete search with the same session token', async () => {
+    const autocomplete = vi
+      .fn()
+      .mockResolvedValueOnce({ status: 'error', kind: 'network' })
+      .mockResolvedValueOnce({ status: 'success', predictions: [prediction] });
+    const { controller } = setup(fakeClient({ autocomplete }));
+    controller.setQuery('Alex');
+    await vi.advanceTimersByTimeAsync(300);
+    expect(controller.getState()).toMatchObject({ status: 'error', errorKind: 'network' });
+    await controller.retry();
+    expect(autocomplete).toHaveBeenLastCalledWith({
+      query: 'Alex',
+      sessionToken: 'token-1-abcdefgh',
+    });
+    expect(controller.getState()).toMatchObject({ status: 'success', errorKind: null });
+  });
+
+  it('re-resolves the picked prediction after a failed details call', async () => {
+    const placeDetails = vi
+      .fn()
+      .mockResolvedValueOnce({ status: 'error', kind: 'timeout' })
+      .mockResolvedValueOnce({ status: 'success', location });
+    const { controller, onSelect } = setup(fakeClient({ placeDetails }));
+    controller.setQuery('Alex');
+    await vi.advanceTimersByTimeAsync(300);
+    await controller.select(prediction);
+    expect(controller.getState().status).toBe('error');
+    await controller.retry();
+    expect(placeDetails).toHaveBeenCalledTimes(2);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(controller.getState().selected).not.toBeNull();
+  });
+
+  it('does nothing when there is no error', async () => {
+    const client = fakeClient();
+    const { controller } = setup(client);
+    await controller.retry();
+    expect(client.autocomplete).not.toHaveBeenCalled();
+  });
+});

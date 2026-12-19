@@ -7,7 +7,8 @@ export const messages = {
     app: { name: 'Fahr24', tagline: 'Taxi und Mitfahrdienste vergleichen' },
     home: {
       title: 'Willkommen bei Fahr24',
-      intro: 'Vergleiche Preise und Wartezeiten für Berlin und München.',
+      intro:
+        'Taxi-Preisschätzungen für Berlin und München vergleichen und Fahrdienst-Apps direkt öffnen.',
       openSettings: 'Einstellungen',
       openSearch: 'Fahrten vergleichen',
     },
@@ -37,15 +38,66 @@ export const messages = {
         'Dein Konto und deine Favoriten werden dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.',
       deleteConfirm: 'Endgültig löschen',
       cancel: 'Abbrechen',
-      errors: {
-        providerFailed: 'Die Anmeldung beim Anbieter ist fehlgeschlagen. Bitte erneut versuchen.',
-        network: 'Keine Verbindung. Bitte Internetverbindung prüfen und erneut versuchen.',
-        timeout: 'Die Anfrage hat zu lange gedauert. Bitte erneut versuchen.',
-        unauthorized: 'Die Anmeldung wurde abgelehnt. Bitte erneut versuchen.',
-        validation: 'Die Anmeldung konnte nicht verarbeitet werden. Bitte erneut versuchen.',
-        server: 'Der Server hat einen Fehler gemeldet. Bitte später erneut versuchen.',
-        invalidResponse:
-          'Die Antwort konnte nicht verarbeitet werden. Bitte später erneut versuchen.',
+    },
+    states: {
+      retry: 'Erneut versuchen',
+      retryHint: 'Lädt die Daten erneut',
+      offline: {
+        title: 'Keine Verbindung',
+        message: 'Bitte prüfe deine Internetverbindung und versuche es erneut.',
+      },
+      timeout: {
+        title: 'Das dauert zu lange',
+        message: 'Die Anfrage hat zu lange gedauert. Bitte versuche es erneut.',
+      },
+      server: {
+        title: 'Dienst nicht verfügbar',
+        message: 'Der Dienst ist gerade nicht erreichbar. Bitte versuche es später erneut.',
+      },
+      validation: {
+        title: 'Ungültige Angaben',
+        message: 'Die Angaben konnten nicht verarbeitet werden. Bitte prüfe deine Eingaben.',
+      },
+      invalidResponse: {
+        title: 'Unerwartete Antwort',
+        message: 'Die Antwort konnte nicht verarbeitet werden. Bitte versuche es später erneut.',
+      },
+      unauthorized: {
+        title: 'Anmeldung erforderlich',
+        message: 'Bitte melde dich erneut an.',
+      },
+      labelTaken: {
+        title: 'Eintrag bereits vorhanden',
+        message:
+          'Für Zuhause und Arbeit ist nur ein Eintrag möglich. Entferne zuerst den bestehenden.',
+      },
+      disabled: {
+        title: 'Nicht verfügbar',
+        message: 'Favoriten sind derzeit nicht verfügbar.',
+      },
+      notFound: {
+        title: 'Nicht gefunden',
+        message: 'Dieser Favorit existiert nicht mehr.',
+      },
+      providerUnavailable: {
+        title: 'Anbieter nicht verfügbar',
+        message: 'Dieser Anbieter ist nicht verfügbar.',
+      },
+      providerFailed: {
+        title: 'Anmeldung fehlgeschlagen',
+        message: 'Die Anmeldung beim Anbieter ist fehlgeschlagen. Bitte erneut versuchen.',
+      },
+      browserFailed: {
+        title: 'Weiterleitung fehlgeschlagen',
+        message: 'Die Weiterleitung konnte nicht geöffnet werden.',
+      },
+      cancelled: {
+        title: 'Abgebrochen',
+        message: 'Abgebrochen.',
+      },
+      generic: {
+        title: 'Etwas ist schiefgelaufen',
+        message: 'Das hat nicht geklappt. Bitte versuche es erneut.',
       },
     },
     search: {
@@ -82,14 +134,6 @@ export const messages = {
       title: 'Ergebnisse',
       loading: 'Angebote werden geladen …',
       empty: 'Keine Angebote gefunden.',
-      errors: {
-        network: 'Keine Verbindung. Bitte Internetverbindung prüfen und erneut versuchen.',
-        timeout: 'Die Anfrage hat zu lange gedauert. Bitte erneut versuchen.',
-        validation: 'Die Suchangaben sind ungültig. Bitte Start und Ziel prüfen.',
-        server: 'Der Dienst ist gerade nicht verfügbar. Bitte später erneut versuchen.',
-        invalidResponse:
-          'Die Antwort konnte nicht verarbeitet werden. Bitte später erneut versuchen.',
-      },
       back: 'Neue Suche',
       noPrice: 'Kein Preis',
       etaUnavailable: 'Nicht verfügbar',
@@ -101,6 +145,28 @@ export const messages = {
       retrievedAtLabel: 'Abgerufen',
       demoBanner:
         'DEMO: Diese Daten sind synthetisch und stellen keine echten Preise oder Wartezeiten dar.',
+      route: {
+        title: 'Strecke',
+        distance: 'Entfernung',
+        duration: 'Fahrzeit',
+        accessibility: 'Strecke: %{distance}, Fahrzeit %{duration}',
+      },
+      action: {
+        open: 'In der App öffnen',
+        openLabel: 'Anbieter %{provider} öffnen',
+        copy: 'Adressen kopieren',
+        copyLabel: 'Abhol- und Zielort in die Zwischenablage kopieren',
+        copied: 'Kopiert',
+        copyFailed: 'Kopieren nicht möglich',
+        openFailed: 'Der Anbieter konnte nicht geöffnet werden.',
+        noPrice: 'Kein Preis von Fahr24. Der Preis steht in der App des Anbieters.',
+      },
+      copy: {
+        pickup: 'Abholung',
+        destination: 'Ziel',
+        currentLocation: 'Aktueller Standort',
+        coordinatesOnly: 'Koordinaten, keine Adresse',
+      },
       kind: { FIXED: 'Festpreis', ESTIMATE: 'Schätzung', RANGE: 'Preisspanne' },
       availability: {
         AVAILABLE: 'Verfügbar',
@@ -159,17 +225,6 @@ export const messages = {
         bolt: 'Noch nicht verfügbar: Es gibt noch keine Partnerschaft mit Bolt.',
         freenow: 'Noch nicht verfügbar: Es gibt noch keine Partnerschaft mit FREENOW.',
       },
-      errors: {
-        network: 'Keine Verbindung. Bitte später erneut versuchen.',
-        timeout: 'Die Anfrage hat zu lange gedauert.',
-        validation: 'Die Anfrage wurde abgelehnt.',
-        server: 'Serverfehler. Bitte später erneut versuchen.',
-        invalidResponse: 'Unerwartete Antwort vom Server.',
-        unauthorized: 'Bitte melde dich erneut an.',
-        providerUnavailable: 'Dieser Anbieter ist nicht verfügbar.',
-        browserFailed: 'Die Weiterleitung konnte nicht geöffnet werden.',
-        cancelled: 'Abgebrochen.',
-      },
     },
     favorites: {
       title: 'Favoriten',
@@ -210,7 +265,7 @@ export const messages = {
     app: { name: 'Fahr24', tagline: 'Compare taxi and ride-hailing options' },
     home: {
       title: 'Welcome to Fahr24',
-      intro: 'Compare prices and pickup times for Berlin and Munich.',
+      intro: 'Compare taxi fare estimates for Berlin and Munich and open ride apps directly.',
       openSettings: 'Settings',
       openSearch: 'Compare rides',
     },
@@ -239,14 +294,65 @@ export const messages = {
         'Your account and favorites will be deleted permanently. This cannot be undone.',
       deleteConfirm: 'Delete permanently',
       cancel: 'Cancel',
-      errors: {
-        providerFailed: 'Signing in with the provider failed. Please try again.',
-        network: 'No connection. Please check your internet connection and try again.',
-        timeout: 'The request took too long. Please try again.',
-        unauthorized: 'Sign-in was rejected. Please try again.',
-        validation: 'The sign-in could not be processed. Please try again.',
-        server: 'The server reported an error. Please try again later.',
-        invalidResponse: 'The response could not be processed. Please try again later.',
+    },
+    states: {
+      retry: 'Try again',
+      retryHint: 'Reloads the data',
+      offline: {
+        title: 'No connection',
+        message: 'Please check your internet connection and try again.',
+      },
+      timeout: {
+        title: 'This is taking too long',
+        message: 'The request took too long. Please try again.',
+      },
+      server: {
+        title: 'Service unavailable',
+        message: 'The service is not reachable right now. Please try again later.',
+      },
+      validation: {
+        title: 'Invalid details',
+        message: 'The details could not be processed. Please check your input.',
+      },
+      invalidResponse: {
+        title: 'Unexpected response',
+        message: 'The response could not be processed. Please try again later.',
+      },
+      unauthorized: {
+        title: 'Sign-in required',
+        message: 'Please sign in again.',
+      },
+      labelTaken: {
+        title: 'Entry already exists',
+        message: 'Only one Home and one Work entry is allowed. Remove the existing one first.',
+      },
+      disabled: {
+        title: 'Not available',
+        message: 'Favorites are currently unavailable.',
+      },
+      notFound: {
+        title: 'Not found',
+        message: 'This favorite no longer exists.',
+      },
+      providerUnavailable: {
+        title: 'Provider unavailable',
+        message: 'This provider is not available.',
+      },
+      providerFailed: {
+        title: 'Sign-in failed',
+        message: 'Signing in with the provider failed. Please try again.',
+      },
+      browserFailed: {
+        title: 'Redirect failed',
+        message: 'The redirect could not be opened.',
+      },
+      cancelled: {
+        title: 'Cancelled',
+        message: 'Cancelled.',
+      },
+      generic: {
+        title: 'Something went wrong',
+        message: 'That did not work. Please try again.',
       },
     },
     search: {
@@ -282,13 +388,6 @@ export const messages = {
       title: 'Results',
       loading: 'Loading options …',
       empty: 'No options found.',
-      errors: {
-        network: 'No connection. Please check your internet connection and try again.',
-        timeout: 'The request took too long. Please try again.',
-        validation: 'Your search details are invalid. Please check pickup and destination.',
-        server: 'The service is unavailable right now. Please try again later.',
-        invalidResponse: 'The response could not be processed. Please try again later.',
-      },
       back: 'New search',
       noPrice: 'No price',
       etaUnavailable: 'Not available',
@@ -300,6 +399,28 @@ export const messages = {
       retrievedAtLabel: 'Retrieved',
       demoBanner:
         'DEMO: this data is synthetic and does not represent real prices or pickup times.',
+      route: {
+        title: 'Route',
+        distance: 'Distance',
+        duration: 'Duration',
+        accessibility: 'Route: %{distance}, duration %{duration}',
+      },
+      action: {
+        open: 'Open in app',
+        openLabel: 'Open %{provider}',
+        copy: 'Copy addresses',
+        copyLabel: 'Copy pickup and destination to the clipboard',
+        copied: 'Copied',
+        copyFailed: 'Could not copy',
+        openFailed: 'Could not open the provider.',
+        noPrice: 'No price from Fahr24. The price is shown in the provider app.',
+      },
+      copy: {
+        pickup: 'Pickup',
+        destination: 'Destination',
+        currentLocation: 'Current location',
+        coordinatesOnly: 'coordinates, no address',
+      },
       kind: { FIXED: 'Fixed price', ESTIMATE: 'Estimate', RANGE: 'Price range' },
       availability: {
         AVAILABLE: 'Available',
@@ -353,17 +474,6 @@ export const messages = {
         uber: 'Not available yet: there is no partnership with Uber.',
         bolt: 'Not available yet: there is no partnership with Bolt.',
         freenow: 'Not available yet: there is no partnership with FREENOW.',
-      },
-      errors: {
-        network: 'No connection. Please try again later.',
-        timeout: 'The request took too long.',
-        validation: 'The request was rejected.',
-        server: 'Server error. Please try again later.',
-        invalidResponse: 'Unexpected response from the server.',
-        unauthorized: 'Please sign in again.',
-        providerUnavailable: 'This provider is not available.',
-        browserFailed: 'The redirect could not be opened.',
-        cancelled: 'Cancelled.',
       },
     },
     favorites: {

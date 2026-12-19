@@ -82,3 +82,28 @@ describe('gateway selection', () => {
     expect(gw).toBeInstanceOf(InMemoryMapsGateway);
   });
 });
+
+describe('GoogleMapsGateway timeout', () => {
+  it('passes an abort signal to fetch', async () => {
+    let signal: AbortSignal | null | undefined;
+    const fetchFn = (async (_url: unknown, init?: RequestInit) => {
+      signal = init?.signal;
+      return new Response(JSON.stringify({ suggestions: [] }), { status: 200 });
+    }) as typeof fetch;
+    await new GoogleMapsGateway('key', fetchFn).autocomplete({ query: 'x', sessionToken: 's' });
+    expect(signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('maps a stalled upstream to MapsGatewayError without leaking request data', async () => {
+    const fetchFn = ((_url: unknown, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+      })) as typeof fetch;
+    const gw = new GoogleMapsGateway('secret-key', fetchFn, 20);
+    const err = await gw
+      .autocomplete({ query: 'Alexanderplatz 1', sessionToken: 's' })
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(MapsGatewayError);
+    expect(JSON.stringify(err) + (err as Error).message).not.toMatch(/Alexanderplatz|secret-key/);
+  });
+});

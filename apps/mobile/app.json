@@ -6,7 +6,6 @@
     "version": "0.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "de.fahr24.app",
@@ -17,6 +16,7 @@
     },
     "android": {
       "package": "de.fahr24.app",
+      "allowBackup": false,
       "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]
     },
     "plugins": [

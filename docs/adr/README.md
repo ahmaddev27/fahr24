@@ -13,5 +13,6 @@ One file per decision. Format: Context, Decision, Consequences. Status is one of
 | [0007](0007-documented-integrations-only.md)    | Only officially documented provider integrations                              | Accepted |
 | [0008](0008-taxi-tariff-data-model.md)          | Taxi tariff data model: versioned, cents, provenance                          | Accepted |
 | [0009](0009-auth-provider-supabase-vs-auth0.md) | Own self-hosted auth (Apple + Google) behind an AuthGateway, guest by default | Accepted |
+| [0011](0011-eas-build.md)                       | Mobile builds with EAS Build (cloud), pulled forward from Phase 4             | Accepted |
 
-Next numbers reserved: 0010 business model (before Phase 4).
+Next numbers reserved: 0010 business model (before Phase 4; issue #63). 0011 was used for EAS Build.

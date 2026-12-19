@@ -20,10 +20,14 @@ const ROUTES_URL = 'https://routes.googleapis.com/directions/v2:computeRoutes';
 
 type FetchFn = typeof fetch;
 
+/** Upper bound for one Google call; a stalled upstream must not hold sockets open. */
+export const MAPS_REQUEST_TIMEOUT_MS = 5000;
+
 export class GoogleMapsGateway implements MapsGateway {
   constructor(
     private readonly apiKey: string,
     private readonly fetchFn: FetchFn = fetch,
+    private readonly timeoutMs: number = MAPS_REQUEST_TIMEOUT_MS,
   ) {}
 
   async autocomplete({ query, sessionToken }: AutocompleteRequest): Promise<PlacePrediction[]> {
@@ -103,7 +107,11 @@ export class GoogleMapsGateway implements MapsGateway {
     if (fieldMask) headers['X-Goog-FieldMask'] = fieldMask;
     let response: Response;
     try {
-      response = await this.fetchFn(url, { ...init, headers });
+      response = await this.fetchFn(url, {
+        ...init,
+        headers,
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
     } catch {
       throw new MapsGatewayError(operation);
     }

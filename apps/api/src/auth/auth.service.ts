@@ -10,7 +10,13 @@ import type { AuthProviderId, AuthTokenResponse } from '@fahr24/contracts';
 import { APP_CONFIG } from '../config/config.module';
 import type { Env } from '../config/env';
 import type { AccessTokenService } from './access-token.service';
-import { ACCESS_TOKEN_SERVICE, SOCIAL_TOKEN_VERIFIER, USER_REPOSITORY } from './auth.tokens';
+import {
+  ACCESS_TOKEN_SERVICE,
+  AUTH_GATEWAY,
+  SOCIAL_TOKEN_VERIFIER,
+  USER_REPOSITORY,
+} from './auth.tokens';
+import { GUEST_PRINCIPAL, type AuthGateway, type Principal } from './auth.types';
 import {
   InvalidSocialTokenError,
   type SocialTokenVerifier,
@@ -33,7 +39,15 @@ export class AuthService {
     @Inject(SOCIAL_TOKEN_VERIFIER) private readonly verifier: SocialTokenVerifier,
     @Inject(ACCESS_TOKEN_SERVICE) private readonly tokens: AccessTokenService | null,
     @Inject(USER_REPOSITORY) private readonly users: UserRepository | null,
+    @Inject(AUTH_GATEWAY) private readonly gateway: AuthGateway,
   ) {}
+
+  /** Same deleted-account rule as AuthGuard, but a gone user degrades to guest instead of 401. */
+  async whoAmI(bearerToken: string | undefined): Promise<Principal> {
+    const principal = await this.gateway.resolvePrincipal({ bearerToken });
+    if (principal.kind !== 'authenticated' || !this.users) return principal;
+    return (await this.users.exists(principal.userId)) ? principal : GUEST_PRINCIPAL;
+  }
 
   async loginWithSocial(provider: AuthProviderId, idToken: string): Promise<AuthTokenResponse> {
     const auth = this.requireEnabled(provider);

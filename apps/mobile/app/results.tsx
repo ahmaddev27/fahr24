@@ -1,19 +1,26 @@
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { getApiClient, type CompareState } from '../src/api/client';
 import { useLocale } from '../src/i18n/LocaleProvider';
 import { describeQuote, hasDemoData, type QuoteView } from '../src/search/presentation';
+import { QuoteActions } from '../src/search/QuoteActions';
+import { describeRoute, type RouteView, type TripParams } from '../src/search/routeSummary';
 import { initialSort, sortOptions, toggleSort, type SortBy } from '../src/search/sorting';
 import { validateSearch } from '../src/search/validation';
+import { StateView } from '../src/states/StateView';
 import { colors, radius, spacing, typography } from '../src/theme/tokens';
 
 function param(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? '';
 }
 
-function useCompare(params: Record<string, string | string[] | undefined>): CompareState {
+function useCompare(params: Record<string, string | string[] | undefined>): {
+  state: CompareState;
+  retry: () => void;
+} {
   const [state, setState] = useState<CompareState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
   const sortBy = param(params.sortBy);
   const key = ['pickupLat', 'pickupLng', 'destLat', 'destLng']
     .map((k) => param(params[k]))
@@ -40,13 +47,29 @@ function useCompare(params: Record<string, string | string[] | undefined>): Comp
     return () => {
       cancelled = true;
     };
-  }, [key, sortBy]);
-  return state;
+  }, [key, sortBy, attempt]);
+  return { state, retry: () => setAttempt((n) => n + 1) };
 }
 
-function tripParams(params: Record<string, string | string[] | undefined>): Record<string, string> {
-  return Object.fromEntries(
-    ['pickupLat', 'pickupLng', 'destLat', 'destLng'].map((key) => [key, param(params[key])]),
+function tripParams(params: Record<string, string | string[] | undefined>): TripParams {
+  return {
+    pickupLat: param(params.pickupLat),
+    pickupLng: param(params.pickupLng),
+    destLat: param(params.destLat),
+    destLng: param(params.destLng),
+    pickupText: param(params.pickupText),
+    destText: param(params.destText),
+  };
+}
+
+function RouteCard({ view }: { view: RouteView }) {
+  const { t } = useLocale();
+  return (
+    <View accessible accessibilityLabel={view.accessibilityLabel} style={styles.routeCard}>
+      <Text style={styles.provider}>{t('results.route.title')}</Text>
+      <Row label={t('results.route.distance')} value={view.distance} />
+      <Row label={t('results.route.duration')} value={view.duration} />
+    </View>
   );
 }
 
@@ -59,19 +82,30 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function QuoteCard({ view, onPress }: { view: QuoteView; onPress: () => void }) {
+function QuoteCard({
+  view,
+  onPress,
+  actions,
+}: {
+  view: QuoteView;
+  onPress: () => void;
+  actions: ReactNode;
+}) {
   const { t } = useLocale();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.card}>
-      <Text style={styles.provider}>{view.provider}</Text>
-      <Text style={styles.product}>{view.product}</Text>
-      <Text style={styles.price}>{view.price}</Text>
-      {view.kind !== null && <Text style={styles.row}>{view.kind}</Text>}
-      <Row label={t('results.pickupEta')} value={view.eta} />
-      <Text style={styles.row}>{view.availability}</Text>
-      <Row label={t('results.sourceLabel')} value={view.source} />
-      <Row label={t('results.retrievedAtLabel')} value={view.retrievedAt} />
-    </Pressable>
+    <View style={styles.card}>
+      <Pressable accessibilityRole="button" onPress={onPress} style={styles.cardBody}>
+        <Text style={styles.provider}>{view.provider}</Text>
+        <Text style={styles.product}>{view.product}</Text>
+        <Text style={styles.price}>{view.price}</Text>
+        {view.kind !== null && <Text style={styles.row}>{view.kind}</Text>}
+        <Row label={t('results.pickupEta')} value={view.eta} />
+        <Text style={styles.row}>{view.availability}</Text>
+        <Row label={t('results.sourceLabel')} value={view.source} />
+        <Row label={t('results.retrievedAtLabel')} value={view.retrievedAt} />
+      </Pressable>
+      {actions}
+    </View>
   );
 }
 
@@ -90,22 +124,20 @@ export default function ResultsScreen() {
   const { t, locale, i18n } = useLocale();
   const params = useLocalSearchParams();
   const router = useRouter();
-  const state = useCompare(params);
+  const { state, retry } = useCompare(params);
   const [sortBy, setSortBy] = useState<SortBy>(() => initialSort(param(params.sortBy)));
 
   if (state.status === 'loading') {
     return <ActivityIndicator style={styles.center} accessibilityLabel={t('results.loading')} />;
   }
   if (state.status === 'error') {
-    return (
-      <Text accessibilityRole="alert" style={styles.message}>
-        {t(`results.errors.${state.kind}`)}
-      </Text>
-    );
+    return <StateView type="error" kind={state.kind} onRetry={retry} />;
   }
-  if (state.status === 'empty') return <Text style={styles.message}>{t('results.empty')}</Text>;
+  if (state.status === 'empty') return <StateView type="empty" message={t('results.empty')} />;
 
-  const { options } = state.response;
+  const { options, route } = state.response;
+  const routeView = describeRoute(route, locale, i18n);
+  const trip = tripParams(params);
   return (
     <View style={styles.container}>
       {hasDemoData(options) && (
@@ -114,12 +146,10 @@ export default function ResultsScreen() {
         </Text>
       )}
       <SortToggle sortBy={sortBy} onToggle={() => setSortBy(toggleSort)} />
-      <Link
-        href={{ pathname: '/favorite-save', params: tripParams(params) }}
-        style={styles.saveLink}
-      >
+      <Link href={{ pathname: '/favorite-save', params: { ...trip } }} style={styles.saveLink}>
         {t('favorites.saveFromResults')}
       </Link>
+      {routeView !== null && <RouteCard view={routeView} />}
       <FlatList
         data={sortOptions(options, sortBy)}
         keyExtractor={(quote) => quote.quoteId}
@@ -127,6 +157,7 @@ export default function ResultsScreen() {
         renderItem={({ item }) => (
           <QuoteCard
             view={describeQuote(item, locale, i18n)}
+            actions={<QuoteActions quote={item} trip={trip} />}
             onPress={() =>
               router.push({ pathname: '/offer', params: { quote: JSON.stringify(item) } })
             }
@@ -158,6 +189,16 @@ const styles = StyleSheet.create({
     fontSize: typography.body,
     fontWeight: '700',
   },
+  routeCard: {
+    margin: spacing.md,
+    marginBottom: 0,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -166,6 +207,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.xs,
   },
+  cardBody: { gap: spacing.xs },
   provider: { fontSize: typography.body, fontWeight: '700', color: colors.text },
   product: { fontSize: typography.caption, color: colors.textMuted },
   price: { fontSize: typography.title, fontWeight: '700', color: colors.text },
