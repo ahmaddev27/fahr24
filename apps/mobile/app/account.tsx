@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../src/auth/AuthProvider';
 import { useLocale } from '../src/i18n/LocaleProvider';
+import { InlineError } from '../src/states/StateView';
 import { colors, radius, spacing, typography } from '../src/theme/tokens';
 
 export default function AccountScreen() {
@@ -34,7 +35,7 @@ export default function AccountScreen() {
       <Text style={styles.title}>{t('auth.signedInAs')}</Text>
       <Text style={styles.label}>{t('auth.userId')}</Text>
       <Text style={styles.body}>{state.userId}</Text>
-      {state.error && <Text style={styles.error}>{t(`auth.errors.${state.error}`)}</Text>}
+      {state.error && <InlineError kind={state.error} />}
       <Pressable
         accessibilityRole="button"
         onPress={() => void controller.signOut()}

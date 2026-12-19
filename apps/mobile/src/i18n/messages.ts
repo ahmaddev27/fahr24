@@ -48,6 +48,38 @@ export const messages = {
           'Die Antwort konnte nicht verarbeitet werden. Bitte später erneut versuchen.',
       },
     },
+    states: {
+      retry: 'Erneut versuchen',
+      retryHint: 'Lädt die Daten erneut',
+      offline: {
+        title: 'Keine Verbindung',
+        message: 'Bitte prüfe deine Internetverbindung und versuche es erneut.',
+      },
+      timeout: {
+        title: 'Das dauert zu lange',
+        message: 'Die Anfrage hat zu lange gedauert. Bitte versuche es erneut.',
+      },
+      server: {
+        title: 'Dienst nicht verfügbar',
+        message: 'Der Dienst ist gerade nicht erreichbar. Bitte versuche es später erneut.',
+      },
+      validation: {
+        title: 'Ungültige Angaben',
+        message: 'Die Angaben konnten nicht verarbeitet werden. Bitte prüfe deine Eingaben.',
+      },
+      invalidResponse: {
+        title: 'Unerwartete Antwort',
+        message: 'Die Antwort konnte nicht verarbeitet werden. Bitte versuche es später erneut.',
+      },
+      unauthorized: {
+        title: 'Anmeldung erforderlich',
+        message: 'Bitte melde dich erneut an.',
+      },
+      generic: {
+        title: 'Etwas ist schiefgelaufen',
+        message: 'Das hat nicht geklappt. Bitte versuche es erneut.',
+      },
+    },
     search: {
       title: 'Suche',
       hint: 'Adresse suchen und auswählen, oder Koordinaten manuell eingeben.',
@@ -247,6 +279,38 @@ export const messages = {
         validation: 'The sign-in could not be processed. Please try again.',
         server: 'The server reported an error. Please try again later.',
         invalidResponse: 'The response could not be processed. Please try again later.',
+      },
+    },
+    states: {
+      retry: 'Try again',
+      retryHint: 'Reloads the data',
+      offline: {
+        title: 'No connection',
+        message: 'Please check your internet connection and try again.',
+      },
+      timeout: {
+        title: 'This is taking too long',
+        message: 'The request took too long. Please try again.',
+      },
+      server: {
+        title: 'Service unavailable',
+        message: 'The service is not reachable right now. Please try again later.',
+      },
+      validation: {
+        title: 'Invalid details',
+        message: 'The details could not be processed. Please check your input.',
+      },
+      invalidResponse: {
+        title: 'Unexpected response',
+        message: 'The response could not be processed. Please try again later.',
+      },
+      unauthorized: {
+        title: 'Sign-in required',
+        message: 'Please sign in again.',
+      },
+      generic: {
+        title: 'Something went wrong',
+        message: 'That did not work. Please try again.',
       },
     },
     search: {

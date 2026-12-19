@@ -7,6 +7,7 @@ import { ConnectionsController } from '../src/connections/connectionsController'
 import { expoAuthorizationBrowser } from '../src/connections/expoAuthorizationBrowser';
 import { buildProviderRows, type ProviderRow } from '../src/connections/presentation';
 import { useLocale } from '../src/i18n/LocaleProvider';
+import { InlineError, StateView } from '../src/states/StateView';
 import { colors, radius, spacing, typography } from '../src/theme/tokens';
 
 const REDIRECT_URI = 'fahr24://oauth/callback';
@@ -52,25 +53,14 @@ export default function ConnectionsScreen() {
     );
   }
   if (state.status === 'error') {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.error}>{t(`connections.errors.${state.kind}`)}</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void controller.load()}
-          style={styles.button}
-        >
-          <Text style={styles.buttonText}>{t('connections.retry')}</Text>
-        </Pressable>
-      </View>
-    );
+    return <StateView type="error" kind={state.kind} onRetry={() => void controller.load()} />;
   }
 
   const rows = buildProviderRows(state.connections, state.unavailable);
   return (
     <View style={styles.container}>
       <Text style={styles.body}>{t('connections.intro')}</Text>
-      {state.error && <Text style={styles.error}>{t(`connections.errors.${state.error}`)}</Text>}
+      {state.error && <InlineError kind={state.error} />}
       {rows.map((row) => (
         <ProviderCard
           key={row.provider}
