@@ -72,7 +72,7 @@ Environment: copy the variables from [`.env.example`](.env.example). The API val
 
 _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (GitHub issues `F24-###`) against the 69-task MVP plan in [docs/planning/tasks.csv](docs/planning/tasks.csv). "Done" counts only work merged to `main`. Every merge is gated by CI (lint, typecheck, test against PostgreSQL)._
 
-**Overall MVP: 49 / 69 tasks merged (~71%); 52 / 69 (~75%) once the three tariff PRs are merged.** The foundation (M0), the route and deep-link code (M1) and Accounts & Favorites (M3) are done in code; what is left there needs real devices and the Uber developer app. M2 waits only for the tariff review by both founders. M4 is under way: the security review, the accessibility pass, the deployable API image, automated dependency updates and the approved app design (tab bar, start, results, offer and account screens) are merged; the EAS Build setup waits for the Expo account.
+**Overall MVP: 50 / 69 tasks merged (~72%); 53 / 69 (~77%) once the three tariff PRs are merged.** The foundation (M0), the route and deep-link code (M1) and Accounts & Favorites (M3) are done in code; what is left there needs real devices and the Uber developer app. M2 waits only for the tariff review by both founders. M4 is under way: the security review, the accessibility pass, the deployable API image, automated dependency updates and the approved app design (tab bar, start, results, offer and account screens, with the taxi fare breakdown) are merged; the EAS Build setup waits for the Expo account.
 
 | Milestone               |   Done | In review |  Total | Progress | Gated on                                        |
 | ----------------------- | -----: | --------: | -----: | -------- | ----------------------------------------------- |
@@ -80,10 +80,10 @@ _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (Git
 | M1 Route & Deep Links   |     12 |         0 |     14 | 🟢 ~86%  | Uber developer app (F24-104), devices (F24-112) |
 | M2 Taxi Fare Engine     |      7 |         3 |     10 | 🟡 70%   | tariff review by both founders                  |
 | M3 Accounts & Favorites |      9 |         0 |      9 | 🟢 100%  | —                                               |
-| M4 QA & Beta            |      6 |         0 |     13 | 🟠 ~46%  | Expo account, store accounts, legal, devices    |
+| M4 QA & Beta            |      7 |         0 |     13 | 🟡 ~54%  | Expo account, store accounts, legal, devices    |
 | Gate: Live Providers    |      2 |         0 |      3 | 🟡 ~67%  | partnership outreach                            |
 | Business Track          |      0 |         0 |      6 | ⚪ 0%    | founder/legal                                   |
-| **Total**               | **49** |     **3** | **69** | **~71%** |                                                 |
+| **Total**               | **50** |     **3** | **69** | **~72%** |                                                 |
 
 ### Open PRs
 
@@ -105,7 +105,7 @@ _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (Git
 - **Favorites** — Home / Work / Saved, owned per user (IDOR-safe) with quick-fill into search.
 - **GDPR** — consent and audit logging, data export, and account deletion with cascading erasure.
 - **Connection manager** — a compliant OAuth2 + PKCE + CSRF skeleton; a mock provider completes the flow while Uber/Bolt/FREENOW stay disabled with an explanation. No ride-platform credentials are ever collected.
-- **Mobile** — the approved design: a tab bar (Suche, Favoriten, Konto); the start screen is the search form, with address autocomplete, current location, swap, and favorites as quick-fill chips or as the pickup; results with a route card, provider cards under their display names (Taxi, Uber, Bolt, FREENOW) that open the app or else the store, and "copy addresses"; empty, error, timeout and offline states with retry; offer detail with price type, source and tariff link; sign-in, account with data export (share sheet) and delete-account; connected accounts. de/en throughout.
+- **Mobile** — the approved design: a tab bar (Suche, Favoriten, Konto); the start screen is the search form, with address autocomplete, current location, swap, and favorites as quick-fill chips or as the pickup; results with a route card, provider cards under their display names (Taxi, Uber, Bolt, FREENOW) that open the app or else the store, and "copy addresses"; empty, error, timeout and offline states with retry; offer detail with price type, source and tariff link, and for taxi estimates the fare breakdown (base fare, distance, fixed surcharges, waiting time, minimum fare), shown only when it reproduces the quoted range exactly; sign-in, account with data export (share sheet) and delete-account; connected accounts. de/en throughout.
 - **Security** — the [2026-12-18 review](docs/security/2026-12-18-review.md) is done: both High findings, three Medium and seven Low ones are fixed (https-only external links, rate limits on paid Google calls, the offer screen accepts only a quote id from the current search, a single-use sign-in nonce checked by the API, a per-user favorites cap and write rate limit, security headers, 413 for large bodies, Android backup off, dependency audit down to 2 moderate build-tool findings).
 - **Accessibility** — screen-reader labels, roles and states on every screen (de/en), 44 pt touch targets, a WCAG contrast test on the theme tokens, system font scaling, and spoken announcements for loading, results and errors. Real-device checks with VoiceOver and TalkBack follow the [checklist](docs/qa/accessibility-checklist.md) once devices are available.
 - **Deployable API** — `pnpm build:api` production build; a multi-stage container image (non-root, migrations as a separate target); `GET /health/ready` checks the database without leaking connection details. CI builds and smoke-tests the image on every PR. See the [deploy guide](docs/deploy/api.md) and [ADR-0012](docs/adr/0012-deployable-api-build.md); host, domain and TLS wait for F-04.
@@ -123,7 +123,7 @@ _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (Git
 
 ### Verification
 
-All packages green on `main` (2026-12-19): **763 passing tests** (api 330, mobile 320, provider-sdk 46, contracts 35, fare-calculator 23, comparison-engine 9), plus 15 database-gated tests that run in CI against PostgreSQL.
+All packages green on `main` (2026-12-19): **784 passing tests** (api 332, mobile 330, provider-sdk 46, contracts 42, fare-calculator 25, comparison-engine 9), plus 15 database-gated tests that run in CI against PostgreSQL.
 
 ## Contributing
 
