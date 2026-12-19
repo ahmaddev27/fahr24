@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import type { Quote } from '@fahr24/contracts';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { liveRegion } from '../a11y/announce';
@@ -6,7 +7,6 @@ import { colors, radius, spacing, typography, touch } from '../theme/tokens';
 import { providerDisplayName } from './providerNames';
 import { launchPlan, openFirstAvailable, type LaunchPlatform } from './providerLaunch';
 import type { TripParams } from './routeSummary';
-import { CopyIcon } from './TripIcons';
 import { useTripCopy } from './useTripCopy';
 
 function currentPlatform(): LaunchPlatform {
@@ -46,7 +46,13 @@ export function QuoteActions({ quote, trip }: { quote: Quote; trip: TripParams }
           onPress={() => void copy()}
           style={styles.iconButton}
         >
-          <CopyIcon />
+          <Ionicons
+            name="copy-outline"
+            size={20}
+            color={colors.text}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
         </Pressable>
       </View>
       {feedback !== null && (

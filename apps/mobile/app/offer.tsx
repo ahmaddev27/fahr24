@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { liveRegion } from '../src/a11y/announce';
@@ -5,7 +6,6 @@ import { useLocale } from '../src/i18n/LocaleProvider';
 import { describeOfferDetail, type OfferDetailView } from '../src/search/offerDetail';
 import { resolveOffer } from '../src/search/offerParam';
 import { hasTripCoordinates, parseTripParams, type TripParams } from '../src/search/routeSummary';
-import { CopyIcon } from '../src/search/TripIcons';
 import { useTripCopy, type ActionFeedback } from '../src/search/useTripCopy';
 import { StateView } from '../src/states/StateView';
 import { colors, radius, spacing, typography, touch } from '../src/theme/tokens';
@@ -112,7 +112,13 @@ function Footer({ trip }: { trip: TripParams }) {
           onPress={() => void copy()}
           style={styles.copyButton}
         >
-          <CopyIcon />
+          <Ionicons
+            name="copy-outline"
+            size={20}
+            color={colors.onPrimary}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
           <Text style={styles.copyText}>{t('results.action.copy')}</Text>
         </Pressable>
         <Link
@@ -122,13 +128,13 @@ function Footer({ trip }: { trip: TripParams }) {
           href={{ pathname: '/favorite-save', params: { ...trip } }}
           style={styles.favoriteButton}
         >
-          <Text
-            style={styles.favoriteGlyph}
+          <Ionicons
+            name="star-outline"
+            size={24}
+            color={colors.text}
             accessibilityElementsHidden
             importantForAccessibility="no"
-          >
-            ☆
-          </Text>
+          />
         </Link>
       </View>
     </View>
@@ -154,7 +160,7 @@ export default function OfferScreen() {
       <StateView
         type="empty"
         message={t('detail.invalid')}
-        action={{ label: t('detail.backToSearch'), onPress: () => router.replace('/search') }}
+        action={{ label: t('detail.backToSearch'), onPress: () => router.replace('/') }}
       />
     );
   }
@@ -244,5 +250,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
   },
-  favoriteGlyph: { fontSize: typography.title, color: colors.text },
 });
