@@ -106,7 +106,7 @@ _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (Git
 - **GDPR** — consent and audit logging, data export, and account deletion with cascading erasure.
 - **Connection manager** — a compliant OAuth2 + PKCE + CSRF skeleton; a mock provider completes the flow while Uber/Bolt/FREENOW stay disabled with an explanation. No ride-platform credentials are ever collected.
 - **Mobile** — search with address autocomplete and current location; results with a route card, provider cards (open the app, else the store) and "copy addresses"; empty, error, timeout and offline states with retry; offer detail; sign-in, account and delete-account; favorites; connected accounts. de/en throughout.
-- **Security** — the [2026-12-18 review](docs/security/2026-12-18-review.md) is done: both High findings and six Low ones are fixed (https-only external links, rate limits on paid Google calls, security headers, 413 for large bodies, Android backup off, dependency audit down to 2 moderate build-tool findings).
+- **Security** — the [2026-12-18 review](docs/security/2026-12-18-review.md) is done: both High findings, three Medium and seven Low ones are fixed (https-only external links, rate limits on paid Google calls, the offer screen accepts only a quote id from the current search, a single-use sign-in nonce checked by the API, a per-user favorites cap and write rate limit, security headers, 413 for large bodies, Android backup off, dependency audit down to 2 moderate build-tool findings).
 - **Developer and beta tooling** — `pnpm dev:api` runs the API locally; EAS Build profiles for Android and iOS ([runbook](docs/mobile/eas-build.md), [ADR-0011](docs/adr/0011-eas-build.md)); a [walkthrough checklist](docs/planning/VERTICAL_SLICE_CHECKLIST.md), a [device matrix](docs/research/device-matrix-provider-links.md) and a beta feedback form with a [tester guide](docs/beta/TESTER_GUIDE.md).
 
 ### Held for founder / business decisions
@@ -115,12 +115,12 @@ _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (Git
 - **Devices** → the walkthrough (F24-014) and the device matrix (F24-112), which also answers whether Uber needs `client_id`.
 - **Uber developer app** (F24-104) → provides `UBER_CLIENT_ID` to turn on the Uber link.
 - **Tariff review** — both founders check #107 (München) and #108 (Berlin) against the official texts, including the judgment calls listed in each PR. A human browser check of the consolidated Berlin ordinance on gesetze.berlin.de is still open.
-- **Security decisions** — F-03, F-04 (hosting and `trust proxy`, needs an ADR), F-05, F-14 and F-15, tracked in #125.
+- **Security decisions** — F-04 (hosting and `trust proxy`, needs an ADR) and F-15 (verified app links, needs the domain), tracked in #125. One check on a real iPhone: Apple sign-in with the new nonce (#129).
 - **Business and M4** — domain, DPMA trademark, Google Cloud + restricted Maps keys, Apple/Google developer accounts, GDPR register (draft #121), store listing (draft #122), legal package, error monitoring (needs the Sentry DPA), business model, channel for beta testers without GitHub.
 
 ### Verification
 
-All packages green on `main` (2026-12-19): **603 passing tests** (api 279, mobile 213, provider-sdk 46, contracts 33, fare-calculator 23, comparison-engine 9), plus 12 database-gated tests that run in CI against PostgreSQL.
+All packages green on `main` (2026-12-19): **656 passing tests** (api 312, mobile 232, provider-sdk 46, contracts 34, fare-calculator 23, comparison-engine 9), plus 15 database-gated tests that run in CI against PostgreSQL.
 
 ## Contributing
 
