@@ -1,6 +1,5 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as AuthSession from 'expo-auth-session';
-import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 import type { SocialSignIn, SocialSignInResult } from './ports';
 
@@ -13,10 +12,13 @@ function isCancelled(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === 'ERR_REQUEST_CANCELED';
 }
 
-async function signInWithApple(): Promise<SocialSignInResult> {
+async function signInWithApple(hashedNonce: string): Promise<SocialSignInResult> {
   try {
-    // No scopes requested: the API needs only the stable subject, never name or email.
-    const credential = await AppleAuthentication.signInAsync({ requestedScopes: [] });
+    // The identity token's nonce claim is the hashed nonce passed here. No scopes requested: the API needs only the stable subject, never name or email.
+    const credential = await AppleAuthentication.signInAsync({
+      requestedScopes: [],
+      nonce: hashedNonce,
+    });
     if (!credential.identityToken) throw new Error('missing identity token');
     return { status: 'success', idToken: credential.identityToken };
   } catch (error) {
@@ -26,7 +28,7 @@ async function signInWithApple(): Promise<SocialSignInResult> {
 }
 
 /** The OAuth client id is public by design (not a secret) and is read from EXPO_PUBLIC_GOOGLE_CLIENT_ID. */
-async function signInWithGoogle(): Promise<SocialSignInResult> {
+async function signInWithGoogle(hashedNonce: string): Promise<SocialSignInResult> {
   const clientId = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID;
   if (!clientId) throw new Error('Google sign-in is not configured');
   const discovery = await AuthSession.fetchDiscoveryAsync(GOOGLE_ISSUER);
@@ -35,7 +37,7 @@ async function signInWithGoogle(): Promise<SocialSignInResult> {
     redirectUri: AuthSession.makeRedirectUri({ scheme: 'fahr24' }),
     responseType: AuthSession.ResponseType.IdToken,
     scopes: ['openid'],
-    extraParams: { nonce: Crypto.randomUUID() },
+    extraParams: { nonce: hashedNonce },
   });
   const result = await request.promptAsync(discovery);
   if (result.type === 'success' && result.params.id_token) {

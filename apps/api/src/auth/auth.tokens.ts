@@ -1,5 +1,6 @@
 export const AUTH_GATEWAY = Symbol('AUTH_GATEWAY');
 export const SOCIAL_TOKEN_VERIFIER = Symbol('SOCIAL_TOKEN_VERIFIER');
+export const SOCIAL_NONCE_STORE = Symbol('SOCIAL_NONCE_STORE');
 export const USER_REPOSITORY = Symbol('USER_REPOSITORY');
 export const ACCESS_TOKEN_SERVICE = Symbol('ACCESS_TOKEN_SERVICE');
 export const AUTH_RATE_LIMITER = Symbol('AUTH_RATE_LIMITER');

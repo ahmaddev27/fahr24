@@ -1,5 +1,6 @@
+import type { SocialLoginRequest } from '@fahr24/contracts';
 import type { AuthClient, AuthErrorKind } from '../api/auth';
-import type { SocialProvider, SocialSignIn } from './ports';
+import type { CreateSignInNonce, SocialProvider, SocialSignIn } from './ports';
 import type { TokenSession } from './tokenSession';
 
 export type AuthFailureKind = AuthErrorKind | 'providerFailed';
@@ -14,6 +15,7 @@ export interface AuthControllerOptions {
   socialSignIn: SocialSignIn;
   api: AuthClient;
   session: TokenSession;
+  createNonce: CreateSignInNonce;
 }
 
 /**
@@ -43,9 +45,9 @@ export class AuthController {
   async signIn(provider: SocialProvider): Promise<void> {
     if (this.state.status === 'signingIn') return;
     this.update({ status: 'signingIn' });
-    const idToken = await this.obtainIdToken(provider);
-    if (idToken === null) return;
-    const login = await this.options.api.login(provider, { idToken });
+    const credential = await this.obtainCredential(provider);
+    if (credential === null) return;
+    const login = await this.options.api.login(provider, credential);
     if (login.status === 'error') return this.update({ status: 'error', kind: login.kind });
     const { accessToken, expiresAt } = login.token;
     await this.options.session.save({ accessToken, expiresAt });
@@ -66,14 +68,16 @@ export class AuthController {
     await this.signOut();
   }
 
-  private async obtainIdToken(provider: SocialProvider): Promise<string | null> {
+  /** One fresh nonce per attempt: the provider gets its hash, the API gets the raw value. */
+  private async obtainCredential(provider: SocialProvider): Promise<SocialLoginRequest | null> {
     try {
-      const { socialSignIn } = this.options;
+      const { socialSignIn, createNonce } = this.options;
+      const nonce = await createNonce();
       const result =
         provider === 'apple'
-          ? await socialSignIn.signInWithApple()
-          : await socialSignIn.signInWithGoogle();
-      if (result.status === 'success') return result.idToken;
+          ? await socialSignIn.signInWithApple(nonce.hashed)
+          : await socialSignIn.signInWithGoogle(nonce.hashed);
+      if (result.status === 'success') return { idToken: result.idToken, nonce: nonce.raw };
       this.update({ status: 'signedOut' });
     } catch {
       // Provider error text is dropped on purpose: it may echo identity data.

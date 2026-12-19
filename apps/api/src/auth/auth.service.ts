@@ -49,9 +49,13 @@ export class AuthService {
     return (await this.users.exists(principal.userId)) ? principal : GUEST_PRINCIPAL;
   }
 
-  async loginWithSocial(provider: AuthProviderId, idToken: string): Promise<AuthTokenResponse> {
+  async loginWithSocial(
+    provider: AuthProviderId,
+    idToken: string,
+    nonce: string,
+  ): Promise<AuthTokenResponse> {
     const auth = this.requireEnabled(provider);
-    const identity = await this.verify(provider, idToken);
+    const identity = await this.verify(provider, idToken, nonce);
     const user = await auth.users.upsertFromIdentity(identity);
     this.logger.log({ outcome: 'login_succeeded', provider });
     return auth.tokens.issue(user.id);
@@ -68,9 +72,13 @@ export class AuthService {
     return { tokens: this.tokens, users: this.users };
   }
 
-  private async verify(provider: AuthProviderId, idToken: string): Promise<VerifiedIdentity> {
+  private async verify(
+    provider: AuthProviderId,
+    idToken: string,
+    nonce: string,
+  ): Promise<VerifiedIdentity> {
     try {
-      return await this.verifier.verify(provider, idToken);
+      return await this.verifier.verify(provider, idToken, nonce);
     } catch (error) {
       if (!(error instanceof InvalidSocialTokenError)) throw error;
       this.logger.warn({ outcome: 'login_rejected', provider });

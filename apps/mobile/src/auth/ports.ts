@@ -4,10 +4,21 @@ export type SocialProvider = 'apple' | 'google';
 
 export type SocialSignInResult = { status: 'success'; idToken: string } | { status: 'cancelled' };
 
-/** Native provider sign-in. Resolves with a provider identity token; rejects on failure. */
+/**
+ * Per-attempt nonce (F-05). `raw` goes only to the Fahr24 API; `hashed` (SHA-256 of `raw`, lowercase hex)
+ * goes to the provider, which reflects it as the identity token's `nonce` claim.
+ */
+export interface SignInNonce {
+  raw: string;
+  hashed: string;
+}
+
+export type CreateSignInNonce = () => Promise<SignInNonce>;
+
+/** Native provider sign-in bound to the hashed nonce. Resolves with a provider identity token; rejects on failure. */
 export interface SocialSignIn {
-  signInWithApple(): Promise<SocialSignInResult>;
-  signInWithGoogle(): Promise<SocialSignInResult>;
+  signInWithApple(hashedNonce: string): Promise<SocialSignInResult>;
+  signInWithGoogle(hashedNonce: string): Promise<SocialSignInResult>;
 }
 
 export interface StoredToken {

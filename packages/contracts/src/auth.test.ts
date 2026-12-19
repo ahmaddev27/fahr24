@@ -9,9 +9,19 @@ describe('auth contracts', () => {
   });
 
   it('rejects an empty or oversized id token', () => {
-    expect(SocialLoginRequest.safeParse({ idToken: '' }).success).toBe(false);
-    expect(SocialLoginRequest.safeParse({ idToken: 'a'.repeat(9000) }).success).toBe(false);
-    expect(SocialLoginRequest.safeParse({ idToken: 'a'.repeat(40) }).success).toBe(true);
+    const nonce = 'a'.repeat(64);
+    expect(SocialLoginRequest.safeParse({ idToken: '', nonce }).success).toBe(false);
+    expect(SocialLoginRequest.safeParse({ idToken: 'a'.repeat(9000), nonce }).success).toBe(false);
+    expect(SocialLoginRequest.safeParse({ idToken: 'a'.repeat(40), nonce }).success).toBe(true);
+  });
+
+  it('requires a well-formed nonce (F-05)', () => {
+    const idToken = 'a'.repeat(40);
+    expect(SocialLoginRequest.safeParse({ idToken }).success).toBe(false);
+    for (const nonce of ['', 'a'.repeat(31), 'a'.repeat(129), 'a'.repeat(31) + '!', 5]) {
+      expect(SocialLoginRequest.safeParse({ idToken, nonce }).success).toBe(false);
+    }
+    expect(SocialLoginRequest.safeParse({ idToken, nonce: 'Ab0_-'.repeat(7) }).success).toBe(true);
   });
 
   it('MeResponse is guest or authenticated with a user id', () => {

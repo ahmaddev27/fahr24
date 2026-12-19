@@ -9,6 +9,7 @@ import {
 import { getAuthClient } from '../api/auth';
 import { AuthController, type AuthState } from './authController';
 import { expoSocialSignIn } from './expoSocialSignIn';
+import { createSignInNonce } from './signInNonce';
 import { secureTokenStore } from './secureTokenStore';
 import { TokenSession } from './tokenSession';
 
@@ -25,7 +26,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const api = getAuthClient(session.getAccessToken);
     return {
       session,
-      controller: new AuthController({ socialSignIn: expoSocialSignIn, api, session }),
+      controller: new AuthController({
+        socialSignIn: expoSocialSignIn,
+        api,
+        session,
+        createNonce: createSignInNonce,
+      }),
     };
   }, []);
   useEffect(() => {

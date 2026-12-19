@@ -177,3 +177,12 @@ model Connection {
 
   @@unique([userId, provider])
 }
+
+/// Single-use record of a sign-in nonce (F-05). Holds only SHA-256(nonce), never a token, and lives until the
+/// identity token it was bound to expires (capped at one hour); expired rows are deleted on the next sign-in.
+model SocialNonce {
+  nonceHash String   @id
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

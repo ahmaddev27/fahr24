@@ -4,6 +4,10 @@ import { AuthController, type AuthState } from './authController';
 import type { SocialSignIn, SocialSignInResult } from './ports';
 import { TokenSession } from './tokenSession';
 import { FakeTokenStore } from './fakes';
+import type { CreateSignInNonce } from './ports';
+
+const NONCE = { raw: 'r'.repeat(64), hashed: 'h'.repeat(64) };
+const createNonce: CreateSignInNonce = vi.fn().mockResolvedValue(NONCE);
 
 const token = {
   accessToken: 'access-1',
@@ -33,7 +37,7 @@ function setup(
     signInWithGoogle: vi.fn().mockResolvedValue(idResult),
     ...social,
   };
-  const controller = new AuthController({ socialSignIn, api, session });
+  const controller = new AuthController({ socialSignIn, api, session, createNonce });
   const states: AuthState['status'][] = [];
   controller.subscribe(() => states.push(controller.getState().status));
   return { controller, api, store, session, socialSignIn, states };
@@ -46,15 +50,18 @@ describe('AuthController sign in', () => {
     await controller.signIn('apple');
     expect(states).toEqual(['signingIn', 'signedIn']);
     expect(controller.getState()).toEqual({ status: 'signedIn', userId: 'user-1', error: null });
-    expect(socialSignIn.signInWithApple).toHaveBeenCalled();
-    expect(api.login).toHaveBeenCalledWith('apple', { idToken: 'provider-id-token-0000000' });
+    expect(socialSignIn.signInWithApple).toHaveBeenCalledWith(NONCE.hashed);
+    expect(api.login).toHaveBeenCalledWith('apple', {
+      idToken: 'provider-id-token-0000000',
+      nonce: NONCE.raw,
+    });
     expect(store.stored).toEqual({ accessToken: 'access-1', expiresAt: token.expiresAt });
   });
 
   it('uses the Google flow for google', async () => {
     const { controller, api, socialSignIn } = setup();
     await controller.signIn('google');
-    expect(socialSignIn.signInWithGoogle).toHaveBeenCalled();
+    expect(socialSignIn.signInWithGoogle).toHaveBeenCalledWith(NONCE.hashed);
     expect(api.login).toHaveBeenCalledWith('google', expect.any(Object));
   });
 

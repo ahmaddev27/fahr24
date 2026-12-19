@@ -4,4 +4,5 @@ import { SocialLoginRequest } from '@fahr24/contracts';
 export class SocialLoginDto {
   static schema = SocialLoginRequest;
   idToken!: SocialLoginRequest['idToken'];
+  nonce!: SocialLoginRequest['nonce'];
 }
