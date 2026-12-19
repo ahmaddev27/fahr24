@@ -3,6 +3,7 @@ import type { RouteEstimateSource } from '@fahr24/contracts';
 import { APP_CONFIG } from '../config/config.module';
 import type { Env } from '../config/env';
 import { MapsModule } from '../maps/maps.module';
+import { PricingLimitModule } from '../pricing-limit/pricing-limit.module';
 import { RouteEstimateService } from './route-estimate.service';
 import { RoutesController } from './routes.controller';
 import { ROUTE_ESTIMATE_CACHE_TTL_MS, ROUTE_ESTIMATE_SOURCE } from './routes.tokens';
@@ -15,7 +16,7 @@ export function routeSource(env: Env): RouteEstimateSource {
 export const DEFAULT_ROUTE_CACHE_TTL_SECONDS = 60;
 
 @Module({
-  imports: [MapsModule],
+  imports: [MapsModule, PricingLimitModule],
   controllers: [RoutesController],
   providers: [
     RouteEstimateService,

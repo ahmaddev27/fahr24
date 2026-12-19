@@ -2,6 +2,7 @@ import { Quote } from '@fahr24/contracts';
 import type { I18n } from 'i18n-js';
 import type { Locale } from '../i18n/messages';
 import { formatEuroCents, formatRetrievedAt } from './presentation';
+import { safeExternalUrl } from './safeExternalUrl';
 
 export interface OfferDetailView {
   provider: string;
@@ -12,7 +13,7 @@ export interface OfferDetailView {
   excludedFactors: string[];
   explanation: string | null;
   disclaimer: string | null;
-  tariff: { sourceUrl: string; validFrom: string } | null;
+  tariff: { sourceUrl: string | null; validFrom: string } | null;
   link: string | null;
   eta: string;
   availability: string;
@@ -65,11 +66,11 @@ export function describeOfferDetail(quote: Quote, locale: Locale, i18n: I18n): O
     disclaimer: quote.disclaimer,
     tariff: quote.tariff
       ? {
-          sourceUrl: quote.tariff.sourceUrl,
+          sourceUrl: safeExternalUrl(quote.tariff.sourceUrl),
           validFrom: formatValidFrom(quote.tariff.validFrom, locale),
         }
       : null,
-    link: quote.bookingUrl ?? null,
+    link: safeExternalUrl(quote.bookingUrl),
     eta:
       quote.pickupEtaMinutes === null
         ? i18n.t('results.etaUnavailable')
