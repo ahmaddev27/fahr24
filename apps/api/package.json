@@ -22,7 +22,7 @@
     "@fahr24/fare-calculator": "workspace:*",
     "@fahr24/provider-sdk": "workspace:*",
     "@nestjs/common": "^11.0.0",
-    "@nestjs/core": "^11.0.0",
+    "@nestjs/core": "^12.7.1",
     "@nestjs/platform-express": "^11.0.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
