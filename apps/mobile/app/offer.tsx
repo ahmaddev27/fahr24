@@ -4,11 +4,15 @@ import { useLocale } from '../src/i18n/LocaleProvider';
 import { describeOfferDetail, type OfferDetailView } from '../src/search/offerDetail';
 import { resolveOffer } from '../src/search/offerParam';
 import { StateView } from '../src/states/StateView';
-import { colors, radius, spacing, typography } from '../src/theme/tokens';
+import { colors, radius, spacing, typography, touch } from '../src/theme/tokens';
 
 function LinkButton({ label, url }: { label: string; url: string }) {
   return (
-    <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(url)}>
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={label}
+      onPress={() => void Linking.openURL(url)}
+    >
       <Text style={styles.link}>{label}</Text>
     </Pressable>
   );
@@ -18,11 +22,16 @@ function FactorList({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
   return (
     <View style={styles.section}>
-      <Text style={styles.heading}>{title}</Text>
+      <Text accessibilityRole="header" style={styles.heading}>
+        {title}
+      </Text>
       {items.map((item) => (
-        <Text key={item} style={styles.row}>
-          • {item}
-        </Text>
+        <View key={item} style={styles.bullet}>
+          <Text style={styles.row} accessibilityElementsHidden importantForAccessibility="no">
+            •
+          </Text>
+          <Text style={[styles.row, styles.bulletText]}>{item}</Text>
+        </View>
       ))}
     </View>
   );
@@ -49,7 +58,9 @@ function TariffSource({ view }: { view: OfferDetailView }) {
   if (!view.tariff) return null;
   return (
     <View style={styles.section}>
-      <Text style={styles.heading}>{t('detail.tariffTitle')}</Text>
+      <Text accessibilityRole="header" style={styles.heading}>
+        {t('detail.tariffTitle')}
+      </Text>
       <Text style={styles.row}>
         {t('detail.validFrom')}: {view.tariff.validFrom}
       </Text>
@@ -78,7 +89,9 @@ export default function OfferScreen() {
   const view = describeOfferDetail(quote, locale, i18n);
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>{view.provider}</Text>
+      <Text accessibilityRole="header" style={styles.title}>
+        {view.provider}
+      </Text>
       <Text style={styles.row}>{view.product}</Text>
       <FareRange view={view} />
       {view.explanation !== null && <Text style={styles.row}>{view.explanation}</Text>}
@@ -118,5 +131,12 @@ const styles = StyleSheet.create({
   price: { fontSize: typography.title, fontWeight: '700', color: colors.text },
   row: { fontSize: typography.caption, color: colors.text },
   disclaimer: { fontSize: typography.caption, color: colors.textMuted },
-  link: { fontSize: typography.body, color: colors.primary, textDecorationLine: 'underline' },
+  bullet: { flexDirection: 'row', gap: spacing.sm },
+  bulletText: { flex: 1 },
+  link: {
+    ...touch.link,
+    fontSize: typography.body,
+    color: colors.link,
+    textDecorationLine: 'underline',
+  },
 });

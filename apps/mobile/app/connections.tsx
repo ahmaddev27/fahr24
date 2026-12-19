@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { liveRegion, useAnnounce } from '../src/a11y/announce';
 import { getConnectionsClient } from '../src/api/connections';
 import { useAccessTokenGetter, useAuth } from '../src/auth/AuthProvider';
 import { ConnectionsController } from '../src/connections/connectionsController';
@@ -8,7 +9,7 @@ import { expoAuthorizationBrowser } from '../src/connections/expoAuthorizationBr
 import { buildProviderRows, type ProviderRow } from '../src/connections/presentation';
 import { useLocale } from '../src/i18n/LocaleProvider';
 import { InlineError, StateView } from '../src/states/StateView';
-import { colors, radius, spacing, typography } from '../src/theme/tokens';
+import { colors, radius, spacing, typography, touch } from '../src/theme/tokens';
 
 const REDIRECT_URI = 'fahr24://oauth/callback';
 
@@ -34,11 +35,12 @@ export default function ConnectionsScreen() {
   const { t } = useLocale();
   const controller = useConnections();
   const state = useSyncExternalStore(controller.subscribe, controller.getState);
+  useAnnounce(state.status === 'loading' ? t('connections.loading') : null);
 
   if (state.status === 'loading') {
     return (
       <View style={styles.container}>
-        <ActivityIndicator accessibilityLabel={t('connections.loading')} />
+        <ActivityIndicator accessibilityLabel={t('connections.loading')} {...liveRegion} />
       </View>
     );
   }
@@ -46,7 +48,7 @@ export default function ConnectionsScreen() {
     return (
       <View style={styles.container}>
         <Text style={styles.body}>{t('connections.guest')}</Text>
-        <Link href="/sign-in" style={styles.link}>
+        <Link accessibilityRole="link" href="/sign-in" style={styles.link}>
           {t('connections.openSignIn')}
         </Link>
       </View>
@@ -89,7 +91,9 @@ function ProviderCard({ row, busy, locked, onConnect, onDisconnect }: ProviderCa
   const connected = row.status === 'connected';
   return (
     <View style={[styles.card, disabled && styles.cardDisabled]}>
-      <Text style={styles.name}>{t(`connections.providers.${row.provider}`)}</Text>
+      <Text accessibilityRole="header" style={styles.name}>
+        {t(`connections.providers.${row.provider}`)}
+      </Text>
       {disabled && (
         <Text style={styles.reason}>{t(`connections.disabledReason.${row.provider}`)}</Text>
       )}
@@ -97,12 +101,19 @@ function ProviderCard({ row, busy, locked, onConnect, onDisconnect }: ProviderCa
       {!disabled && (
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={t(
+            connected ? 'connections.disconnectLabel' : 'connections.connectLabel',
+            {
+              provider: t(`connections.providers.${row.provider}`),
+            },
+          )}
+          accessibilityState={{ disabled: locked, busy }}
           disabled={locked}
           onPress={connected ? onDisconnect : onConnect}
           style={[styles.button, locked && styles.buttonLocked]}
         >
           {busy ? (
-            <ActivityIndicator />
+            <ActivityIndicator accessibilityLabel={t('connections.loading')} />
           ) : (
             <Text style={styles.buttonText}>
               {connected ? t('connections.disconnect') : t('connections.connect')}
@@ -117,7 +128,7 @@ function ProviderCard({ row, busy, locked, onConnect, onDisconnect }: ProviderCa
 const styles = StyleSheet.create({
   container: { flex: 1, padding: spacing.lg, gap: spacing.md },
   body: { fontSize: typography.body, color: colors.textMuted },
-  link: { fontSize: typography.body, color: colors.text, fontWeight: '600' },
+  link: { ...touch.link, fontSize: typography.body, color: colors.text, fontWeight: '600' },
   error: { fontSize: typography.caption, color: colors.error },
   card: {
     padding: spacing.md,
@@ -132,6 +143,7 @@ const styles = StyleSheet.create({
   reason: { fontSize: typography.caption, color: colors.textMuted },
   status: { fontSize: typography.caption, color: colors.text },
   button: {
+    ...touch.target,
     paddingVertical: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,

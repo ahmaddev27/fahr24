@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { liveRegion } from '../a11y/announce';
 import { getPlacesClient, type PlacesClient } from '../api/places';
 import { useLocale } from '../i18n/LocaleProvider';
 import { InlineError } from '../states/StateView';
-import { colors, radius, spacing, typography } from '../theme/tokens';
+import { colors, radius, spacing, typography, touch } from '../theme/tokens';
 import { AutocompleteController, type SelectedPlace } from './autocompleteController';
 
 export interface AddressAutocompleteFieldProps {
   label: string;
+  /** Spoken name of the input; defaults to `label` (pass a longer one when labels repeat). */
+  accessibilityLabel?: string;
   onSelect: (place: SelectedPlace) => void;
   onClear?: () => void;
   client?: PlacesClient;
@@ -17,6 +20,7 @@ export interface AddressAutocompleteFieldProps {
 
 export function AddressAutocompleteField({
   label,
+  accessibilityLabel,
   onSelect,
   onClear,
   client,
@@ -42,25 +46,38 @@ export function AddressAutocompleteField({
 
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label} importantForAccessibility="no" accessibilityElementsHidden>
+        {label}
+      </Text>
       <TextInput
-        accessibilityLabel={label}
+        accessibilityLabel={accessibilityLabel ?? label}
         placeholder={t('search.address.placeholder')}
         value={state.query}
         onChangeText={(text) => controller.setQuery(text)}
         autoCorrect={false}
         style={[styles.input, state.status === 'error' && styles.inputInvalid]}
       />
-      {(state.status === 'loading' || state.resolving) && <ActivityIndicator />}
-      {state.status === 'empty' && <Text style={styles.muted}>{t('search.address.empty')}</Text>}
+      {(state.status === 'loading' || state.resolving) && (
+        <ActivityIndicator accessibilityLabel={t('search.address.loading')} />
+      )}
+      {state.status === 'empty' && (
+        <Text {...liveRegion} style={styles.muted}>
+          {t('search.address.empty')}
+        </Text>
+      )}
       {state.status === 'error' && (
         <InlineError kind={state.errorKind ?? 'server'} onRetry={() => void controller.retry()} />
       )}
-      {state.selected && <Text style={styles.muted}>{t('search.address.selected')}</Text>}
+      {state.selected && (
+        <Text {...liveRegion} style={styles.muted}>
+          {t('search.address.selected')}
+        </Text>
+      )}
       {state.predictions.map((prediction) => (
         <Pressable
           key={prediction.placeId}
           accessibilityRole="button"
+          accessibilityLabel={prediction.description}
           onPress={() => void controller.select(prediction)}
           style={styles.prediction}
         >
@@ -86,6 +103,7 @@ const styles = StyleSheet.create({
   muted: { fontSize: typography.caption, color: colors.textMuted },
   error: { fontSize: typography.caption, color: colors.error },
   prediction: {
+    ...touch.target,
     padding: spacing.sm,
     borderRadius: radius.sm,
     backgroundColor: colors.surface,

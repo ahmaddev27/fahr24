@@ -3,7 +3,7 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../src/auth/AuthProvider';
 import { useLocale } from '../src/i18n/LocaleProvider';
 import { InlineError } from '../src/states/StateView';
-import { colors, radius, spacing, typography } from '../src/theme/tokens';
+import { colors, radius, spacing, typography, touch } from '../src/theme/tokens';
 
 export default function AccountScreen() {
   const { t } = useLocale();
@@ -13,7 +13,7 @@ export default function AccountScreen() {
     return (
       <View style={styles.container}>
         <Text style={styles.body}>{t('auth.guest')}</Text>
-        <Link href="/sign-in" style={styles.link}>
+        <Link accessibilityRole="link" href="/sign-in" style={styles.link}>
           {t('auth.openSignIn')}
         </Link>
       </View>
@@ -32,7 +32,9 @@ export default function AccountScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{t('auth.signedInAs')}</Text>
+      <Text accessibilityRole="header" style={styles.title}>
+        {t('auth.signedInAs')}
+      </Text>
       <Text style={styles.label}>{t('auth.userId')}</Text>
       <Text style={styles.body}>{state.userId}</Text>
       {state.error && <InlineError kind={state.error} />}
@@ -43,7 +45,12 @@ export default function AccountScreen() {
       >
         <Text style={styles.buttonText}>{t('auth.signOut')}</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" onPress={confirmDelete} style={styles.button}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint={t('auth.deleteMessage')}
+        onPress={confirmDelete}
+        style={styles.button}
+      >
         <Text style={styles.destructive}>{t('auth.deleteAccount')}</Text>
       </Pressable>
     </View>
@@ -55,9 +62,10 @@ const styles = StyleSheet.create({
   title: { fontSize: typography.title, fontWeight: '700', color: colors.text },
   label: { fontSize: typography.caption, color: colors.textMuted },
   body: { fontSize: typography.body, color: colors.text },
-  link: { fontSize: typography.body, color: colors.text, fontWeight: '600' },
+  link: { ...touch.link, fontSize: typography.body, color: colors.text, fontWeight: '600' },
   error: { fontSize: typography.caption, color: colors.error },
   button: {
+    ...touch.target,
     paddingVertical: spacing.md,
     borderRadius: radius.md,
     backgroundColor: colors.surface,

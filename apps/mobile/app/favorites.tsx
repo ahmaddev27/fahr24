@@ -1,12 +1,13 @@
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Favorite } from '@fahr24/contracts';
+import { liveRegion, useAnnounce } from '../src/a11y/announce';
 import { useLocale } from '../src/i18n/LocaleProvider';
 import { isFillTarget, toFillParams, type FillTarget } from '../src/favorites/fillParams';
 import { quickFill } from '../src/favorites/favoritesController';
 import { useFavorites } from '../src/favorites/useFavorites';
 import { InlineError, StateView } from '../src/states/StateView';
-import { colors, radius, spacing, typography } from '../src/theme/tokens';
+import { colors, radius, spacing, typography, touch } from '../src/theme/tokens';
 
 function targetParam(value: string | string[] | undefined): FillTarget {
   const text = (Array.isArray(value) ? value[0] : value) ?? '';
@@ -18,7 +19,7 @@ function GuestPrompt() {
   return (
     <View style={styles.container}>
       <Text style={styles.body}>{t('favorites.guest')}</Text>
-      <Link href="/sign-in" style={styles.link}>
+      <Link accessibilityRole="link" href="/sign-in" style={styles.link}>
         {t('favorites.signIn')}
       </Link>
     </View>
@@ -35,11 +36,26 @@ function FavoriteRow({ favorite, onPick, onRemove }: RowProps) {
   const { t } = useLocale();
   return (
     <View style={styles.card}>
-      <Pressable accessibilityRole="button" onPress={onPick} style={styles.pick}>
-        <Text style={styles.label}>{t(`favorites.labels.${favorite.label}`)}</Text>
-        <Text style={styles.body}>{favorite.displayName}</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('favorites.pickLabel', {
+          label: t(`favorites.labels.${favorite.label}`),
+          name: favorite.displayName,
+        })}
+        onPress={onPick}
+        style={styles.pick}
+      >
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Text style={styles.label}>{t(`favorites.labels.${favorite.label}`)}</Text>
+          <Text style={styles.body}>{favorite.displayName}</Text>
+        </View>
       </Pressable>
-      <Pressable accessibilityRole="button" onPress={onRemove}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('favorites.removeLabel', { name: favorite.displayName })}
+        onPress={onRemove}
+        style={styles.removeButton}
+      >
         <Text style={styles.remove}>{t('favorites.remove')}</Text>
       </Pressable>
     </View>
@@ -52,10 +68,17 @@ export default function FavoritesScreen() {
   const params = useLocalSearchParams();
   const target = targetParam(params.target);
   const { state, controller } = useFavorites();
+  useAnnounce(state.status === 'loading' ? t('favorites.loading') : null);
 
   if (state.status === 'guest') return <GuestPrompt />;
   if (state.status === 'loading') {
-    return <ActivityIndicator style={styles.center} accessibilityLabel={t('favorites.loading')} />;
+    return (
+      <ActivityIndicator
+        style={styles.center}
+        accessibilityLabel={t('favorites.loading')}
+        {...liveRegion}
+      />
+    );
   }
   if (state.status === 'error') {
     return <StateView type="error" kind={state.kind} onRetry={() => void controller.load()} />;
@@ -93,7 +116,7 @@ const styles = StyleSheet.create({
   message: { padding: spacing.lg, fontSize: typography.body, color: colors.textMuted },
   body: { fontSize: typography.body, color: colors.text },
   label: { fontSize: typography.caption, color: colors.textMuted, fontWeight: '700' },
-  link: { fontSize: typography.body, color: colors.text, fontWeight: '600' },
+  link: { ...touch.link, fontSize: typography.body, color: colors.text, fontWeight: '600' },
   error: { fontSize: typography.caption, color: colors.error },
   card: {
     flexDirection: 'row',
@@ -105,6 +128,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.md,
   },
-  pick: { flex: 1, gap: spacing.xs },
+  pick: { flex: 1, gap: spacing.xs, ...touch.target },
+  removeButton: { ...touch.target, alignItems: 'center' },
   remove: { fontSize: typography.caption, color: colors.error },
 });
