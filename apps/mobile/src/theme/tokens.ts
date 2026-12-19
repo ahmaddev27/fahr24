@@ -8,12 +8,13 @@ export const colors = {
   onPrimary: '#111827',
   border: '#E5E7EB',
   error: '#B91C1C',
+  errorBackground: '#FEF2F2',
   warningBackground: '#FDE68A',
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
 
-export const radius = { sm: 6, md: 12 } as const;
+export const radius = { sm: 6, md: 12, card: 18 } as const;
 
 export const typography = { title: 24, body: 16, caption: 13 } as const;
 

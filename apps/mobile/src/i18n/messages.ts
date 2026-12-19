@@ -17,6 +17,24 @@ export const messages = {
       language: 'Sprache',
       apiUrl: 'API-Adresse',
     },
+    tabs: {
+      search: 'Suche',
+      favorites: 'Favoriten',
+      account: 'Konto',
+      navLabel: 'Hauptnavigation',
+    },
+    account: {
+      settings: 'Einstellungen',
+      settingsHint: 'Sprache ändern',
+      export: {
+        title: 'Meine Daten exportieren',
+        caption: 'Profil, Favoriten und Verlauf als JSON teilen',
+        busy: 'Daten werden vorbereitet',
+        done: 'Export bereit. Du kannst die Daten jetzt teilen oder speichern.',
+      },
+      privacy: 'Fahr24 fragt nie nach Passwörtern, Codes oder Zahlungsdaten.',
+      legalPending: 'Datenschutzerklärung und Impressum folgen nach der rechtlichen Prüfung.',
+    },
     languages: { de: 'Deutsch', en: 'English' },
     auth: {
       signInTitle: 'Anmelden',
@@ -116,7 +134,7 @@ export const messages = {
         loading: 'Adressvorschläge werden geladen',
         placeholder: 'Adresse eingeben',
         empty: 'Keine Adressen gefunden.',
-        selected: 'Adresse übernommen. Koordinaten unten ausgefüllt.',
+        selected: 'Adresse übernommen.',
       },
       location: {
         use: 'Aktuellen Standort verwenden',
@@ -140,6 +158,18 @@ export const messages = {
       sortEta: 'Abholzeit',
       submit: 'Vergleichen',
       invalid: 'Bitte gültige Koordinaten eingeben (Breite -90 bis 90, Länge -180 bis 180).',
+      start: {
+        title: 'Wohin geht’s?',
+        intro:
+          'Taxi-Preisschätzungen für Berlin und München vergleichen und Fahrdienst-Apps direkt öffnen.',
+        swap: 'Abholort und Ziel tauschen',
+        fromFavorites: 'Aus Favoriten',
+        favorites: 'Favoriten',
+        manualToggle: 'Koordinaten manuell eingeben (Entwicklung)',
+        privacy:
+          'Uber, Bolt und FREENOW öffnen direkt in ihrer App. Fahr24 fragt nie nach Passwörtern, Codes oder Zahlungsdaten.',
+        chipLabel: '%{name} als Ziel übernehmen',
+      },
     },
     results: {
       title: 'Ergebnisse',
@@ -242,15 +272,23 @@ export const messages = {
         bolt: 'Bolt',
         freenow: 'FREENOW',
       },
+      unavailable: 'Noch nicht verfügbar',
+      footer:
+        'Sobald ein Anbieter eine offizielle Schnittstelle freigibt, erscheint hier „Verbinden“.',
       disabledReason: {
         mock: 'Der Testanbieter ist auf diesem Server nicht aktiviert.',
-        uber: 'Noch nicht verfügbar: Es gibt noch keine Partnerschaft mit Uber.',
-        bolt: 'Noch nicht verfügbar: Es gibt noch keine Partnerschaft mit Bolt.',
-        freenow: 'Noch nicht verfügbar: Es gibt noch keine Partnerschaft mit FREENOW.',
+        uber: 'Es gibt noch keine Partnerschaft mit Uber.',
+        bolt: 'Es gibt noch keine Partnerschaft mit Bolt.',
+        freenow: 'Es gibt noch keine Partnerschaft mit FREENOW.',
       },
     },
     favorites: {
       title: 'Favoriten',
+      intro: 'Tippe auf einen Ort, um ihn als Ziel in die Suche zu übernehmen.',
+      hint: {
+        title: 'Neuen Favoriten speichern',
+        body: 'Suche starten und in den Ergebnissen „Als Favorit speichern“ wählen. Je ein Zuhause und eine Arbeit, bis zu 50 Orte.',
+      },
       open: 'Favoriten',
       loading: 'Favoriten werden geladen',
       empty: 'Noch keine Favoriten. Speichere ein Ziel über die Ergebnisse.',
@@ -300,6 +338,24 @@ export const messages = {
       title: 'Settings',
       language: 'Language',
       apiUrl: 'API address',
+    },
+    tabs: {
+      search: 'Search',
+      favorites: 'Favorites',
+      account: 'Account',
+      navLabel: 'Main navigation',
+    },
+    account: {
+      settings: 'Settings',
+      settingsHint: 'Change language',
+      export: {
+        title: 'Export my data',
+        caption: 'Share your profile, favorites and history as JSON',
+        busy: 'Preparing your data',
+        done: 'Export ready. You can now share or save your data.',
+      },
+      privacy: 'Fahr24 never asks for passwords, codes or payment details.',
+      legalPending: 'Privacy policy and legal notice follow after legal review.',
     },
     languages: { de: 'Deutsch', en: 'English' },
     auth: {
@@ -398,7 +454,7 @@ export const messages = {
         loading: 'Loading address suggestions',
         placeholder: 'Enter an address',
         empty: 'No addresses found.',
-        selected: 'Address selected. Coordinates filled in below.',
+        selected: 'Address selected.',
       },
       location: {
         use: 'Use my current location',
@@ -421,6 +477,17 @@ export const messages = {
       sortEta: 'Pickup time',
       submit: 'Compare',
       invalid: 'Enter valid coordinates (latitude -90 to 90, longitude -180 to 180).',
+      start: {
+        title: 'Where to?',
+        intro: 'Compare taxi fare estimates for Berlin and Munich and open ride apps directly.',
+        swap: 'Swap pickup and destination',
+        fromFavorites: 'From favorites',
+        favorites: 'Favorites',
+        manualToggle: 'Enter coordinates manually (development)',
+        privacy:
+          'Uber, Bolt and FREENOW open directly in their app. Fahr24 never asks for passwords, codes or payment details.',
+        chipLabel: 'Use %{name} as destination',
+      },
     },
     results: {
       title: 'Results',
@@ -519,15 +586,22 @@ export const messages = {
         bolt: 'Bolt',
         freenow: 'FREENOW',
       },
+      unavailable: 'Not available yet',
+      footer: 'As soon as a provider releases an official interface, “Connect” will appear here.',
       disabledReason: {
         mock: 'The test provider is not enabled on this server.',
-        uber: 'Not available yet: there is no partnership with Uber.',
-        bolt: 'Not available yet: there is no partnership with Bolt.',
-        freenow: 'Not available yet: there is no partnership with FREENOW.',
+        uber: 'There is no partnership with Uber.',
+        bolt: 'There is no partnership with Bolt.',
+        freenow: 'There is no partnership with FREENOW.',
       },
     },
     favorites: {
       title: 'Favorites',
+      intro: 'Tap a place to use it as the destination in your search.',
+      hint: {
+        title: 'Save a new favorite',
+        body: 'Start a search and choose “Save as favorite” in the results. One Home and one Work, up to 50 places.',
+      },
       open: 'Favorites',
       loading: 'Loading favorites',
       empty: 'No favorites yet. Save a place from the results.',

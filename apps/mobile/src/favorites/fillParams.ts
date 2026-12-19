@@ -16,6 +16,12 @@ export function isFillTarget(value: string): value is FillTarget {
   return value === 'pickup' || value === 'destination';
 }
 
+/** Which field a favorites pick should fill; anything unknown means the destination. */
+export function targetFromParam(value: string | string[] | undefined): FillTarget {
+  const text = first(value);
+  return isFillTarget(text) ? text : 'destination';
+}
+
 /** Route params that carry a quick-fill back to the search screen. `fillAt` makes repeat fills distinct. */
 export function toFillParams(
   target: FillTarget,
