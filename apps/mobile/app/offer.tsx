@@ -2,8 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocale } from '../src/i18n/LocaleProvider';
 import { describeOfferDetail, type OfferDetailView } from '../src/search/offerDetail';
-import { quoteIdParam } from '../src/search/offerParam';
-import { findQuote } from '../src/search/offerStore';
+import { resolveOffer } from '../src/search/offerParam';
 import { StateView } from '../src/states/StateView';
 import { colors, radius, spacing, typography } from '../src/theme/tokens';
 
@@ -64,8 +63,8 @@ function TariffSource({ view }: { view: OfferDetailView }) {
 export default function OfferScreen() {
   const { t, locale, i18n } = useLocale();
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id?: string }>();
-  const quote = findQuote(quoteIdParam(id));
+  const { id, requestId } = useLocalSearchParams<{ id?: string; requestId?: string }>();
+  const quote = resolveOffer(id, requestId);
   if (!quote) {
     return (
       <StateView

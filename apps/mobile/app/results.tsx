@@ -163,7 +163,12 @@ export default function ResultsScreen() {
           <QuoteCard
             view={describeQuote(item, locale, i18n)}
             actions={<QuoteActions quote={item} trip={trip} />}
-            onPress={() => router.push({ pathname: '/offer', params: { id: item.quoteId } })}
+            onPress={() =>
+              router.push({
+                pathname: '/offer',
+                params: { id: item.quoteId, requestId: state.response.requestId },
+              })
+            }
           />
         )}
       />
