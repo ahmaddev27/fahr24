@@ -13,8 +13,14 @@ describe('describeErrorState', () => {
     ['invalidResponse', 'invalidResponse', true],
     ['validation', 'validation', false],
     ['unauthorized', 'unauthorized', false],
-    ['labelTaken', 'generic', false],
-    ['browserFailed', 'generic', true],
+    ['labelTaken', 'labelTaken', false],
+    ['disabled', 'disabled', false],
+    ['notFound', 'notFound', false],
+    ['providerUnavailable', 'providerUnavailable', false],
+    ['cancelled', 'cancelled', false],
+    ['providerFailed', 'providerFailed', true],
+    ['browserFailed', 'browserFailed', true],
+    ['somethingElse', 'generic', true],
   ])('maps %s to %s (retryable=%s)', (kind, variant, retryable) => {
     expect(describeErrorState(kind)).toEqual({ variant, retryable });
   });
@@ -36,6 +42,13 @@ describe('describeErrorState', () => {
         'validation',
         'invalidResponse',
         'unauthorized',
+        'labelTaken',
+        'disabled',
+        'notFound',
+        'providerUnavailable',
+        'providerFailed',
+        'browserFailed',
+        'cancelled',
         'generic',
       ]) {
         expect(i18n.t(`states.${variant}.title`)).not.toMatch(/missing/i);

@@ -1,6 +1,19 @@
 /** Variants of the shared error screen; each maps to `states.<variant>` i18n copy. */
 export type ErrorVariant =
-  'offline' | 'timeout' | 'server' | 'validation' | 'invalidResponse' | 'unauthorized' | 'generic';
+  | 'offline'
+  | 'timeout'
+  | 'server'
+  | 'validation'
+  | 'invalidResponse'
+  | 'unauthorized'
+  | 'labelTaken'
+  | 'disabled'
+  | 'notFound'
+  | 'providerUnavailable'
+  | 'providerFailed'
+  | 'browserFailed'
+  | 'cancelled'
+  | 'generic';
 
 export interface ErrorStateView {
   variant: ErrorVariant;
@@ -15,15 +28,18 @@ const BY_KIND: Readonly<Record<string, ErrorStateView>> = {
   invalidResponse: { variant: 'invalidResponse', retryable: true },
   validation: { variant: 'validation', retryable: false },
   unauthorized: { variant: 'unauthorized', retryable: false },
-  labelTaken: { variant: 'generic', retryable: false },
-  disabled: { variant: 'generic', retryable: false },
-  notFound: { variant: 'generic', retryable: false },
-  providerUnavailable: { variant: 'generic', retryable: false },
-  cancelled: { variant: 'generic', retryable: false },
+  labelTaken: { variant: 'labelTaken', retryable: false },
+  disabled: { variant: 'disabled', retryable: false },
+  notFound: { variant: 'notFound', retryable: false },
+  providerUnavailable: { variant: 'providerUnavailable', retryable: false },
+  providerFailed: { variant: 'providerFailed', retryable: true },
+  browserFailed: { variant: 'browserFailed', retryable: true },
+  cancelled: { variant: 'cancelled', retryable: false },
 };
 
 const FALLBACK: ErrorStateView = { variant: 'generic', retryable: true };
 
+// Transport kinds share one variant each; actionable kinds keep their own recovery copy.
 /** Maps any failure kind to a view; unknown kinds never leak their text to the user. */
 export function describeErrorState(kind: string): ErrorStateView {
   return Object.hasOwn(BY_KIND, kind) ? BY_KIND[kind]! : FALLBACK;
