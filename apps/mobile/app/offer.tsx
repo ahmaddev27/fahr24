@@ -1,11 +1,10 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocale } from '../src/i18n/LocaleProvider';
-import {
-  describeOfferDetail,
-  parseQuoteParam,
-  type OfferDetailView,
-} from '../src/search/offerDetail';
+import { describeOfferDetail, type OfferDetailView } from '../src/search/offerDetail';
+import { quoteIdParam } from '../src/search/offerParam';
+import { findQuote } from '../src/search/offerStore';
+import { StateView } from '../src/states/StateView';
 import { colors, radius, spacing, typography } from '../src/theme/tokens';
 
 function LinkButton({ label, url }: { label: string; url: string }) {
@@ -64,9 +63,18 @@ function TariffSource({ view }: { view: OfferDetailView }) {
 
 export default function OfferScreen() {
   const { t, locale, i18n } = useLocale();
-  const { quote: raw } = useLocalSearchParams<{ quote?: string }>();
-  const quote = parseQuoteParam(raw ?? '');
-  if (!quote) return <Text style={styles.message}>{t('detail.invalid')}</Text>;
+  const router = useRouter();
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const quote = findQuote(quoteIdParam(id));
+  if (!quote) {
+    return (
+      <StateView
+        type="empty"
+        message={t('detail.invalid')}
+        action={{ label: t('detail.backToSearch'), onPress: () => router.replace('/search') }}
+      />
+    );
+  }
 
   const view = describeOfferDetail(quote, locale, i18n);
   return (
@@ -98,7 +106,6 @@ export default function OfferScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: spacing.md, gap: spacing.md },
-  message: { padding: spacing.lg, fontSize: typography.body, color: colors.textMuted },
   section: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,

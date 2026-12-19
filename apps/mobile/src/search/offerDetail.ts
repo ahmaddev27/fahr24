@@ -1,4 +1,4 @@
-import { Quote } from '@fahr24/contracts';
+import type { Quote } from '@fahr24/contracts';
 import type { I18n } from 'i18n-js';
 import type { Locale } from '../i18n/messages';
 import { formatEuroCents, formatRetrievedAt } from './presentation';
@@ -28,16 +28,6 @@ export function formatValidFrom(iso: string, locale: Locale): string {
   if (!match) return iso;
   const [, year, month, day] = match;
   return locale === 'de' ? `${day}.${month}.${year}` : iso;
-}
-
-/** Safely decodes the quote handed over via navigation params; null on anything invalid. */
-export function parseQuoteParam(raw: string): Quote | null {
-  try {
-    const parsed = Quote.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
 }
 
 function factorList(i18n: I18n, key: string): string[] {

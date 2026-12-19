@@ -199,7 +199,8 @@ export const messages = {
       sourceLink: 'Offizielle Tarifquelle öffnen',
       validFrom: 'Gültig ab',
       openProvider: 'Beim Anbieter öffnen',
-      invalid: 'Dieses Angebot kann nicht angezeigt werden.',
+      invalid: 'Dieses Angebot ist nicht mehr verfügbar. Bitte starte eine neue Suche.',
+      backToSearch: 'Zur Suche',
     },
     connections: {
       title: 'Verbundene Konten',
@@ -449,7 +450,8 @@ export const messages = {
       sourceLink: 'Open official tariff source',
       validFrom: 'Valid from',
       openProvider: 'Open with provider',
-      invalid: 'This offer cannot be displayed.',
+      invalid: 'This offer is no longer available. Please start a new search.',
+      backToSearch: 'Back to search',
     },
     connections: {
       title: 'Connected accounts',
