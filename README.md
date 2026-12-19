@@ -72,7 +72,7 @@ Environment: copy the variables from [`.env.example`](.env.example). The API val
 
 _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (GitHub issues `F24-###`) against the 63-task MVP plan in [docs/planning/tasks.csv](docs/planning/tasks.csv). "Done" counts only work merged to `main`. Every merge is gated by CI (lint, typecheck, test against PostgreSQL)._
 
-**Overall MVP: 47 / 66 tasks merged (~71%); 50 / 66 (~76%) once the three tariff PRs are merged.** The foundation (M0), the route and deep-link code (M1) and Accounts & Favorites (M3) are done in code; what is left there needs real devices and the Uber developer app. M2 waits only for the tariff review by both founders. M4 is under way: the security review, the accessibility pass, the deployable API image and automated dependency updates are merged, and the EAS Build setup waits for the Expo account.
+**Overall MVP: 47 / 68 tasks merged (~69%); 50 / 68 (~74%) once the three tariff PRs are merged.** The foundation (M0), the route and deep-link code (M1) and Accounts & Favorites (M3) are done in code; what is left there needs real devices and the Uber developer app. M2 waits only for the tariff review by both founders. M4 is under way: the security review, the accessibility pass, the deployable API image and automated dependency updates are merged, and the EAS Build setup waits for the Expo account.
 
 | Milestone               |   Done | In review |  Total | Progress | Gated on                                        |
 | ----------------------- | -----: | --------: | -----: | -------- | ----------------------------------------------- |
@@ -80,10 +80,10 @@ _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (Git
 | M1 Route & Deep Links   |     12 |         0 |     14 | 🟢 ~86%  | Uber developer app (F24-104), devices (F24-112) |
 | M2 Taxi Fare Engine     |      7 |         3 |     10 | 🟡 70%   | tariff review by both founders                  |
 | M3 Accounts & Favorites |      9 |         0 |      9 | 🟢 100%  | —                                               |
-| M4 QA & Beta            |      4 |         0 |     10 | 🟠 40%   | Expo account, store accounts, legal, devices    |
+| M4 QA & Beta            |      4 |         0 |     12 | 🟠 33%   | Expo account, store accounts, legal, devices    |
 | Gate: Live Providers    |      2 |         0 |      3 | 🟡 ~67%  | partnership outreach                            |
 | Business Track          |      0 |         0 |      6 | ⚪ 0%    | founder/legal                                   |
-| **Total**               | **47** |     **3** | **66** | **~71%** |                                                 |
+| **Total**               | **47** |     **3** | **68** | **~69%** |                                                 |
 
 ### Open PRs
 
