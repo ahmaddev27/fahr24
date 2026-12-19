@@ -1,4 +1,4 @@
-import type { Quote } from '@fahr24/contracts';
+import type { FareBreakdown, Quote } from '@fahr24/contracts';
 import { describe, expect, it } from 'vitest';
 import { createI18n } from '../i18n/i18n';
 import { describeOfferDetail, formatValidFrom } from './offerDetail';
@@ -129,5 +129,73 @@ describe('F24-404: external links in a quote are https only', () => {
     const view = describeOfferDetail(forged('https://m.uber.com/'), 'en', en);
     expect(view.link).toBe('https://m.uber.com/');
     expect(view.tariff?.sourceUrl).toBe('https://example.org/tarif');
+  });
+});
+
+describe('fare breakdown rows', () => {
+  const parts: FareBreakdown = {
+    baseCents: 400,
+    distanceMinCents: 1000,
+    distanceMaxCents: 1100,
+    alwaysSurchargesCents: 50,
+    waitingMaxCents: 120,
+    minimumFareCents: 800,
+  };
+  const withParts = (b: Partial<FareBreakdown> = {}): Quote => ({
+    ...taxi,
+    tariff: { ...taxi.tariff!, breakdown: { ...parts, ...b } },
+  });
+  const rows = (q: Quote, locale: 'en' | 'de' = 'en') =>
+    describeOfferDetail(q, locale, createI18n(locale)).breakdown;
+
+  it('shows every part with its amount, one sentence per row', () => {
+    expect(rows(withParts())?.map((r) => r.text)).toEqual([
+      'Base fare: €4.00',
+      'Distance: €10.00 – €11.00',
+      'Surcharges: €0.50',
+      'Waiting time: up to €1.20',
+    ]);
+  });
+
+  it('formats German amounts and labels', () => {
+    expect(rows(withParts(), 'de')?.map((r) => r.text)).toEqual([
+      'Grundpreis: 4,00 €',
+      'Strecke: 10,00 € – 11,00 €',
+      'Zuschläge: 0,50 €',
+      'Wartezeit: bis 1,20 €',
+    ]);
+  });
+
+  it('has no breakdown without one and keeps the label-only lists', () => {
+    const view = describeOfferDetail(taxi, 'en', createI18n('en'));
+    expect(view.breakdown).toBeNull();
+    expect(view.includedFactors.length).toBeGreaterThan(0);
+  });
+
+  it('hides zero surcharges and zero waiting', () => {
+    const texts = rows(withParts({ alwaysSurchargesCents: 0, waitingMaxCents: 0 }))?.map(
+      (r) => r.text,
+    );
+    expect(texts).toEqual(['Base fare: €4.00', 'Distance: €10.00 – €11.00']);
+  });
+
+  it('shows a single distance value when min and max are equal', () => {
+    const texts = rows(withParts({ distanceMaxCents: 1000 }))?.map((r) => r.text);
+    expect(texts?.[1]).toBe('Distance: €10.00');
+  });
+
+  it('adds the minimum fare line only when it lifts the minimum', () => {
+    const lifted = rows(withParts({ minimumFareCents: 2000 }))?.map((r) => r.text);
+    expect(lifted?.at(-1)).toBe('Minimum fare: €20.00');
+    expect(
+      rows(withParts({ minimumFareCents: 1450 }))
+        ?.map((r) => r.text)
+        .join(),
+    ).not.toContain('Minimum fare');
+  });
+
+  it('shows no breakdown for a non-range fare', () => {
+    const q: Quote = { ...withParts(), fare: null };
+    expect(rows(q)).toBeNull();
   });
 });
