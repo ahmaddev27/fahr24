@@ -193,6 +193,15 @@ export const messages = {
       sort: { label: 'Sortieren nach', price: 'Preis', pickupEta: 'Abholzeit' },
       sourceLabel: 'Quelle',
       retrievedAtLabel: 'Abgerufen',
+      detailsLink: 'Details',
+      availabilityLabel: 'Verfügbarkeit',
+      availabilityValue: {
+        AVAILABLE: 'Verfügbar',
+        UNAVAILABLE: 'Nicht verfügbar',
+        UNKNOWN: 'Unbekannt',
+      },
+      disclaimer:
+        'Taxipreise sind Schätzungen nach dem offiziellen Tarif. Der Taxameter bestimmt den Endpreis. Für Anbieter ohne Preisangabe nennt Fahr24 weder Preis noch Wartezeit.',
       demoBanner:
         'DEMO: Diese Daten sind synthetisch und stellen keine echten Preise oder Wartezeiten dar.',
       route: {
@@ -233,8 +242,6 @@ export const messages = {
     },
     detail: {
       title: 'Angebot',
-      fareMin: 'Von',
-      fareMax: 'Bis',
       includedTitle: 'Im Preis enthalten',
       excludedTitle: 'Nicht enthalten',
       included: ['Grundpreis', 'Streckenpreis nach Tarifstufen', 'Wartezeit'],
@@ -248,6 +255,8 @@ export const messages = {
       tariffTitle: 'Tarifquelle',
       sourceLink: 'Offizielle Tarifquelle öffnen',
       validFrom: 'Gültig ab',
+      validTo: 'Gültig bis',
+      favoriteHint: 'Öffnet das Formular zum Speichern der Strecke als Favorit',
       openProvider: 'Beim Anbieter öffnen',
       invalid: 'Dieses Angebot ist nicht mehr verfügbar. Bitte starte eine neue Suche.',
       backToSearch: 'Zur Suche',
@@ -511,6 +520,15 @@ export const messages = {
       sort: { label: 'Sort by', price: 'Price', pickupEta: 'Pickup time' },
       sourceLabel: 'Source',
       retrievedAtLabel: 'Retrieved',
+      detailsLink: 'Details',
+      availabilityLabel: 'Availability',
+      availabilityValue: {
+        AVAILABLE: 'Available',
+        UNAVAILABLE: 'Not available',
+        UNKNOWN: 'Unknown',
+      },
+      disclaimer:
+        'Taxi prices are estimates based on the official tariff. The meter decides the final fare. For providers without a price, Fahr24 shows neither a price nor a pickup time.',
       demoBanner:
         'DEMO: this data is synthetic and does not represent real prices or pickup times.',
       route: {
@@ -551,8 +569,6 @@ export const messages = {
     },
     detail: {
       title: 'Offer',
-      fareMin: 'From',
-      fareMax: 'To',
       includedTitle: 'Included in the range',
       excludedTitle: 'Not included',
       included: ['Base fare', 'Distance charge by tariff tier', 'Waiting time'],
@@ -562,6 +578,8 @@ export const messages = {
       tariffTitle: 'Tariff source',
       sourceLink: 'Open official tariff source',
       validFrom: 'Valid from',
+      validTo: 'Valid until',
+      favoriteHint: 'Opens the form to save this route as a favorite',
       openProvider: 'Open with provider',
       invalid: 'This offer is no longer available. Please start a new search.',
       backToSearch: 'Back to search',

@@ -1,6 +1,6 @@
-import type { Coordinates, Quote, RouteSummary } from '@fahr24/contracts';
+import type { Coordinates, ProviderId, Quote, RouteSummary } from '@fahr24/contracts';
 
-export type ProviderId = 'uber' | 'bolt' | 'freenow' | 'taxi' | 'demo';
+export type { ProviderId };
 
 export interface ProviderCapabilities {
   liveQuotes: boolean;

@@ -16,7 +16,6 @@ function Screens() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
-      <Stack.Screen name="search" options={{ headerShown: false }} />
       <Stack.Screen name="results" options={{ title: t('results.title') }} />
       <Stack.Screen name="offer" options={{ title: t('detail.title') }} />
       <Stack.Screen name="sign-in" options={{ title: t('auth.signInTitle') }} />

@@ -1,22 +1,26 @@
 import type { Quote } from '@fahr24/contracts';
 import type { I18n } from 'i18n-js';
 import type { Locale } from '../i18n/messages';
-import { formatEuroCents, formatRetrievedAt } from './presentation';
+import { formatFare, formatRetrievedAt, productSubtitle } from './presentation';
+import { providerDisplayName } from './providerNames';
 import { safeExternalUrl } from './safeExternalUrl';
 
 export interface OfferDetailView {
   provider: string;
+  subtitle: string | null;
   product: string;
-  fare: { min: string; max: string } | null;
+  /** Price line for the header: the range, or the 'no price' text. Never 0 €. */
+  price: string;
   fareKind: string | null;
   includedFactors: string[];
   excludedFactors: string[];
   explanation: string | null;
   disclaimer: string | null;
-  tariff: { sourceUrl: string | null; validFrom: string } | null;
+  tariff: { sourceUrl: string | null; validFrom: string; validTo: string | null } | null;
   link: string | null;
   eta: string;
   availability: string;
+  availabilityValue: string;
   source: string;
   retrievedAt: string;
 }
@@ -35,20 +39,14 @@ function factorList(i18n: I18n, key: string): string[] {
   return Array.isArray(value) ? (value as string[]) : [];
 }
 
-function fareSection(quote: Quote, locale: Locale) {
-  if (!quote.fare) return null;
-  return {
-    min: formatEuroCents(quote.fare.minAmountCents, locale),
-    max: formatEuroCents(quote.fare.maxAmountCents, locale),
-  };
-}
-
 export function describeOfferDetail(quote: Quote, locale: Locale, i18n: I18n): OfferDetailView {
   const isRange = quote.fare?.kind === 'RANGE';
+  const provider = providerDisplayName(quote.providerId);
   return {
-    provider: quote.providerId,
+    provider,
+    subtitle: productSubtitle(provider, quote.productName),
     product: quote.productName,
-    fare: fareSection(quote, locale),
+    price: formatFare(quote.fare, locale) ?? i18n.t('results.noPrice'),
     fareKind: quote.fare ? i18n.t(`results.kind.${quote.fare.kind}`) : null,
     includedFactors: isRange ? factorList(i18n, 'detail.included') : [],
     excludedFactors: isRange ? factorList(i18n, 'detail.excluded') : [],
@@ -58,6 +56,7 @@ export function describeOfferDetail(quote: Quote, locale: Locale, i18n: I18n): O
       ? {
           sourceUrl: safeExternalUrl(quote.tariff.sourceUrl),
           validFrom: formatValidFrom(quote.tariff.validFrom, locale),
+          validTo: quote.tariff.validTo ? formatValidFrom(quote.tariff.validTo, locale) : null,
         }
       : null,
     link: safeExternalUrl(quote.bookingUrl),
@@ -66,6 +65,7 @@ export function describeOfferDetail(quote: Quote, locale: Locale, i18n: I18n): O
         ? i18n.t('results.etaUnavailable')
         : i18n.t('results.etaMinutes', { count: quote.pickupEtaMinutes }),
     availability: i18n.t(`results.availability.${quote.availability}`),
+    availabilityValue: i18n.t(`results.availabilityValue.${quote.availability}`),
     source: i18n.t(`results.source.${quote.source}`),
     retrievedAt: formatRetrievedAt(quote.retrievedAt),
   };

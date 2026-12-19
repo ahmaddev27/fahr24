@@ -66,3 +66,26 @@ export function tripClipboardText(trip: TripParams, i18n: I18n): string {
     endText(i18n.t('results.copy.destination'), trip.destText, trip.destLat, trip.destLng, i18n),
   ].join('\n');
 }
+
+type RouteParams = Record<string, string | string[] | undefined>;
+
+function firstParam(value: string | string[] | undefined): string {
+  return (Array.isArray(value) ? value[0] : value) ?? '';
+}
+
+/** Trip params as the results screen receives them (and hands them on to the offer screen). */
+export function parseTripParams(params: RouteParams): TripParams {
+  return {
+    pickupLat: firstParam(params.pickupLat),
+    pickupLng: firstParam(params.pickupLng),
+    destLat: firstParam(params.destLat),
+    destLng: firstParam(params.destLng),
+    pickupText: firstParam(params.pickupText),
+    destText: firstParam(params.destText),
+  };
+}
+
+/** Copy and favorite need a route: a deep link to an offer without one hides them. */
+export function hasTripCoordinates(trip: TripParams): boolean {
+  return [trip.pickupLat, trip.pickupLng, trip.destLat, trip.destLng].every((v) => v !== '');
+}

@@ -7,7 +7,7 @@ import { useLocale } from '../src/i18n/LocaleProvider';
 import { rememberCompare } from '../src/search/offerStore';
 import { describeQuote, hasDemoData, type QuoteView } from '../src/search/presentation';
 import { QuoteActions } from '../src/search/QuoteActions';
-import { describeRoute, type RouteView, type TripParams } from '../src/search/routeSummary';
+import { describeRoute, parseTripParams, type RouteView } from '../src/search/routeSummary';
 import { initialSort, sortOptions, toggleSort, type SortBy } from '../src/search/sorting';
 import { validateSearch } from '../src/search/validation';
 import { StateView } from '../src/states/StateView';
@@ -57,34 +57,24 @@ function useCompare(params: Record<string, string | string[] | undefined>): {
   return { state, retry: () => setAttempt((n) => n + 1) };
 }
 
-function tripParams(params: Record<string, string | string[] | undefined>): TripParams {
-  return {
-    pickupLat: param(params.pickupLat),
-    pickupLng: param(params.pickupLng),
-    destLat: param(params.destLat),
-    destLng: param(params.destLng),
-    pickupText: param(params.pickupText),
-    destText: param(params.destText),
-  };
-}
-
 function RouteCard({ view }: { view: RouteView }) {
   const { t } = useLocale();
   return (
     <View accessible accessibilityLabel={view.accessibilityLabel} style={styles.routeCard}>
       <Text style={styles.provider}>{t('results.route.title')}</Text>
-      <Row label={t('results.route.distance')} value={view.distance} />
-      <Row label={t('results.route.duration')} value={view.duration} />
+      <Text style={styles.row}>
+        {view.distance} · {view.duration}
+      </Text>
     </View>
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Field({ label, value }: { label: string; value: string }) {
   return (
-    <Text style={styles.row}>
-      <Text style={styles.rowLabel}>{label}: </Text>
-      {value}
-    </Text>
+    <View style={styles.field}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      <Text style={styles.fieldValue}>{value}</Text>
+    </View>
   );
 }
 
@@ -107,15 +97,26 @@ function QuoteCard({
         onPress={onPress}
         style={styles.cardBody}
       >
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={styles.provider}>{view.provider}</Text>
-          <Text style={styles.product}>{view.product}</Text>
+        <View
+          style={styles.cardContent}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <View style={styles.cardHeader}>
+            <View style={styles.cardTitle}>
+              <Text style={styles.provider}>{view.provider}</Text>
+              {view.subtitle !== null && <Text style={styles.product}>{view.subtitle}</Text>}
+            </View>
+            {view.kind !== null && <Text style={styles.badge}>{view.kind}</Text>}
+          </View>
           <Text style={styles.price}>{view.price}</Text>
-          {view.kind !== null && <Text style={styles.row}>{view.kind}</Text>}
-          <Row label={t('results.pickupEta')} value={view.eta} />
-          <Text style={styles.row}>{view.availability}</Text>
-          <Row label={t('results.sourceLabel')} value={view.source} />
-          <Row label={t('results.retrievedAtLabel')} value={view.retrievedAt} />
+          <View style={styles.fields}>
+            <Field label={t('results.pickupEta')} value={view.eta} />
+            <Field label={t('results.availabilityLabel')} value={view.availabilityValue} />
+            <Field label={t('results.sourceLabel')} value={view.source} />
+            <Field label={t('results.retrievedAtLabel')} value={view.retrievedAt} />
+          </View>
+          <Text style={styles.detailsLink}>{t('results.detailsLink')} ›</Text>
         </View>
       </Pressable>
       {actions}
@@ -171,7 +172,7 @@ export default function ResultsScreen() {
 
   const { options, route } = state.response;
   const routeView = describeRoute(route, locale, i18n);
-  const trip = tripParams(params);
+  const trip = parseTripParams(params);
   return (
     <View style={styles.container}>
       {hasDemoData(options) && (
@@ -195,6 +196,7 @@ export default function ResultsScreen() {
         data={sortOptions(options, sortBy)}
         keyExtractor={(quote) => quote.quoteId}
         contentContainerStyle={styles.list}
+        ListFooterComponent={<Text style={styles.disclaimer}>{t('results.disclaimer')}</Text>}
         renderItem={({ item }) => (
           <QuoteCard
             view={describeQuote(item, locale, i18n)}
@@ -202,7 +204,7 @@ export default function ResultsScreen() {
             onPress={() =>
               router.push({
                 pathname: '/offer',
-                params: { id: item.quoteId, requestId: state.response.requestId },
+                params: { ...trip, id: item.quoteId, requestId: state.response.requestId },
               })
             }
           />
@@ -243,30 +245,49 @@ const styles = StyleSheet.create({
     margin: spacing.md,
     marginBottom: 0,
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderRadius: radius.card,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.md,
     gap: spacing.xs,
   },
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    backgroundColor: colors.background,
+    borderRadius: radius.card,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.md,
     gap: spacing.xs,
   },
-  cardBody: { gap: spacing.xs, ...touch.target },
+  cardBody: { ...touch.target, justifyContent: 'flex-start' },
+  cardContent: { gap: spacing.sm },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
+  cardTitle: { flex: 1, gap: 2 },
+  badge: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.warningBackground,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: spacing.xs,
+    fontSize: typography.caption,
+    fontWeight: '700',
+    color: colors.text,
+    overflow: 'hidden',
+  },
+  fields: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.sm, columnGap: spacing.md },
+  field: { width: '47%', gap: 2 },
+  fieldLabel: { fontSize: typography.caption, color: colors.textMuted },
+  fieldValue: { fontSize: typography.caption, fontWeight: '600', color: colors.text },
+  detailsLink: { fontSize: typography.body, fontWeight: '700', color: colors.link },
+  disclaimer: { fontSize: typography.caption, color: colors.textMuted },
   count: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
     fontSize: typography.caption,
     color: colors.textMuted,
   },
-  provider: { fontSize: typography.body, fontWeight: '700', color: colors.text },
+  provider: { fontSize: typography.heading, fontWeight: '800', color: colors.text },
   product: { fontSize: typography.caption, color: colors.textMuted },
-  price: { fontSize: typography.title, fontWeight: '700', color: colors.text },
+  price: { fontSize: typography.price, fontWeight: '800', color: colors.text },
   row: { fontSize: typography.caption, color: colors.text },
-  rowLabel: { color: colors.textMuted },
 });
