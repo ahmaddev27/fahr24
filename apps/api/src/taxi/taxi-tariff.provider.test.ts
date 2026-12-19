@@ -77,12 +77,15 @@ describe('TaxiTariffProvider', () => {
     expect(quote!.retrievedAt).toBe(NOW.toISOString());
     expect(quote!.fare?.kind).toBe('RANGE');
     expect(quote!.fare!.maxAmountCents).toBeGreaterThanOrEqual(quote!.fare!.minAmountCents);
-    expect(quote!.tariff).toMatchObject({
+    expect(quote!.tariff).toEqual({
       versionId: 'testville-synthetic-v1',
       sourceUrl: 'https://example.invalid/synthetic-tariff',
       validFrom: '2026-01-01',
       validTo: null,
+      breakdown: expect.any(Object),
     });
+    const b = quote!.tariff!.breakdown!;
+    expect(b.distanceMaxCents).toBeGreaterThanOrEqual(b.distanceMinCents);
     expect(quote!.pickupEtaMinutes).toBeNull();
     expect(quote!.tripDurationSeconds).toBe(900);
   });

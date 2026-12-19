@@ -1,4 +1,4 @@
-import type { FareBreakdown, Quote } from '@fahr24/contracts';
+import { fareRangeFromBreakdown, type FareBreakdown, type Quote } from '@fahr24/contracts';
 import type { I18n } from 'i18n-js';
 import type { Locale } from '../i18n/messages';
 import { formatEuroCents, formatFare, formatRetrievedAt, productSubtitle } from './presentation';
@@ -48,6 +48,15 @@ function factorList(i18n: I18n, key: string): string[] {
   return Array.isArray(value) ? (value as string[]) : [];
 }
 
+/** The breakdown, only when it reproduces the quoted range exactly; never show contradicting parts. */
+function consistentBreakdown(quote: Quote): FareBreakdown | undefined {
+  const parts = quote.tariff?.breakdown;
+  const fare = quote.fare;
+  if (!parts || fare?.kind !== 'RANGE') return undefined;
+  const { minCents, maxCents } = fareRangeFromBreakdown(parts);
+  return minCents === fare.minAmountCents && maxCents === fare.maxAmountCents ? parts : undefined;
+}
+
 function row(i18n: I18n, label: string, amount: string): BreakdownRow {
   return { label, amount, text: i18n.t('detail.breakdown.row', { label, amount }) };
 }
@@ -80,7 +89,7 @@ function breakdownRows(b: FareBreakdown, locale: Locale, i18n: I18n): BreakdownR
 export function describeOfferDetail(quote: Quote, locale: Locale, i18n: I18n): OfferDetailView {
   const isRange = quote.fare?.kind === 'RANGE';
   const provider = providerDisplayName(quote.providerId);
-  const parts = isRange ? quote.tariff?.breakdown : undefined;
+  const parts = isRange ? consistentBreakdown(quote) : undefined;
   return {
     provider,
     subtitle: productSubtitle(provider, quote.productName),
@@ -89,7 +98,9 @@ export function describeOfferDetail(quote: Quote, locale: Locale, i18n: I18n): O
     fareKind: quote.fare ? i18n.t(`results.kind.${quote.fare.kind}`) : null,
     breakdown: parts ? breakdownRows(parts, locale, i18n) : null,
     includedFactors: isRange ? factorList(i18n, 'detail.included') : [],
-    excludedFactors: isRange ? factorList(i18n, 'detail.excluded') : [],
+    excludedFactors: isRange
+      ? factorList(i18n, parts ? 'detail.excludedWithBreakdown' : 'detail.excluded')
+      : [],
     explanation: quote.fare ? null : i18n.t('detail.noFareExplanation'),
     disclaimer: quote.disclaimer,
     tariff: quote.tariff

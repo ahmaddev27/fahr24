@@ -1,4 +1,4 @@
-import type { FareBreakdown, Quote } from '@fahr24/contracts';
+import { fareRangeFromBreakdown, type FareBreakdown, type Quote } from '@fahr24/contracts';
 import { describe, expect, it } from 'vitest';
 import { createI18n } from '../i18n/i18n';
 import { describeOfferDetail, formatValidFrom } from './offerDetail';
@@ -132,6 +132,11 @@ describe('F24-404: external links in a quote are https only', () => {
   });
 });
 
+const fareFor = (b: FareBreakdown): Quote['fare'] => {
+  const { minCents, maxCents } = fareRangeFromBreakdown(b);
+  return { currency: 'EUR', kind: 'RANGE', minAmountCents: minCents, maxAmountCents: maxCents };
+};
+
 describe('fare breakdown rows', () => {
   const parts: FareBreakdown = {
     baseCents: 400,
@@ -143,6 +148,7 @@ describe('fare breakdown rows', () => {
   };
   const withParts = (b: Partial<FareBreakdown> = {}): Quote => ({
     ...taxi,
+    fare: fareFor({ ...parts, ...b }),
     tariff: { ...taxi.tariff!, breakdown: { ...parts, ...b } },
   });
   const rows = (q: Quote, locale: 'en' | 'de' = 'en') =>
@@ -152,7 +158,7 @@ describe('fare breakdown rows', () => {
     expect(rows(withParts())?.map((r) => r.text)).toEqual([
       'Base fare: €4.00',
       'Distance: €10.00 – €11.00',
-      'Surcharges: €0.50',
+      'Fixed surcharges: €0.50',
       'Waiting time: up to €1.20',
     ]);
   });
@@ -161,7 +167,7 @@ describe('fare breakdown rows', () => {
     expect(rows(withParts(), 'de')?.map((r) => r.text)).toEqual([
       'Grundpreis: 4,00 €',
       'Strecke: 10,00 € – 11,00 €',
-      'Zuschläge: 0,50 €',
+      'Feste Zuschläge: 0,50 €',
       'Wartezeit: bis 1,20 €',
     ]);
   });
@@ -186,7 +192,7 @@ describe('fare breakdown rows', () => {
 
   it('adds the minimum fare line only when it lifts the minimum', () => {
     const lifted = rows(withParts({ minimumFareCents: 2000 }))?.map((r) => r.text);
-    expect(lifted?.at(-1)).toBe('Minimum fare: €20.00');
+    expect(lifted?.at(-1)).toBe('Minimum fare applies: €20.00');
     expect(
       rows(withParts({ minimumFareCents: 1450 }))
         ?.map((r) => r.text)
@@ -197,5 +203,27 @@ describe('fare breakdown rows', () => {
   it('shows no breakdown for a non-range fare', () => {
     const q: Quote = { ...withParts(), fare: null };
     expect(rows(q)).toBeNull();
+  });
+
+  it('matches the quote fare, so rows are shown', () => {
+    const q = withParts();
+    expect(q.fare).toMatchObject({ minAmountCents: 1450, maxAmountCents: 1670 });
+  });
+
+  it('falls back to label-only lists when the breakdown contradicts the fare', () => {
+    const q: Quote = { ...withParts({ baseCents: 500 }), fare: withParts().fare };
+    const view = describeOfferDetail(q, 'en', createI18n('en'));
+    expect(view.breakdown).toBeNull();
+    expect(view.includedFactors.length).toBeGreaterThan(0);
+    expect(view.excludedFactors[0]).toBe('Surcharges (e.g. luggage, extra passengers, night)');
+  });
+
+  it('words the excluded surcharges as other surcharges when a breakdown is shown', () => {
+    const view = describeOfferDetail(withParts(), 'en', createI18n('en'));
+    expect(view.excludedFactors[0]).toBe(
+      'Other surcharges (e.g. luggage, extra passengers, night)',
+    );
+    const de = describeOfferDetail(withParts(), 'de', createI18n('de'));
+    expect(de.excludedFactors[0]).toBe('Weitere Zuschläge (z. B. Gepäck, Zusatzpersonen, Nacht)');
   });
 });
