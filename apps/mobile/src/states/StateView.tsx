@@ -36,11 +36,13 @@ export function StateView(props: StateViewProps) {
   const { variant } = describeErrorState(props.kind);
   const retry = retryAction(props.kind, props.onRetry);
   return (
-    <View style={styles.container} accessible accessibilityRole="alert" {...liveRegion}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {t(`states.${variant}.title`)}
-      </Text>
-      <Text style={styles.message}>{t(`states.${variant}.message`)}</Text>
+    <View style={styles.container}>
+      <View accessible accessibilityRole="alert" {...liveRegion} style={styles.text}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {t(`states.${variant}.title`)}
+        </Text>
+        <Text style={styles.message}>{t(`states.${variant}.message`)}</Text>
+      </View>
       {retry && (
         <Pressable
           accessibilityRole="button"
@@ -62,8 +64,10 @@ export function InlineError({ kind, onRetry }: { kind: string; onRetry?: () => v
   const { variant } = describeErrorState(kind);
   const retry = retryAction(kind, onRetry);
   return (
-    <View accessible accessibilityRole="alert" {...liveRegion} style={styles.inline}>
-      <Text style={styles.inlineText}>{t(`states.${variant}.message`)}</Text>
+    <View style={styles.inline}>
+      <Text accessibilityRole="alert" {...liveRegion} style={styles.inlineText}>
+        {t(`states.${variant}.message`)}
+      </Text>
       {retry && (
         <Pressable
           accessibilityRole="button"
@@ -92,6 +96,7 @@ const styles = StyleSheet.create({
   },
   buttonText: { fontSize: typography.body, fontWeight: '600', color: colors.onPrimary },
   inlineButton: { ...touch.target },
+  text: { gap: spacing.md },
   inline: { gap: spacing.xs },
   inlineText: { fontSize: typography.caption, color: colors.error },
   inlineRetry: { fontSize: typography.caption, fontWeight: '700', color: colors.text },

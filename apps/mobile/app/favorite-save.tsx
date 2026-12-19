@@ -46,7 +46,8 @@ export default function SaveFavoriteScreen() {
   const [name, setName] = useState('');
   const [message, setMessage] = useState<string | null>(null);
 
-  useAnnounce(message);
+  const [saveAttempts, setSaveAttempts] = useState(0);
+  useAnnounce(message, saveAttempts);
 
   if (state.status === 'guest') {
     return (
@@ -72,7 +73,10 @@ export default function SaveFavoriteScreen() {
     if (!chosen) return;
     const outcome = await controller.save({ label, displayName: name.trim(), coordinates: chosen });
     if (outcome.status === 'saved') router.back();
-    else if (outcome.status === 'error') setMessage(t(`favorites.errors.${outcome.kind}`));
+    else if (outcome.status === 'error') {
+      setMessage(t(`favorites.errors.${outcome.kind}`));
+      setSaveAttempts((n) => n + 1);
+    }
   };
 
   return (

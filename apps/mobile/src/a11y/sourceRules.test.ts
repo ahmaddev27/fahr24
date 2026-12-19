@@ -24,6 +24,22 @@ function tags(text: string, name: string): string[] {
   return [...text.matchAll(new RegExp(`<${name}\\b[^>]*?(?:=>[^>]*?)*?>`, 'gs'))].map((m) => m[0]);
 }
 
+/** True when a `<View accessible ...>` element contains a `<Pressable`. */
+function hasPressableInAccessibleView(text: string): boolean {
+  const stack: boolean[] = [];
+  for (const m of text.matchAll(/<(\/?)(View|Pressable)\b([^>]*?(?:=>[^>]*?)*?)(\/?)>/gs)) {
+    const [, closing, name, props, selfClosing] = m;
+    if (closing) {
+      if (name === 'View') stack.pop();
+    } else if (name === 'Pressable' && stack.some(Boolean)) {
+      return true;
+    } else if (name === 'View' && !selfClosing) {
+      stack.push(/\baccessible\b(?!=\{false)/.test(props ?? ''));
+    }
+  }
+  return false;
+}
+
 describe('accessibility source rules', () => {
   it('never disables font scaling', () => {
     const offenders = sources.filter((s) => /allowFontScaling=\{\s*false\s*\}/.test(s.text));
@@ -52,6 +68,21 @@ describe('accessibility source rules', () => {
       tags(s.text, 'Link').some((tag) => !tag.includes('accessibilityRole="link"')),
     );
     expect(offenders.map((s) => s.path)).toEqual([]);
+  });
+
+  it('keeps Pressables out of accessible containers (iOS collapses their children)', () => {
+    const offenders = sources.filter((s) => hasPressableInAccessibleView(s.text));
+    expect(offenders.map((s) => s.path)).toEqual([]);
+  });
+
+  it('detects a Pressable inside an accessible View', () => {
+    expect(hasPressableInAccessibleView('<View accessible><Pressable /></View>')).toBe(true);
+    expect(hasPressableInAccessibleView('<View accessible><Text /></View><Pressable />')).toBe(
+      false,
+    );
+    expect(
+      hasPressableInAccessibleView('<View><View accessible><Text /></View><Pressable /></View>'),
+    ).toBe(false);
   });
 
   it('uses 44 pt as the minimum touch target', () => {

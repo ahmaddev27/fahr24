@@ -17,7 +17,7 @@ export const radius = { sm: 6, md: 12 } as const;
 
 export const typography = { title: 24, body: 16, caption: 13 } as const;
 
-/** Minimum touch target in points (Apple HIG 44pt; Android guideline 48dp is met by hitSlop where used). */
+/** Minimum touch target in points: Apple HIG 44pt, WCAG 2.5.5 44 CSS px. Android's 48dp guideline is not targeted. */
 export const touch = {
   minSize: 44,
   /** Style for any pressable that is not already tall enough. */

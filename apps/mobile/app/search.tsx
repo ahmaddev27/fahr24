@@ -116,10 +116,12 @@ export default function SearchScreen() {
   );
 
   useAnnounce(sameAddress ? t('search.sameAddress') : null);
-  useAnnounce(invalid.length > 0 ? t('search.invalid') : null);
+  const [submitCount, setSubmitCount] = useState(0);
+  useAnnounce(invalid.length > 0 ? t('search.invalid') : null, submitCount);
 
   const submit = () => {
     const result = validateSearch(input);
+    setSubmitCount((n) => n + 1);
     setInvalid(result.ok ? [] : result.invalid);
     if (!result.ok) return;
     const { pickup, destination, sortBy } = result.request;
