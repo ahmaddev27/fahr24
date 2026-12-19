@@ -67,6 +67,8 @@ const csvUris = z.preprocess(
 export const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  // Bind address. Unset or empty keeps Nest's default (all interfaces); use 127.0.0.1 for local-only.
+  HOST: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
   FAHR24_ENABLE_DEMO_PROVIDER: z.string().optional(),
   FAHR24_ENABLED_PROVIDERS: csvProviders,
   // Uber deep link (F24-105): off unless exactly "true". client_id is optional until the Uber app exists.
