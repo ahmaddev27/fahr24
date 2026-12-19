@@ -16,14 +16,16 @@ COPY packages/contracts/package.json packages/contracts/
 COPY packages/fare-calculator/package.json packages/fare-calculator/
 COPY packages/provider-sdk/package.json packages/provider-sdk/
 # The postinstall hook runs `prisma generate`, so the schema must be present before install.
+# Prisma picks the import file extension of the generated client from tsconfig.json
+# (without it the output imports ".ts" files, which Node cannot load).
+COPY tsconfig.base.json ./
+COPY apps/api/tsconfig.json apps/api/
 COPY apps/api/prisma apps/api/prisma
 COPY apps/api/prisma.config.ts apps/api/
 RUN pnpm install --frozen-lockfile --filter "@fahr24/api..."
 COPY apps/api apps/api
 COPY packages packages
-# Generate again with tsconfig.json in place: Prisma picks the import file extension of the
-# generated client from it, and the postinstall run above had no tsconfig yet.
-RUN pnpm --filter @fahr24/api db:generate && pnpm --filter @fahr24/api build
+RUN pnpm --filter @fahr24/api build
 
 # --- migrate: same toolchain, only used for `prisma migrate deploy` --------------------
 FROM build AS migrate
