@@ -63,7 +63,7 @@ F24-101 MapsGateway · 102 places proxy · 103 routes estimate · 104 Uber devel
 
 ### Phase 2 Taxi Fare Engine (10)
 
-F24-201 tariff schema and ADR · 202 Prisma and Postgres · 203 Berlin tariff · 204 München tariff · 205 calculator · 206 city resolution · 207 provider wiring · 208 offer detail · 209 sorting UI · 210 runbook
+F24-201 tariff schema and ADR · 202 Prisma and Postgres · 203 Berlin tariff · 204 München tariff · 205 calculator · 206 city resolution · 207 provider wiring · 208 offer detail · 209 sorting UI · 210 [runbook](../tariffs/RUNBOOK.md)
 
 ### Phase 3 Accounts and Favorites (9)
 
