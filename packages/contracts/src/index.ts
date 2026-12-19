@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Coordinates } from './coordinates';
+import { RouteSummary } from './routes';
 
 export { Coordinates };
 
@@ -78,6 +79,8 @@ export const CompareResponse = z.object({
   retrievedAt: isoDateTime,
   options: z.array(Quote),
   warnings: z.array(z.string()),
+  /** Optional: absent from older servers, null when the route could not be estimated. */
+  route: RouteSummary.nullable().optional(),
 });
 export type CompareResponse = z.infer<typeof CompareResponse>;
 

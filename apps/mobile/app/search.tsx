@@ -42,6 +42,9 @@ function CoordinateField({ label, value, invalid, onChangeText }: CoordinateFiel
   );
 }
 
+const targetOf = (field: SearchField): FillTarget =>
+  field.startsWith('pickup') ? 'pickup' : 'destination';
+
 function toCoordinates(latText: string, lngText: string): Coordinates | null {
   const lat = parseCoordinate(latText);
   const lng = parseCoordinate(lngText);
@@ -52,6 +55,7 @@ export default function SearchScreen() {
   const { t } = useLocale();
   const router = useRouter();
   const [input, setInput] = useState<SearchInput>(EMPTY);
+  const [labels, setLabels] = useState<Partial<Record<FillTarget, string>>>({});
   const [invalid, setInvalid] = useState<SearchField[]>([]);
   const [prefill, setPrefill] = useState<Partial<Record<FillTarget, SelectedPlace>>>({});
   const fillParams = useLocalSearchParams();
@@ -72,22 +76,31 @@ export default function SearchScreen() {
       [lngField]: String(fill.coordinates.lng),
     }));
     setPrefill((prev) => ({ ...prev, [fill.target]: place }));
+    setLabels((prev) => ({ ...prev, [fill.target]: fill.address }));
   }, [fillKey]);
 
-  const set = (field: SearchField) => (text: string) =>
+  const set = (field: SearchField) => (text: string) => {
+    setLabels((prev) => ({ ...prev, [targetOf(field)]: '' }));
     setInput((prev) => ({ ...prev, [field]: text }));
+  };
   const setSort = (sortBy: SortBy) => setInput((prev) => ({ ...prev, sortBy }));
-  const setPlace = (latField: SearchField, lngField: SearchField) => (place: SelectedPlace) =>
+  const setPlace = (latField: SearchField, lngField: SearchField) => (place: SelectedPlace) => {
+    setLabels((prev) => ({ ...prev, [targetOf(latField)]: place.description }));
     setInput((prev) => ({
       ...prev,
       [latField]: String(place.location.lat),
       [lngField]: String(place.location.lng),
     }));
-  const clearPlace = (latField: SearchField, lngField: SearchField) => () =>
+  };
+  const clearPlace = (latField: SearchField, lngField: SearchField) => () => {
+    setLabels((prev) => ({ ...prev, [targetOf(latField)]: '' }));
     setInput((prev) => ({ ...prev, [latField]: '', [lngField]: '' }));
+  };
 
-  const setCurrentLocation = (coords: Coordinates) =>
+  const setCurrentLocation = (coords: Coordinates) => {
+    setLabels((prev) => ({ ...prev, pickup: t('results.copy.currentLocation') }));
     setInput((prev) => ({ ...prev, pickupLat: String(coords.lat), pickupLng: String(coords.lng) }));
+  };
   const sameAddress = useMemo(
     () =>
       isSameAddress(
@@ -109,6 +122,8 @@ export default function SearchScreen() {
         pickupLng: String(pickup.lng),
         destLat: String(destination.lat),
         destLng: String(destination.lng),
+        ...(labels.pickup ? { pickupText: labels.pickup } : {}),
+        ...(labels.destination ? { destText: labels.destination } : {}),
         ...(sortBy ? { sortBy } : {}),
       },
     });

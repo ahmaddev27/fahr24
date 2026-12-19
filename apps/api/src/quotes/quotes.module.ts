@@ -13,6 +13,7 @@ import { CompareService } from './compare.service';
 import { TAXI_TARIFF_PROVIDER } from '../taxi/taxi.tokens';
 import { TaxiModule } from '../taxi/taxi.module';
 import { PricingLimitModule } from '../pricing-limit/pricing-limit.module';
+import { RoutesModule } from '../routes/routes.module';
 import { QuotesController } from './quotes.controller';
 import {
   DEFAULT_PROVIDER_TIMEOUT_MS,
@@ -37,7 +38,7 @@ export function buildRegistry(env: Env, taxi?: QuoteProvider) {
 }
 
 @Module({
-  imports: [TaxiModule, PricingLimitModule],
+  imports: [TaxiModule, PricingLimitModule, RoutesModule],
   controllers: [QuotesController],
   providers: [
     CompareService,
