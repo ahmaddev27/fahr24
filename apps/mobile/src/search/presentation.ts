@@ -1,6 +1,7 @@
 import type { Fare, Quote } from '@fahr24/contracts';
 import type { I18n } from 'i18n-js';
 import type { Locale } from '../i18n/messages';
+import { providerDisplayName } from './providerNames';
 import { kindLabelKey } from './sorting';
 
 export function formatEuroCents(cents: number, locale: Locale): string {
@@ -31,24 +32,34 @@ export function hasDemoData(options: readonly Pick<Quote, 'source'>[]): boolean 
 export interface QuoteView {
   key: string;
   provider: string;
+  /** The product name, or null when it only repeats the provider name. */
+  subtitle: string | null;
   product: string;
   kind: string | null;
   price: string;
   eta: string;
   availability: string;
+  /** Short value for the card's Verfügbarkeit row. UNKNOWN stays unknown. */
+  availabilityValue: string;
   source: string;
   retrievedAt: string;
   /** One spoken summary of the whole card instead of many text fragments. */
   accessibilityLabel: string;
 }
 
+export function productSubtitle(provider: string, productName: string): string | null {
+  return productName.trim().toLowerCase() === provider.toLowerCase() ? null : productName;
+}
+
 export function describeQuote(quote: Quote, locale: Locale, i18n: I18n): QuoteView {
   const t = (key: string, options?: Record<string, unknown>) => i18n.t(key, options);
   const price = formatFare(quote.fare, locale);
   const kindKey = kindLabelKey(quote);
+  const provider = providerDisplayName(quote.providerId);
   const view = {
     key: quote.quoteId,
-    provider: quote.providerId,
+    provider,
+    subtitle: productSubtitle(provider, quote.productName),
     product: quote.productName,
     kind: kindKey ? t(kindKey) : null,
     price: price ?? t('results.noPrice'),
@@ -57,6 +68,7 @@ export function describeQuote(quote: Quote, locale: Locale, i18n: I18n): QuoteVi
         ? t('results.etaUnavailable')
         : t('results.etaMinutes', { count: quote.pickupEtaMinutes }),
     availability: t(`results.availability.${quote.availability}`),
+    availabilityValue: t(`results.availabilityValue.${quote.availability}`),
     source: t(`results.source.${quote.source}`),
     retrievedAt: formatRetrievedAt(quote.retrievedAt),
   };

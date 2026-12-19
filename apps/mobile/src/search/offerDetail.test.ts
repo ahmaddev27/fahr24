@@ -5,7 +5,7 @@ import { describeOfferDetail, formatValidFrom } from './offerDetail';
 
 const taxi: Quote = {
   quoteId: 'taxi:berlin-1',
-  providerId: 'taxi-tariff',
+  providerId: 'taxi',
   productId: 'taxi-tariff',
   productName: 'Taxi',
   availability: 'UNKNOWN',
@@ -28,7 +28,7 @@ const taxi: Quote = {
 const launch: Quote = {
   ...taxi,
   quoteId: 'launch:1',
-  providerId: 'uber-launch',
+  providerId: 'uber',
   productName: 'Uber',
   fare: null,
   source: 'APP_LAUNCH',
@@ -49,7 +49,9 @@ describe('describeOfferDetail', () => {
     expect(view.tariff).toEqual({
       sourceUrl: 'https://example.org/tarif',
       validFrom: '2026-04-01',
+      validTo: null,
     });
+    expect(view.provider).toBe('Taxi');
     expect(view.explanation).toBeNull();
   });
 
@@ -61,6 +63,24 @@ describe('describeOfferDetail', () => {
     expect(view.explanation).toMatch(/provider app/i);
     expect(view.link).toBe('https://m.uber.com/');
     expect(view.tariff).toBeNull();
+  });
+
+  it('shows the range as price and Kein Preis, never 0 EUR, without a fare', () => {
+    expect(describeOfferDetail(taxi, 'de', en).price).toBe('18,50 € – 24,00 €');
+    expect(describeOfferDetail(launch, 'de', createI18n('de')).price).toBe('Kein Preis');
+  });
+
+  it('shows provider display names, never raw ids', () => {
+    expect(describeOfferDetail(launch, 'en', en).provider).toBe('Uber');
+    expect(describeOfferDetail({ ...launch, providerId: 'freenow' }, 'en', en).provider).toBe(
+      'FREENOW',
+    );
+  });
+
+  it('carries the tariff end date only when the data has one', () => {
+    const ended = { ...taxi, tariff: { ...taxi.tariff!, validTo: '2027-03-31' } };
+    expect(describeOfferDetail(ended, 'de', en).tariff?.validTo).toBe('31.03.2027');
+    expect(describeOfferDetail(taxi, 'de', en).tariff?.validTo).toBeNull();
   });
 
   it('does not turn UNKNOWN availability into AVAILABLE', () => {

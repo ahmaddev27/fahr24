@@ -14,9 +14,9 @@ export const colors = {
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
 
-export const radius = { sm: 6, md: 12, card: 18 } as const;
+export const radius = { sm: 6, md: 12, card: 18, pill: 999 } as const;
 
-export const typography = { title: 24, body: 16, caption: 13 } as const;
+export const typography = { price: 28, title: 24, heading: 18, body: 16, caption: 13 } as const;
 
 /** Minimum touch target in points: Apple HIG 44pt, WCAG 2.5.5 44 CSS px. Android's 48dp guideline is not targeted. */
 export const touch = {

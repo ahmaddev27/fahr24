@@ -48,6 +48,10 @@ export const TariffReference = z.object({
 });
 export type TariffReference = z.infer<typeof TariffReference>;
 
+/** Providers the API can emit. `Quote.providerId` stays a string so unknown ids never break parsing. */
+export const PROVIDER_IDS = ['uber', 'bolt', 'freenow', 'taxi', 'demo'] as const;
+export type ProviderId = (typeof PROVIDER_IDS)[number];
+
 export const Quote = z.object({
   quoteId: z.string(),
   providerId: z.string(),
