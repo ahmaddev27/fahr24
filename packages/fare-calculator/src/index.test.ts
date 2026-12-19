@@ -141,3 +141,37 @@ describe('calculateFareRange', () => {
     expect(() => calculateFareRange(tariff(), route(1, -5))).toThrow(RangeError);
   });
 });
+
+describe('breakdown reconciliation', () => {
+  function reconcile(t: TaxiTariffVersion, meters: number, seconds: number) {
+    const r = calculateFareRange(t, { distanceMeters: meters, durationSeconds: seconds });
+    const b = r.breakdown;
+    const floor = t.minimumFareCents;
+    const min = Math.max(floor, b.baseCents + b.distanceMinCents + b.alwaysSurchargesCents);
+    const max = Math.max(
+      min,
+      floor,
+      b.baseCents + b.distanceMaxCents + b.alwaysSurchargesCents + b.waitingMaxCents,
+    );
+    return { r, min, max };
+  }
+
+  it('carries the tariff minimum fare and reconciles when the minimum applies', () => {
+    const { r, min, max } = reconcile(tariff(), 100, 60);
+    expect(r.breakdown.minimumFareCents).toBe(800);
+    expect(
+      r.breakdown.baseCents + r.breakdown.distanceMinCents + r.breakdown.alwaysSurchargesCents,
+    ).toBeLessThan(800);
+    expect(r.minCents).toBe(800);
+    expect(r.minCents).toBe(min);
+    expect(r.maxCents).toBe(max);
+  });
+
+  it('reconciles when the minimum fare does not apply', () => {
+    const { r, min, max } = reconcile(tariff(), 20000, 1800);
+    expect(r.breakdown.minimumFareCents).toBe(800);
+    expect(r.minCents).toBeGreaterThan(800);
+    expect(r.minCents).toBe(min);
+    expect(r.maxCents).toBe(max);
+  });
+});

@@ -22,19 +22,11 @@
  * Rounding: round-half-up on non-negative integers, i.e. floor((n + d/2) / d).
  * Never fractional, never negative; MAX >= MIN >= minimumFareCents.
  */
-import type { TaxiTariffVersion } from '@fahr24/contracts';
+import type { FareBreakdown, TaxiTariffVersion } from '@fahr24/contracts';
 
 export interface RouteMetrics {
   distanceMeters: number;
   durationSeconds: number;
-}
-
-export interface FareBreakdown {
-  baseCents: number;
-  distanceMinCents: number;
-  distanceMaxCents: number;
-  alwaysSurchargesCents: number;
-  waitingMaxCents: number;
 }
 
 export interface FareRange {
@@ -114,6 +106,7 @@ export function calculateFareRange(tariff: TaxiTariffVersion, route: RouteMetric
       distanceMaxCents,
       alwaysSurchargesCents: always,
       waitingMaxCents: waiting,
+      minimumFareCents: floor,
     },
   };
 }
