@@ -73,6 +73,7 @@ export default function ConnectionsScreen() {
           onDisconnect={() => void controller.disconnect(row.provider)}
         />
       ))}
+      <Text style={styles.footer}>{t('connections.footer')}</Text>
     </View>
   );
 }
@@ -90,10 +91,13 @@ function ProviderCard({ row, busy, locked, onConnect, onDisconnect }: ProviderCa
   const disabled = row.status === 'disabled';
   const connected = row.status === 'connected';
   return (
-    <View style={[styles.card, disabled && styles.cardDisabled]}>
-      <Text accessibilityRole="header" style={styles.name}>
-        {t(`connections.providers.${row.provider}`)}
-      </Text>
+    <View style={styles.card}>
+      <View style={styles.nameRow}>
+        <Text accessibilityRole="header" style={styles.name}>
+          {t(`connections.providers.${row.provider}`)}
+        </Text>
+        {disabled && <Text style={styles.badge}>{t('connections.unavailable')}</Text>}
+      </View>
       {disabled && (
         <Text style={styles.reason}>{t(`connections.disabledReason.${row.provider}`)}</Text>
       )}
@@ -138,7 +142,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  cardDisabled: { opacity: 0.6 },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  badge: {
+    fontSize: typography.caption,
+    fontWeight: '700',
+    color: colors.text,
+    backgroundColor: colors.background,
+    borderRadius: 999,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    overflow: 'hidden',
+  },
+  footer: { fontSize: typography.caption, color: colors.textMuted },
   name: { fontSize: typography.body, fontWeight: '700', color: colors.text },
   reason: { fontSize: typography.caption, color: colors.textMuted },
   status: { fontSize: typography.caption, color: colors.text },
