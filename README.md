@@ -72,7 +72,7 @@ Environment: copy the variables from [`.env.example`](.env.example). The API val
 
 _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (GitHub issues `F24-###`) against the 63-task MVP plan in [docs/planning/tasks.csv](docs/planning/tasks.csv). "Done" counts only work merged to `main`. Every merge is gated by CI (lint, typecheck, test against PostgreSQL)._
 
-**Overall MVP: 44 / 63 tasks merged (~70%); 47 / 63 (~75%) once the three tariff PRs are merged.** The foundation (M0), the route and deep-link code (M1) and Accounts & Favorites (M3) are done in code; what is left there needs real devices and the Uber developer app. M2 waits only for the tariff review by both founders. M4 has started: the security review is done and the EAS Build setup is merged.
+**Overall MVP: 44 / 66 tasks merged (~67%); 47 / 66 (~71%) once the three tariff PRs are merged.** The foundation (M0), the route and deep-link code (M1) and Accounts & Favorites (M3) are done in code; what is left there needs real devices and the Uber developer app. M2 waits only for the tariff review by both founders. M4 has started: the security review is done and the EAS Build setup is merged.
 
 | Milestone               |   Done | In review |  Total | Progress | Gated on                                        |
 | ----------------------- | -----: | --------: | -----: | -------- | ----------------------------------------------- |
@@ -80,10 +80,10 @@ _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (Git
 | M1 Route & Deep Links   |     12 |         0 |     14 | 🟢 ~86%  | Uber developer app (F24-104), devices (F24-112) |
 | M2 Taxi Fare Engine     |      7 |         3 |     10 | 🟡 70%   | tariff review by both founders                  |
 | M3 Accounts & Favorites |      9 |         0 |      9 | 🟢 100%  | —                                               |
-| M4 QA & Beta            |      1 |         0 |      7 | 🟠 ~14%  | Expo account, store accounts, legal, devices    |
+| M4 QA & Beta            |      1 |         0 |     10 | 🟠 10%   | Expo account, store accounts, legal, devices    |
 | Gate: Live Providers    |      2 |         0 |      3 | 🟡 ~67%  | partnership outreach                            |
 | Business Track          |      0 |         0 |      6 | ⚪ 0%    | founder/legal                                   |
-| **Total**               | **44** |     **3** | **63** | **~70%** |                                                 |
+| **Total**               | **44** |     **3** | **66** | **~67%** |                                                 |
 
 ### Open PRs
 
