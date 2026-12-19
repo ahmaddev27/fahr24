@@ -1,9 +1,12 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
+import { OFFICIAL_TARIFF_VERSIONS } from './tariffs';
+import { createPrismaSeedPort } from './tariffs/prisma-seed-port';
+import { seedOfficialTariffs } from './tariffs/seed-official';
 
 /**
  * SYNTHETIC PLACEHOLDER DATA ONLY (city "testville"). These numbers are not a real tariff and
- * must never be used for fare estimates. Real Berlin/Munich tariffs arrive with F24-203/204.
+ * must never be used for fare estimates. Official tariffs are seeded from ./tariffs.
  */
 const SYNTHETIC_CITY = 'testville';
 
@@ -38,6 +41,13 @@ async function main(): Promise<void> {
         },
       },
     });
+    const seeded = await seedOfficialTariffs(
+      createPrismaSeedPort(prisma),
+      OFFICIAL_TARIFF_VERSIONS,
+    );
+    console.log(
+      `official tariffs: ${seeded.created} created, ${seeded.closed} closed, ${seeded.unchanged} unchanged`,
+    );
   } finally {
     await prisma.$disconnect();
   }
