@@ -87,7 +87,7 @@ _Last updated: 2026-12-19. Progress tracks completed **F24 planning tasks** (Git
 
 ### In review (open PRs)
 
-Several PRs are stacked, so the merge order matters.
+Several PRs are stacked, so the merge order matters. #118 to #123 reference their tasks without closing them: a human still runs the device checks or completes the drafts.
 
 | PR   | Task             | What it does                                                                                                                         | Waiting on                                    |
 | ---- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
@@ -99,6 +99,12 @@ Several PRs are stacked, so the merge order matters.
 | #114 | F24-105, F24-111 | Uber universal link with the route pre-filled, behind `FAHR24_ENABLE_UBER_DEEPLINK` (off by default); link contract tests            | merge after #111; turning it on needs F24-104 |
 | #113 | F24-110          | Empty, error, timeout and offline states with retry; no raw error text                                                               | merge after #111                              |
 | #116 | F24-109          | Route card (distance, duration), provider cards opening app then store, copy addresses                                               | merge after #113                              |
+| #123 | F24-406          | Home screen copy no longer promises pickup times (honest claims)                                                                     | merge                                         |
+| #118 | F24-014          | Vertical-slice walkthrough checklist and a supported way to start the API locally                                                    | merge; then the walkthrough on devices        |
+| #119 | F24-112          | Device-matrix protocol and empty results tables for Uber, Bolt and FREENOW links                                                     | merge; then the founders fill it on devices   |
+| #120 | F24-407          | Beta feedback issue form (with a privacy warning) and tester guide                                                                   | merge; channel for non-GitHub testers         |
+| #121 | F24-B05          | Draft GDPR processing register and processor/DPA list, built from the code (draft)                                                   | founders and a lawyer complete the TBDs       |
+| #122 | F24-406          | Draft store listing (de, en) with a claims checklist mapped to the code (draft)                                                      | founders: category, rating, URLs, final copy  |
 | #107 | F24-204          | Official München tariff (since 2026-07-01, plus the prior version), golden cases, tariff seeding                                     | review by both founders (draft)               |
 | #108 | F24-203          | Official Berlin tariff (in force since 2022-12-20), golden cases                                                                     | review by both founders (draft), after #107   |
 | #110 | F24-210          | Tariff maintenance runbook and two-founder review checklist                                                                          | after #107 and #108                           |
