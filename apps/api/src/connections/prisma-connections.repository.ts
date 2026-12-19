@@ -1,21 +1,10 @@
 import type { Connection, ConnectionProviderId } from '@fahr24/contracts';
 import type { PrismaClient } from '../generated/prisma/client';
+import { CONNECTION_SELECT as SELECT, toConnection } from './connection-mapper';
 import type { ConnectionsRepository } from './connections.types';
-
-const SELECT = { id: true, provider: true, status: true, createdAt: true } as const;
-type Row = { id: string; provider: string; status: 'CONNECTED'; createdAt: Date };
 
 const toDb = (provider: ConnectionProviderId) =>
   provider.toUpperCase() as 'MOCK' | 'UBER' | 'BOLT' | 'FREENOW';
-
-function toConnection(row: Row): Connection {
-  return {
-    id: row.id,
-    provider: row.provider.toLowerCase() as ConnectionProviderId,
-    status: row.status,
-    createdAt: row.createdAt.toISOString(),
-  };
-}
 
 /** Every query carries userId in its WHERE clause. */
 export class PrismaConnectionsRepository implements ConnectionsRepository {

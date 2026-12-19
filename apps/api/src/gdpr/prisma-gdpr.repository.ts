@@ -2,11 +2,11 @@ import type {
   AuditAction,
   AuditEvent,
   ConsentEvent,
-  ConnectionProviderId,
   ConsentInput,
   DataExport,
 } from '@fahr24/contracts';
 import type { PrismaClient } from '../generated/prisma/client';
+import { CONNECTION_SELECT, toConnection } from '../connections/connection-mapper';
 import type { GdprRepository } from './gdpr.repository';
 
 type Tx = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
@@ -19,7 +19,6 @@ interface ConsentRow {
 }
 
 const CONSENT_SELECT = { id: true, consentType: true, granted: true, createdAt: true } as const;
-const CONNECTION_SELECT = { id: true, provider: true, status: true, createdAt: true } as const;
 const ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const;
 
 function toConsent(row: ConsentRow): ConsentEvent {
@@ -113,11 +112,6 @@ async function readExport(tx: Tx, userId: string): Promise<DataExport | null> {
     })),
     consentEvents: user.consentEvents.map(toConsent),
     auditEvents: user.auditEvents.map(toAudit),
-    connections: user.connections.map((c) => ({
-      id: c.id,
-      provider: c.provider.toLowerCase() as ConnectionProviderId,
-      status: c.status,
-      createdAt: c.createdAt.toISOString(),
-    })),
+    connections: user.connections.map(toConnection),
   };
 }
