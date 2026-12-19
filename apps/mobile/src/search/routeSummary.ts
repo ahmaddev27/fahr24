@@ -48,12 +48,21 @@ export interface TripParams {
   pickupLng: string;
   destLat: string;
   destLng: string;
+  /** Text the user picked, kept on the device for the clipboard. Never sent to the API or logged. */
+  pickupText?: string;
+  destText?: string;
 }
 
-/** Text for the clipboard only: the search holds coordinates, so those are what gets copied. Never logged. */
+function endText(label: string, text: string | undefined, lat: string, lng: string, i18n: I18n) {
+  const value = text?.trim();
+  if (value) return `${label}: ${value}`;
+  return `${label}: ${lat}, ${lng} (${i18n.t('results.copy.coordinatesOnly')})`;
+}
+
+/** Clipboard text: the picked address, or coordinates labelled as such when no text exists. Never logged. */
 export function tripClipboardText(trip: TripParams, i18n: I18n): string {
   return [
-    `${i18n.t('results.copy.pickup')}: ${trip.pickupLat}, ${trip.pickupLng}`,
-    `${i18n.t('results.copy.destination')}: ${trip.destLat}, ${trip.destLng}`,
+    endText(i18n.t('results.copy.pickup'), trip.pickupText, trip.pickupLat, trip.pickupLng, i18n),
+    endText(i18n.t('results.copy.destination'), trip.destText, trip.destLat, trip.destLng, i18n),
   ].join('\n');
 }

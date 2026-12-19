@@ -36,12 +36,27 @@ describe('describeRoute', () => {
 });
 
 describe('tripClipboardText', () => {
-  it('lists pickup and destination as text', () => {
-    const i18n = createI18n('en');
+  const coords = { pickupLat: '52.52', pickupLng: '13.405', destLat: '52.5', destLng: '13.3' };
+  const i18n = createI18n('en');
+
+  it('copies the address text the user picked', () => {
     const text = tripClipboardText(
-      { pickupLat: '52.52', pickupLng: '13.405', destLat: '52.5', destLng: '13.3' },
+      { ...coords, pickupText: 'Alexanderplatz, Berlin', destText: 'Flughafen BER' },
       i18n,
     );
-    expect(text).toBe('Pickup: 52.52, 13.405\nDestination: 52.5, 13.3');
+    expect(text).toBe('Pickup: Alexanderplatz, Berlin\nDestination: Flughafen BER');
+  });
+
+  it('falls back to coordinates per end and says so', () => {
+    const text = tripClipboardText({ ...coords, destText: 'Flughafen BER' }, i18n);
+    expect(text).toBe(
+      'Pickup: 52.52, 13.405 (coordinates, no address)\nDestination: Flughafen BER',
+    );
+  });
+
+  it('treats blank text as missing', () => {
+    const text = tripClipboardText({ ...coords, pickupText: '  ', destText: '' }, i18n);
+    expect(text).toContain('Pickup: 52.52, 13.405 (coordinates, no address)');
+    expect(text).toContain('Destination: 52.5, 13.3 (coordinates, no address)');
   });
 });

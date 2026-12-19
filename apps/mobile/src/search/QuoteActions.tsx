@@ -13,7 +13,15 @@ function currentPlatform(): LaunchPlatform {
   return Platform.OS === 'ios' || Platform.OS === 'android' ? Platform.OS : 'web';
 }
 
-function ActionButton({ label, hint, onPress }: { label: string; hint?: string; onPress: () => void }) {
+function ActionButton({
+  label,
+  hint,
+  onPress,
+}: {
+  label: string;
+  hint?: string;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"

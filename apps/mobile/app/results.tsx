@@ -57,6 +57,8 @@ function tripParams(params: Record<string, string | string[] | undefined>): Trip
     pickupLng: param(params.pickupLng),
     destLat: param(params.destLat),
     destLng: param(params.destLng),
+    pickupText: param(params.pickupText),
+    destText: param(params.destText),
   };
 }
 
@@ -80,19 +82,27 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function QuoteCard({ view, onPress, actions }: { view: QuoteView; onPress: () => void; actions: ReactNode }) {
+function QuoteCard({
+  view,
+  onPress,
+  actions,
+}: {
+  view: QuoteView;
+  onPress: () => void;
+  actions: ReactNode;
+}) {
   const { t } = useLocale();
   return (
     <View style={styles.card}>
       <Pressable accessibilityRole="button" onPress={onPress} style={styles.cardBody}>
-      <Text style={styles.provider}>{view.provider}</Text>
-      <Text style={styles.product}>{view.product}</Text>
-      <Text style={styles.price}>{view.price}</Text>
-      {view.kind !== null && <Text style={styles.row}>{view.kind}</Text>}
-      <Row label={t('results.pickupEta')} value={view.eta} />
-      <Text style={styles.row}>{view.availability}</Text>
-      <Row label={t('results.sourceLabel')} value={view.source} />
-      <Row label={t('results.retrievedAtLabel')} value={view.retrievedAt} />
+        <Text style={styles.provider}>{view.provider}</Text>
+        <Text style={styles.product}>{view.product}</Text>
+        <Text style={styles.price}>{view.price}</Text>
+        {view.kind !== null && <Text style={styles.row}>{view.kind}</Text>}
+        <Row label={t('results.pickupEta')} value={view.eta} />
+        <Text style={styles.row}>{view.availability}</Text>
+        <Row label={t('results.sourceLabel')} value={view.source} />
+        <Row label={t('results.retrievedAtLabel')} value={view.retrievedAt} />
       </Pressable>
       {actions}
     </View>
@@ -136,10 +146,7 @@ export default function ResultsScreen() {
         </Text>
       )}
       <SortToggle sortBy={sortBy} onToggle={() => setSortBy(toggleSort)} />
-      <Link
-        href={{ pathname: '/favorite-save', params: { ...trip } }}
-        style={styles.saveLink}
-      >
+      <Link href={{ pathname: '/favorite-save', params: { ...trip } }} style={styles.saveLink}>
         {t('favorites.saveFromResults')}
       </Link>
       {routeView !== null && <RouteCard view={routeView} />}

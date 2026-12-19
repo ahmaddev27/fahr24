@@ -160,7 +160,12 @@ export const messages = {
         openFailed: 'Der Anbieter konnte nicht geöffnet werden.',
         noPrice: 'Kein Preis von Fahr24. Der Preis steht in der App des Anbieters.',
       },
-      copy: { pickup: 'Abholung', destination: 'Ziel' },
+      copy: {
+        pickup: 'Abholung',
+        destination: 'Ziel',
+        currentLocation: 'Aktueller Standort',
+        coordinatesOnly: 'Koordinaten, keine Adresse',
+      },
       kind: { FIXED: 'Festpreis', ESTIMATE: 'Schätzung', RANGE: 'Preisspanne' },
       availability: {
         AVAILABLE: 'Verfügbar',
@@ -409,7 +414,12 @@ export const messages = {
         openFailed: 'Could not open the provider.',
         noPrice: 'No price from Fahr24. The price is shown in the provider app.',
       },
-      copy: { pickup: 'Pickup', destination: 'Destination' },
+      copy: {
+        pickup: 'Pickup',
+        destination: 'Destination',
+        currentLocation: 'Current location',
+        coordinatesOnly: 'coordinates, no address',
+      },
       kind: { FIXED: 'Fixed price', ESTIMATE: 'Estimate', RANGE: 'Price range' },
       availability: {
         AVAILABLE: 'Available',
