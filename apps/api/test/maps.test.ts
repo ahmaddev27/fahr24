@@ -59,6 +59,9 @@ describe('gateway selection', () => {
     AUTH_JWT_TTL_SECONDS: 3600,
     APPLE_CLIENT_IDS: [],
     GOOGLE_CLIENT_IDS: [],
+    FAVORITES_MAX_PER_USER: 50,
+    WRITE_RATE_LIMIT_MAX: 60,
+    WRITE_RATE_LIMIT_WINDOW_SECONDS: 60,
   };
 
   it('uses Google when a key is configured', () => {

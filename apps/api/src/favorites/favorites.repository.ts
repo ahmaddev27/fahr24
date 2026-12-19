@@ -13,6 +13,8 @@ export class FavoriteLabelTakenError extends Error {
  */
 export interface FavoritesRepository {
   listByOwner(userId: string): Promise<Favorite[]>;
+  /** One COUNT query; the service uses it for the per-user cap. */
+  countByOwner(userId: string): Promise<number>;
   findOwned(userId: string, id: string): Promise<Favorite | null>;
   create(userId: string, input: FavoriteInput): Promise<Favorite>;
   /** Null when the favorite does not exist or is not owned by userId. */

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { APP_CONFIG } from '../config/config.module';
 import type { Env } from '../config/env';
+import { WriteLimitModule } from '../write-limit/write-limit.module';
 import { createPrismaClient } from '../db/prisma-client';
 import { GdprController } from './gdpr.controller';
 import { GdprService } from './gdpr.service';
@@ -14,7 +15,7 @@ export function buildGdprRepository(env: Env): PrismaGdprRepository | null {
 }
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, WriteLimitModule],
   controllers: [GdprController],
   providers: [
     GdprService,

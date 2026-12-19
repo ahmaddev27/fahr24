@@ -16,6 +16,10 @@ export class InMemoryFavoritesRepository implements FavoritesRepository {
     return [...this.rows.values()].filter((r) => r.userId === userId).map(toFavorite);
   }
 
+  async countByOwner(userId: string): Promise<number> {
+    return [...this.rows.values()].filter((r) => r.userId === userId).length;
+  }
+
   async findOwned(userId: string, id: string): Promise<Favorite | null> {
     const row = this.rows.get(id);
     return row?.userId === userId ? toFavorite(row) : null;

@@ -11,7 +11,13 @@ import {
 } from './client';
 
 export type FavoritesErrorKind =
-  ApiErrorKind | 'unauthorized' | 'labelTaken' | 'disabled' | 'notFound';
+  | ApiErrorKind
+  | 'unauthorized'
+  | 'labelTaken'
+  | 'limitReached'
+  | 'rateLimited'
+  | 'disabled'
+  | 'notFound';
 
 export type FavoritesFailure = { status: 'error'; kind: FavoritesErrorKind };
 export type ListFavoritesResult = { status: 'success'; favorites: Favorite[] } | FavoritesFailure;
@@ -33,6 +39,8 @@ const STATUS_KINDS: Record<number, FavoritesErrorKind> = {
   403: 'unauthorized',
   404: 'notFound',
   409: 'labelTaken',
+  422: 'limitReached',
+  429: 'rateLimited',
   503: 'disabled',
 };
 

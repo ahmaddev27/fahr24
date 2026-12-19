@@ -5,10 +5,11 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import type { Favorite, FavoriteInput, FavoritesListResponse } from '@fahr24/contracts';
 import { FavoriteLabelTakenError, type FavoritesRepository } from './favorites.repository';
-import { FAVORITES_REPOSITORY } from './favorites.tokens';
+import { FAVORITES_MAX_PER_USER, FAVORITES_REPOSITORY } from './favorites.tokens';
 
 /**
  * Another user's favorite answers 404, never 403: a 403 would confirm that the id exists.
@@ -16,7 +17,10 @@ import { FAVORITES_REPOSITORY } from './favorites.tokens';
  */
 @Injectable()
 export class FavoritesService {
-  constructor(@Inject(FAVORITES_REPOSITORY) private readonly repo: FavoritesRepository | null) {}
+  constructor(
+    @Inject(FAVORITES_REPOSITORY) private readonly repo: FavoritesRepository | null,
+    @Inject(FAVORITES_MAX_PER_USER) private readonly maxPerUser: number,
+  ) {}
 
   async list(userId: string): Promise<FavoritesListResponse> {
     return { favorites: await this.repository().listByOwner(userId) };
@@ -26,8 +30,20 @@ export class FavoritesService {
     return found(await this.repository().findOwned(userId, id));
   }
 
-  create(userId: string, input: FavoriteInput): Promise<Favorite> {
-    return this.mapConflict(() => this.repository().create(userId, input));
+  /**
+   * Cap check is count-then-insert, so parallel requests could overshoot it. After the insert the
+   * count is checked again and the new row is removed when it went over: concurrent requests may both
+   * be refused, but the cap is never exceeded for good. The write rate limit bounds the burst anyway.
+   */
+  async create(userId: string, input: FavoriteInput): Promise<Favorite> {
+    const repo = this.repository();
+    if ((await repo.countByOwner(userId)) >= this.maxPerUser) throw limitReached();
+    const created = await this.mapConflict(() => repo.create(userId, input));
+    if ((await repo.countByOwner(userId)) > this.maxPerUser) {
+      await repo.deleteOwned(userId, created.id);
+      throw limitReached();
+    }
+    return created;
   }
 
   async update(userId: string, id: string, input: FavoriteInput): Promise<Favorite> {
@@ -57,6 +73,14 @@ export class FavoritesService {
       });
     }
   }
+}
+
+/** 422 rather than 409: the request is valid, the account is at its quota; 409 means label taken. */
+function limitReached(): UnprocessableEntityException {
+  return new UnprocessableEntityException({
+    code: 'FAVORITES_LIMIT_REACHED',
+    message: 'The maximum number of favorites is reached',
+  });
 }
 
 function found<T>(value: T | null): T {

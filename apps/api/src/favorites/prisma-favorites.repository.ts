@@ -59,6 +59,10 @@ export class PrismaFavoritesRepository implements FavoritesRepository {
     return rows.map(toFavorite);
   }
 
+  async countByOwner(userId: string): Promise<number> {
+    return this.prisma.favorite.count({ where: { userId } });
+  }
+
   async findOwned(userId: string, id: string): Promise<Favorite | null> {
     const row = await this.prisma.favorite.findFirst({ where: { id, userId }, select: SELECT });
     return row ? toFavorite(row) : null;

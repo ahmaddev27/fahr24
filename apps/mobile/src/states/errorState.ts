@@ -7,6 +7,8 @@ export type ErrorVariant =
   | 'invalidResponse'
   | 'unauthorized'
   | 'labelTaken'
+  | 'limitReached'
+  | 'rateLimited'
   | 'disabled'
   | 'notFound'
   | 'providerUnavailable'
@@ -29,6 +31,8 @@ const BY_KIND: Readonly<Record<string, ErrorStateView>> = {
   validation: { variant: 'validation', retryable: false },
   unauthorized: { variant: 'unauthorized', retryable: false },
   labelTaken: { variant: 'labelTaken', retryable: false },
+  limitReached: { variant: 'limitReached', retryable: false },
+  rateLimited: { variant: 'rateLimited', retryable: false },
   disabled: { variant: 'disabled', retryable: false },
   notFound: { variant: 'notFound', retryable: false },
   providerUnavailable: { variant: 'providerUnavailable', retryable: false },

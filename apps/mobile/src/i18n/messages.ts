@@ -71,6 +71,14 @@ export const messages = {
         message:
           'Für Zuhause und Arbeit ist nur ein Eintrag möglich. Entferne zuerst den bestehenden.',
       },
+      limitReached: {
+        title: 'Limit erreicht',
+        message: 'Du hast die maximale Anzahl an Favoriten erreicht. Entferne zuerst einen.',
+      },
+      rateLimited: {
+        title: 'Zu viele Anfragen',
+        message: 'Bitte warte einen Moment und versuche es dann erneut.',
+      },
       disabled: {
         title: 'Nicht verfügbar',
         message: 'Favoriten sind derzeit nicht verfügbar.',
@@ -256,6 +264,8 @@ export const messages = {
         unauthorized: 'Bitte erneut anmelden.',
         labelTaken:
           'Für Zuhause und Arbeit ist nur ein Eintrag möglich. Entferne zuerst den bestehenden.',
+        limitReached: 'Maximale Anzahl an Favoriten erreicht. Entferne zuerst einen.',
+        rateLimited: 'Zu viele Anfragen. Bitte kurz warten und erneut versuchen.',
         disabled: 'Favoriten sind derzeit nicht verfügbar.',
         notFound: 'Dieser Favorit existiert nicht mehr.',
       },
@@ -325,6 +335,14 @@ export const messages = {
       labelTaken: {
         title: 'Entry already exists',
         message: 'Only one Home and one Work entry is allowed. Remove the existing one first.',
+      },
+      limitReached: {
+        title: 'Limit reached',
+        message: 'You have reached the maximum number of favorites. Remove one first.',
+      },
+      rateLimited: {
+        title: 'Too many requests',
+        message: 'Please wait a moment and try again.',
       },
       disabled: {
         title: 'Not available',
@@ -505,6 +523,8 @@ export const messages = {
         invalidResponse: 'The response could not be processed.',
         unauthorized: 'Please sign in again.',
         labelTaken: 'Only one Home and one Work entry is allowed. Remove the existing one first.',
+        limitReached: 'Maximum number of favorites reached. Remove one first.',
+        rateLimited: 'Too many requests. Please wait a moment and try again.',
         disabled: 'Favorites are currently unavailable.',
         notFound: 'This favorite no longer exists.',
       },

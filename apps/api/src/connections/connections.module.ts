@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { APP_CONFIG } from '../config/config.module';
 import type { Env } from '../config/env';
+import { WriteLimitModule } from '../write-limit/write-limit.module';
 import { createPrismaClient } from '../db/prisma-client';
 import { ConnectionsController } from './connections.controller';
 import { ConnectionsService, type OAuthProviders } from './connections.service';
@@ -40,7 +41,7 @@ export function buildSettings(env: Env): ConnectionsSettings {
 }
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, WriteLimitModule],
   controllers: [ConnectionsController],
   providers: [
     ConnectionsService,

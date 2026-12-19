@@ -57,6 +57,8 @@ describe('favorites client', () => {
     [401, 'unauthorized'],
     [403, 'unauthorized'],
     [409, 'labelTaken'],
+    [422, 'limitReached'],
+    [429, 'rateLimited'],
     [503, 'disabled'],
     [404, 'notFound'],
     [400, 'validation'],
