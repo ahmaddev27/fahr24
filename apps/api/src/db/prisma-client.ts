@@ -11,7 +11,11 @@ const logger = new Logger('Prisma');
  */
 export const PRISMA_LOG = [{ emit: 'event', level: 'error' }] as const;
 
-export function logPrismaError(event: { target: string; message?: string }): void {
+export function logPrismaError(event: {
+  target: string;
+  message?: string;
+  timestamp?: Date;
+}): void {
   logger.warn(`Database error (target=${event.target})`);
 }
 
