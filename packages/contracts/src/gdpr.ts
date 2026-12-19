@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AuthProviderId } from './auth';
+import { Connection } from './connections';
 import { Favorite } from './favorites';
 
 const isoDateTime = z.string().datetime({ offset: true });
@@ -46,5 +47,7 @@ export const DataExport = z.object({
   favorites: z.array(Favorite),
   consentEvents: z.array(ConsentEvent),
   auditEvents: z.array(AuditEvent),
+  /** Provider links only; the model holds no tokens or credentials. */
+  connections: z.array(Connection),
 });
 export type DataExport = z.infer<typeof DataExport>;

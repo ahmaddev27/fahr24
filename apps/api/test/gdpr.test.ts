@@ -13,6 +13,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { configureApp } from '../src/app.factory';
 import { AppModule } from '../src/app.module';
 import { AccessTokenService } from '../src/auth/access-token.service';
+import { CONNECTIONS_REPOSITORY } from '../src/connections/connections.tokens';
+import { InMemoryConnectionsRepository } from '../src/connections/in-memory-connections.repository';
 import { FAVORITES_REPOSITORY } from '../src/favorites/favorites.tokens';
 import { InMemoryFavoritesRepository } from '../src/favorites/in-memory-favorites.repository';
 import { GDPR_REPOSITORY } from '../src/gdpr/gdpr.tokens';
@@ -31,6 +33,7 @@ const place: FavoriteInput = {
 describe('GDPR API', () => {
   let app: INestApplication;
   let favorites: InMemoryFavoritesRepository;
+  let connections: InMemoryConnectionsRepository;
   let gdpr: InMemoryGdprRepository;
   let http: ReturnType<typeof request>;
   let alice = '';
@@ -44,6 +47,8 @@ describe('GDPR API', () => {
       builder
         .overrideProvider(FAVORITES_REPOSITORY)
         .useValue(favorites)
+        .overrideProvider(CONNECTIONS_REPOSITORY)
+        .useValue(connections)
         .overrideProvider(GDPR_REPOSITORY)
         .useValue(gdpr);
     app = configureApp((await builder.compile()).createNestApplication());
@@ -53,7 +58,8 @@ describe('GDPR API', () => {
 
   beforeEach(async () => {
     favorites = new InMemoryFavoritesRepository();
-    gdpr = new InMemoryGdprRepository(favorites);
+    connections = new InMemoryConnectionsRepository();
+    gdpr = new InMemoryGdprRepository(favorites, connections);
     gdpr.seedUser('user-alice', EMAIL_A);
     gdpr.seedUser('user-bob', EMAIL_B);
     http = await boot({ NODE_ENV: 'test', AUTH_JWT_SECRET: SECRET });
@@ -152,6 +158,18 @@ describe('GDPR API', () => {
       expect(data.consentEvents).toEqual([]);
       expect(JSON.stringify(data)).not.toMatch(/bob|Bob secret/);
       expect(data.auditEvents.map((a) => a.action)).toEqual(['EXPORT_REQUESTED']);
+    });
+
+    it('includes the caller ride-app connections and nothing else about them', async () => {
+      await connections.upsert('user-alice', 'mock');
+      await connections.upsert('user-alice', 'uber');
+      await connections.upsert('user-bob', 'bolt');
+      const data = await exportOf(alice);
+      expect(data.connections.map((c) => c.provider)).toEqual(['mock', 'uber']);
+      for (const c of data.connections)
+        expect(Object.keys(c).sort()).toEqual(['createdAt', 'id', 'provider', 'status']);
+      expect(JSON.stringify(data)).not.toContain('bolt');
+      expect((await exportOf(bob)).connections.map((c) => c.provider)).toEqual(['bolt']);
     });
 
     it('audit events carry no metadata', async () => {

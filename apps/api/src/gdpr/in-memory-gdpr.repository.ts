@@ -6,6 +6,7 @@ import type {
   ConsentInput,
   DataExport,
 } from '@fahr24/contracts';
+import type { InMemoryConnectionsRepository } from '../connections/in-memory-connections.repository';
 import type { InMemoryFavoritesRepository } from '../favorites/in-memory-favorites.repository';
 import type { GdprRepository } from './gdpr.repository';
 
@@ -21,7 +22,10 @@ export class InMemoryGdprRepository implements GdprRepository {
   private consents: Owned<ConsentEvent>[] = [];
   private audits: Owned<AuditEvent>[] = [];
 
-  constructor(private readonly favorites: InMemoryFavoritesRepository) {}
+  constructor(
+    private readonly favorites: InMemoryFavoritesRepository,
+    private readonly connections: InMemoryConnectionsRepository,
+  ) {}
 
   seedUser(id: string, email: string | null = null): void {
     this.users.set(id, { id, authProvider: 'google', email, createdAt: new Date().toISOString() });
@@ -53,6 +57,7 @@ export class InMemoryGdprRepository implements GdprRepository {
       favorites: await this.favorites.listByOwner(userId),
       consentEvents: this.consentsOf(userId),
       auditEvents: this.audits.filter((a) => a.userId === userId).map((a) => a.event),
+      connections: await this.connections.list(userId),
     };
   }
 

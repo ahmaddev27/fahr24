@@ -30,7 +30,42 @@ describe('gdpr contracts', () => {
       favorites: [],
       consentEvents: [],
       auditEvents: [],
+      connections: [
+        {
+          id: 'c1',
+          provider: 'mock',
+          status: 'CONNECTED',
+          createdAt: '2026-12-15T11:00:00.000Z',
+        },
+      ],
     };
     expect(DataExport.parse(doc)).toEqual(doc);
+  });
+
+  it('requires the connections list and strips owner ids and unknown fields from it', () => {
+    const base = {
+      exportedAt: '2026-12-16T10:00:00.000Z',
+      profile: {
+        id: 'u',
+        authProvider: 'apple',
+        email: null,
+        createdAt: '2026-12-15T10:00:00.000Z',
+      },
+      favorites: [],
+      consentEvents: [],
+      auditEvents: [],
+    };
+    expect(DataExport.safeParse(base).success).toBe(false);
+    const row = { id: 'c', provider: 'uber', status: 'CONNECTED', createdAt: base.exportedAt };
+    const parsed = DataExport.parse({
+      ...base,
+      connections: [{ ...row, userId: 'u', token: 't' }],
+    });
+    expect(Object.keys(parsed.connections[0] ?? {}).sort()).toEqual([
+      'createdAt',
+      'id',
+      'provider',
+      'status',
+    ]);
   });
 });
