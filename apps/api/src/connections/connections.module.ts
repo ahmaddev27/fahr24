@@ -3,7 +3,8 @@ import { AuthModule } from '../auth/auth.module';
 import { APP_CONFIG } from '../config/config.module';
 import type { Env } from '../config/env';
 import { WriteLimitModule } from '../write-limit/write-limit.module';
-import { createPrismaClient } from '../db/prisma-client';
+import type { PrismaClient } from '../db/prisma-client';
+import { PRISMA_CLIENT } from '../db/prisma.tokens';
 import { ConnectionsController } from './connections.controller';
 import { ConnectionsService, type OAuthProviders } from './connections.service';
 import {
@@ -21,10 +22,10 @@ const DEFAULT_REDIRECT_URI = 'fahr24://oauth/callback';
 const FLOW_TTL_MS = 10 * 60 * 1000;
 
 /** Needs the database; without DATABASE_URL the routes answer 503. */
-export function buildConnectionsRepository(env: Env): PrismaConnectionsRepository | null {
-  return env.DATABASE_URL
-    ? new PrismaConnectionsRepository(createPrismaClient(env.DATABASE_URL))
-    : null;
+export function buildConnectionsRepository(
+  prisma: PrismaClient | null,
+): PrismaConnectionsRepository | null {
+  return prisma ? new PrismaConnectionsRepository(prisma) : null;
 }
 
 /** Same gate as the demo provider. Real providers have no gateway at all until a partnership exists. */
@@ -48,7 +49,7 @@ export function buildSettings(env: Env): ConnectionsSettings {
     {
       provide: CONNECTIONS_REPOSITORY,
       useFactory: buildConnectionsRepository,
-      inject: [APP_CONFIG],
+      inject: [PRISMA_CLIENT],
     },
     { provide: OAUTH_PROVIDERS, useFactory: buildOAuthProviders, inject: [APP_CONFIG] },
     { provide: CONNECTIONS_SETTINGS, useFactory: buildSettings, inject: [APP_CONFIG] },
